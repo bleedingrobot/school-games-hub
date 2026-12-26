@@ -24,6 +24,12 @@ export const POEM_STORY_Y1: BankSkill = {
       'ruru: Which word rhymes with “tree”?|me|dark|sing',
       'pancake: Which word rhymes with “round”?|ground|flip|mix',
       'sock: Which word rhymes with “bed”?|head|sock|dog',
+    ], whys: [
+      '“Out” and “about” end with the same sound.',
+      '“Feet” and “street” end with the same sound.',
+      '“Tree” and “me” end with the same sound.',
+      '“Round” and “ground” end with the same sound.',
+      '“Bed” and “head” end with the same sound.',
     ] },
     { id: 'repeated-line', ask: '', tip: 'Listen for a line that comes back.', lines: [
       'tide: Which line comes more than once?|swish, swish, swish|the tide goes out|all dance about',
@@ -31,27 +37,51 @@ export const POEM_STORY_Y1: BankSkill = {
       'ruru: Which line comes more than once?|hoo, hoo, hoo|sing with me|the tall, dark tree',
       'pancake: Which line comes more than once?|yum, yum, pancakes|flip one up|it hits the ground',
       'sock: Which line comes more than once?|where can it be|under the bed|on my foot',
+    ], whys: [
+      'The poem says “swish, swish, swish” two times.',
+      '“Here we go” comes after each marching line.',
+      '“Hoo, hoo, hoo” is heard two times.',
+      '“Yum, yum, pancakes” comes back again.',
+      'The poem asks “Where can it be” two times.',
     ] },
-    { id: 'setting', ask: '', tip: 'The setting is the place where it happens.', lines: [
+    { id: 'setting', ask: '', tip: 'Look for a place word, or things found there.', lines: [
       'tide: Where does this poem happen?|at the beach|at a farm|in a town',
       'march: Where are they marching?|on the street|on the sand|in a hall',
       'kite: Where does this story happen?|at the park|at the beach|at school',
       'school: Where does this story happen?|at school|at home|at a shop',
       'robot: Where does this story happen?|in a shed|in a shop|in a park',
+    ], whys: [
+      'The tide and little crabs belong at a beach.',
+      'The poem says, “March with me along the street.”',
+      'The kite got stuck “in a tree at the park”.',
+      'The story says Tāne was at his new school.',
+      'It says, “Zip the robot sat in the shed.”',
     ] },
-    { id: 'character', ask: '', tip: 'Characters are the people or animals in it.', lines: [
+    { id: 'character', ask: '', tip: 'Find the name or doing words. Read around them.', lines: [
       'tide: Who dances in this poem?|the crabs|the fish|the children',
       'ruru: Who is talking in this poem?|a bird|a tree|a child',
       'kite: Who helped Hedgehog?|Tūī|a dog|Mum',
       'duckling: Who is Dot?|a duckling|a girl|a frog',
       'giant: Who is Gus?|a giant|a robot|a cook',
+    ], whys: [
+      'The poem says, “The little crabs all dance about.”',
+      'A ruru is a bird. Ruru is talking.',
+      'It says “Tūī flew up and pulled it free.”',
+      'The story says “Dot the duckling”.',
+      'It says “Gus the giant”.',
     ] },
-    { id: 'does', ask: '', tip: 'Think about what they do, say or want.', lines: [
+    { id: 'does', ask: '', tip: 'Find words from the question in the text. Read nearby.', lines: [
       'march: What does the poem tell your feet to do?|stamp|clap|hop',
       'ruru: What does Ruru want?|a singing friend|some food to eat|a new tree',
       'pancake: What gets stirred round and round?|the mix|some soup|the paint',
       'sock: What is the child doing?|looking for a sock|washing the dog|going to sleep',
       'duckling: What did Dot do when she was lost?|called out|went to sleep|swam away',
+    ], whys: [
+      'The poem says, “Clap your hands and stamp your feet.”',
+      'Ruru asks, “Who will come and sing with me?”',
+      'The poem says, “Stir the mix round and round.”',
+      'The poem keeps asking where the sock can be.',
+      'The story says, “‘Peep, peep!’ she called.”',
     ] },
     { id: 'problem', ask: '', tip: 'The problem is the thing that goes wrong.', lines: [
       'kite: What is the problem in this story?|The kite is stuck.|The kite is ripped.|There is no wind.',
@@ -59,20 +89,38 @@ export const POEM_STORY_Y1: BankSkill = {
       'duckling: What is the problem in this story?|Dot is lost.|Dot can’t swim.|Mum is lost.',
       'robot: What is the problem in this story?|Zip won’t go.|Zip is too loud.|The shed is locked.',
       'giant: What is the problem in this story?|The roofs blow off.|The soup is cold.|Gus is hungry.',
+    ], whys: [
+      'The kite got stuck in a tree.',
+      'Tāne “had no one to play with”.',
+      'The story says Dot was lost in the grass.',
+      'The story says, “He would not go.”',
+      'His sneezes blew the roofs off the town.',
     ] },
-    { id: 'fixing-it', ask: '', tip: 'What did someone do to make it better?', lines: [
+    { id: 'fixing-it', ask: '', tip: 'Find what goes wrong. Read what happens next.', lines: [
       'kite: How did they fix the problem?|Tūī got the kite.|Hedgehog climbed up.|The kite blew away.',
       'school: What did Priya do to help?|rolled a ball|told a joke|gave him lunch',
       'duckling: How did Mum find Dot?|She heard Dot.|She saw Dot’s hat.|A frog told her.',
       'robot: What did Grandad do to help Zip?|put a spring back|gave him a push|gave him a wash',
       'giant: What did the people do to help Gus?|made him soup|made him a bed|sang him a song',
+    ], whys: [
+      'Tūī flew up and pulled the kite free.',
+      'The story says Priya rolled a ball to him.',
+      'It says, “Mum heard her and came fast.”',
+      'Grandad put the spring back in Zip.',
+      'The people made him hot soup.',
     ] },
-    { id: 'ending', ask: '', tip: 'Think about how things turn out.', lines: [
+    { id: 'ending', ask: '', tip: 'Find that part of the text. Read it again.', lines: [
       'pancake: What happens to one pancake?|It falls.|It burns.|It sticks.',
       'sock: Where was the sock all along?|on the child’s foot|on the dog’s head|under the bed',
       'school: How does the story end?|with two friends|with a lost ball|with a sad boy',
       'robot: What does Zip do at the end?|dances|falls over|goes to sleep',
       'giant: What does Gus do at the end?|fixes the roofs|makes more soup|sneezes again',
+    ], whys: [
+      'The poem says, “It hits the ground!”',
+      'The last line says, “Oh! It is on my foot.”',
+      'Tāne and Priya were both laughing.',
+      'The story ends, “Zip got up and danced.”',
+      'It says Gus “fixed every roof”.',
     ] },
   ],
 };

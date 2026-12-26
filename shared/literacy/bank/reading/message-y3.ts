@@ -17,12 +17,18 @@ export const MESSAGE_Y3: BankSkill = {
     rope: 'One thin thread is easy to snap. But twist lots of threads and you make a string. Twist lots of strings and you make a rope. A rope can hold a big boat.',
   },
   types: [
-    { id: 'message', ask: '', tip: 'Pick the idea that fits the start and the end.', lines: [
+    { id: 'message', ask: '', tip: 'The message is a lesson for us. What could you learn from the whole text?', lines: [
       'relay: What is the message?|Work with your partner.|Run off as fast as you can.|Only winners get to cheer.',
       'tops: What is the message?|Small jobs can add up.|Birds are bad for beaches.|Buckets are easy to fill.',
       'seed: What is the message?|Some things need time.|Big seeds are the best.|Shouting helps plants grow.',
       'shell: What is the message?|Don’t laugh at others.|Hail can fall at any time.|Travel with nothing.',
       'rope: What is the message?|We are strong together.|Thin things are no use.|Boats need lots of care.',
+    ], whys: [
+      'Rushing lost the race, and working with Max went better.',
+      'A few tops each filled a big bucket and helped the beach.',
+      'The seed took longer than the others but grew big.',
+      'Kea made fun of Snail, then Kea was the one who got wet.',
+      'One thread snaps, but many together can hold a boat.',
     ] },
     { id: 'learned', ask: '', tip: 'Ask what they would do another time.', lines: [
       'relay: What does Keri learn?|to wait for Max|to run without Max|to hold on to the baton',
@@ -30,6 +36,12 @@ export const MESSAGE_Y3: BankSkill = {
       'shell: What could Kea learn?|A shell can be useful.|A bush is better than a shell.|Snails can’t move fast.',
       'hens: What does Lupe learn?|Telling the truth feels good.|Hens eat only at night.|Gran never finds out.',
       'map: What does Ted learn?|It is fine to ask for help.|Trees all look the same.|It is best to walk alone.',
+    ], whys: [
+      'In the next race she waited for his hand, and it went better.',
+      'Children stopped to look, so he got out more paper.',
+      'Snail’s shell kept him dry when the hail fell.',
+      'She could not sleep until she had told Gran the truth.',
+      'He asked for help at last and found the hut was close.',
     ] },
     { id: 'proof', ask: '', tip: 'Look near the end to see how things turned out.', lines: [
       'tops: Which words show that the children’s work helped?|“The beach is safer now.”|“looks small”|“birds may eat it”',
@@ -37,6 +49,12 @@ export const MESSAGE_Y3: BankSkill = {
       'sorry: Which words show that Cole wants to make things right?|“I will help you practise.”|“I laughed”|“You looked sad”',
       'hens: Which words show that Lupe felt better in the end?|“Then Lupe slept well.”|“In bed”|“told Gran”',
       'walk: Which words show that the writer likes to walk?|“I don’t mind being slow.”|“In the car”|“Some people say”',
+    ], whys: [
+      'Safer now shows that picking up made a difference.',
+      'People stop to look at things they like.',
+      'Offering to help is a way to make up for laughing.',
+      'Sleeping well shows her worry had gone.',
+      'If slow is fine with the writer, walking suits them.',
     ] },
     { id: 'changed', ask: '', tip: 'Look at the start, then look at the end.', lines: [
       'relay: What did Keri do differently in the second race?|She waited for Max’s hand.|She ran off before Max.|She let Max run by himself.',
@@ -44,6 +62,12 @@ export const MESSAGE_Y3: BankSkill = {
       'drawing: How does Omar change?|He wants to draw again.|He wants to hide more.|He stops drawing.',
       'hens: What does Lupe do in the end that she did not do at first?|tell the truth|go to bed|talk to Gran',
       'map: What does Ted do in the end that he did not do at first?|ask someone|look at the map|walk past a tree',
+    ], whys: [
+      'The second time, she did not run off too soon.',
+      'They picked up a bucket of tops, so less rubbish is left.',
+      'He gets out a new sheet, so he is ready to have a go.',
+      'She had said she fed them, then got up and owned up.',
+      'He would not say he was stuck, then he asked a woman.',
     ] },
     { id: 'because', ask: '', tip: 'Join two parts of the text with the word because.', lines: [
       'relay: Why did the first race go wrong?|Keri went too soon.|Max ran too fast.|Max did not want to run.',
@@ -51,6 +75,12 @@ export const MESSAGE_Y3: BankSkill = {
       'shell: Why was Snail dry at the end?|He had his shell.|He sat under the bush.|He got home fast.',
       'map: Why did Ted walk past the same tree three times?|He was lost.|He liked the tree.|He was looking for the woman.',
       'rope: Why can a rope hold a boat?|Lots of threads work as one.|One thread is very thick.|The boat is very small.',
+    ], whys: [
+      'She ran off before Max was ready, and the baton fell.',
+      'He laughed, and then he saw Nikhil look sad.',
+      'He tucked into it when the hail fell.',
+      'He could not read the map, so he did not know the way.',
+      'Twisting threads together makes something much stronger.',
     ] },
     { id: 'title', ask: '', tip: 'A good title gives a hint about the message.', lines: [
       'seed: Which title fits the message best?|“Wait and See”|“Dig It Up!”|“The Sunny Day”',
@@ -58,13 +88,25 @@ export const MESSAGE_Y3: BankSkill = {
       'shell: Which title fits the message best?|“Who’s Laughing Now?”|“A Sunny Day Out”|“How Kea Got a Shell”',
       'walk: Which title fits the message best?|“Slow and Happy”|“Late for School Again”|“Mr Singh’s Fast Car”',
       'rope: Which title fits the message best?|“Stronger Together”|“The Lost Boat”|“One Thin Thread”',
+    ], whys: [
+      'The child had to be patient before the seed grew.',
+      'Cole says sorry and offers help to fix what happened.',
+      'Kea laughed first, but Snail stayed dry in the end.',
+      'The writer likes walking even though it takes longer.',
+      'The text shows many threads making one strong rope.',
     ] },
-    { id: 'who-does-it', ask: '', tip: 'Find the person who does what the text tells us to do.', lines: [
+    { id: 'who-does-it', ask: '', tip: 'Say the lesson in your own words. Then find who thinks or acts that way.', lines: [
       'tops: Who is doing what the text shows?|Jo, who picks up one can|Ari, who waits for others|Sam, who feeds the birds',
       'seed: Who is acting like the child in the poem?|Jo, who lets the bread rise|Ari, who opens the oven early|Sam, who gives up on a puzzle',
       'sorry: Who is acting like Cole does in this letter?|Jo, who says sorry to a friend|Ari, who laughs at a friend|Sam, who hides from a friend',
       'walk: Who would agree with the writer?|Jo, who likes slow bike rides|Ari, who loves fast cars|Sam, who hates walking',
       'rope: Who is doing what the text shows?|a team that pulls as one|a boy who pulls by himself|a girl who watches a boat',
+    ], whys: [
+      'One small can helps, just as a few bottle tops did.',
+      'Waiting and leaving it alone is what the child did too.',
+      'Cole owns up to hurting a friend and tries to fix it.',
+      'Jo also enjoys taking the slow way.',
+      'Many working together is like threads in a rope.',
     ] },
     { id: 'advice', ask: '', tip: 'Turn the message into words for a friend.', lines: [
       'drawing: What would this text tell a friend who hides a story?|Let someone read it.|Hide it better next time.|Throw it out.',
@@ -72,6 +114,12 @@ export const MESSAGE_Y3: BankSkill = {
       'hens: What would this text tell a friend who told a lie?|Own up, even if it is late.|Wait and it will go away.|Say it was someone else.',
       'walk: What would the writer tell a friend?|Fast is not always best.|Leave home later.|Don’t stop to talk.',
       'map: What would this text tell a friend who is stuck?|Ask someone who knows.|Keep it to yourself.|Do the same thing again.',
+    ], whys: [
+      'Omar hid his work, but others liked it when they saw it.',
+      'The child cared for the seed and then let it be.',
+      'Lupe told Gran late at night and then slept well.',
+      'The writer says walking is slow but has good things.',
+      'Ted was lost until he asked someone.',
     ] },
   ],
 };

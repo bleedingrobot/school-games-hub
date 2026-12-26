@@ -24,6 +24,12 @@ export const POEM_STORY_6M: BankSkill = {
       'star: Which word rhymes with “star”?|car|wave|back',
       'duck: Which word rhymes with “moon”?|soon|swim|sang',
       'rain: Which word rhymes with “cap”?|lap|drop|go',
+    ], whys: [
+      '“Goat” and “boat” end with the same sound.',
+      '“Frog” and “log” end with the same sound.',
+      '“Star” and “car” end with the same sound.',
+      '“Moon” and “soon” end with the same sound.',
+      '“Cap” and “lap” end with the same sound.',
     ] },
     { id: 'who', ask: '', tip: 'Listen for the names of the people or animals.', lines: [
       'goat: Who sat in the boat?|a goat|a dog|a girl',
@@ -31,6 +37,12 @@ export const POEM_STORY_6M: BankSkill = {
       'bus: Who went on the bus with Nana?|Wiremu|Mum|Pip',
       'dog: Who is Pip?|a dog|a cat|a boy',
       'ant: Who helped Ant?|her sister|her mum|a bee',
+    ], whys: [
+      'The poem says a goat sat in a boat.',
+      'The poem starts, “Duck sang to the moon.”',
+      'The story says Nana and Wiremu got on.',
+      'It says “Pip the dog was muddy.”',
+      'Ant called for help, and “Her sister came”.',
     ] },
     { id: 'where', ask: '', tip: 'Listen for the place.', lines: [
       'goat: Where did the goat sit?|in a boat|in a car|on a log',
@@ -38,13 +50,25 @@ export const POEM_STORY_6M: BankSkill = {
       'star: Where is the child in this poem?|in a car|in bed|on a bus',
       'rain: Where did the first drips land?|on the tap|on a cap|in a lap',
       'bus: Where did they get off the bus?|at the beach|at the zoo|at the shop',
+    ], whys: [
+      'The poem says the goat sat down in a boat.',
+      'The poem says, “Hop, hop, hop, home in the fog.”',
+      'The child waves “from the back of the car”.',
+      'The first line is “Drip, drop, on the tap.”',
+      'The story says, “They got off at the beach.”',
     ] },
-    { id: 'does', ask: '', tip: 'Think about what they do or want.', lines: [
+    { id: 'does', ask: '', tip: 'Find that part again. Listen for what happens.', lines: [
       'star: What does the child do?|waves at the star|draws the star|sings to the star',
       'duck: What does Duck want the moon to do?|swim|sing|sleep',
       'kiwi: What did Kiwi look for?|worms|eggs|leaves',
       'dog: What made Dad muddy?|Pip shook.|Dad fell over.|Dad dug a hole.',
       'ant: What did Ant want to take home?|a crumb|a leaf|an egg',
+    ], whys: [
+      'The poem says, “I wave to the star.”',
+      'Duck says to the moon, “Come and swim soon!”',
+      '“Kiwi looked for worms in the dark.”',
+      'Pip went “Shake, shake!” and the mud flew.',
+      'Ant had a crumb, and they took it home.',
     ] },
     { id: 'ending', ask: '', tip: 'Listen again to the last part.', lines: [
       'goat: What got wet at the end?|his coat|his hat|his book',
@@ -52,6 +76,12 @@ export const POEM_STORY_6M: BankSkill = {
       'hen: Who came out at the end?|chicks|ducks|frogs',
       'dog: Who was muddy too at the end?|Dad|Mum|Nana',
       'ant: How does the story end?|They go home.|They eat lunch.|They get lost.',
+    ], whys: [
+      'The last line says, “all over his coat!”',
+      'The story ends with, “‘Yum!’ said Kiwi.”',
+      'At the end, “Out came three fluffy chicks.”',
+      'The last words are, “Now Dad was muddy too.”',
+      'The story ends, “they took it home”.',
     ] },
     { id: 'title', ask: '', tip: 'A good name tells what it is all about.', lines: [
       'frog: Which name fits this poem?|Hop Home, Frog|Frog Has Lunch|Frog Gets a Hat',
@@ -59,6 +89,12 @@ export const POEM_STORY_6M: BankSkill = {
       'rain: Which name fits this poem?|Drip, Drop|A Hot Day|My Lost Cap',
       'hen: Which name fits this story?|Hen’s New Chicks|Hen Gets Lost|Hen and the Duck',
       'bus: Which name fits this story?|A Bus Ride|Nana Gets a Cat|The Lost Bag',
+    ], whys: [
+      'The frog keeps hopping, and is going home.',
+      'The poem is all about a star that is far.',
+      'It is about drips, and says “Drip, drop”.',
+      'It ends with new chicks from Hen’s eggs.',
+      'Nana and Wiremu go for a ride on a bus.',
     ] },
     { id: 'again', ask: '', tip: 'Listen for a word that comes back again and again.', lines: [
       'frog: Which word do we hear the most?|hop|frog|log',
@@ -66,13 +102,25 @@ export const POEM_STORY_6M: BankSkill = {
       'rain: Which word do we hear three times?|drip|tap|nap',
       'kiwi: Which word do we hear three times?|dig|big|dark',
       'hen: Which word do we hear the most?|sat|eggs|chicks',
+    ], whys: [
+      '“Hop” is said again and again in the frog poem.',
+      '“Quack” comes again and again.',
+      'Each of the first three lines starts with “Drip”.',
+      'The story says, “Dig, dig, dig!”',
+      'We hear, “She sat and sat and sat.”',
     ] },
-    { id: 'like', ask: '', tip: 'Listen for words that tell you what it is like.', lines: [
+    { id: 'like', ask: '', tip: 'Find the thing. Listen to the words around it.', lines: [
       'kiwi: What was the worm like?|big and fat|long and thin|small and red',
       'hen: What were the chicks like?|fluffy|muddy|sleepy',
       'bus: What was the bus like?|big and red|old and green|small and blue',
       'dog: What was Pip like at the start?|muddy|clean|sleepy',
       'ant: What was the crumb like?|heavy|hot|wet',
+    ], whys: [
+      'The story says “a big fat worm”.',
+      'It says “three fluffy chicks”.',
+      'It says “the big red bus”.',
+      'It says, “Pip the dog was muddy.”',
+      'It says, “It was too heavy.”',
     ] },
   ],
 };

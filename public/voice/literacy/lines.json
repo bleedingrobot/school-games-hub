@@ -13112,6 +13112,10 @@
   "text": "by the window."
  },
  {
+  "slug": "by-torchlight-i-saw-the-girl",
+  "text": "By torchlight, I saw the girl."
+ },
+ {
   "slug": "by-using-a-fact",
   "text": "by using a fact."
  },
@@ -18038,6 +18042,10 @@
  {
   "slug": "encouragement",
   "text": "encouragement."
+ },
+ {
+  "slug": "encouraging",
+  "text": "encouraging."
  },
  {
   "slug": "end-it-with-a-full-stop",
@@ -23180,10 +23188,6 @@
   "text": "He needs his shoes."
  },
  {
-  "slug": "he-never-lost-the-drawing",
-  "text": "He never lost the drawing."
- },
- {
   "slug": "he-now-likes-being-called-sam",
   "text": "He now likes being called Sam."
  },
@@ -23970,14 +23974,6 @@
  {
   "slug": "hens-are-sweet-and-lay-eggs",
   "text": "Hens are sweet and lay eggs."
- },
- {
-  "slug": "hens-cluck-and-lay-eggs",
-  "text": "Hens cluck and lay eggs."
- },
- {
-  "slug": "hens-cluck-if-fed-and-i-grin",
-  "text": "Hens cluck if fed, and I grin."
  },
  {
   "slug": "hens-eat-only-at-night",
@@ -27696,6 +27692,18 @@
   "text": "I hope your plan will succeed."
  },
  {
+  "slug": "i-hum-and-mia-nods",
+  "text": "I hum and Mia nods."
+ },
+ {
+  "slug": "i-hum-if-i-walk",
+  "text": "I hum if I walk."
+ },
+ {
+  "slug": "i-hum-if-i-walk-and-mia-nods",
+  "text": "I hum if I walk, and Mia nods."
+ },
+ {
   "slug": "i-hurt-my-blank-when-i-fell-on-my-hand",
   "text": "I hurt my blank when I fell on my hand."
  },
@@ -28526,10 +28534,6 @@
  {
   "slug": "i-saw-some-litter",
   "text": "I saw some litter."
- },
- {
-  "slug": "i-saw-the-girl-with-my-torch",
-  "text": "I saw the girl with my torch."
  },
  {
   "slug": "i-score-tries",
@@ -29374,10 +29378,6 @@
  {
   "slug": "if-dev-plays-again-next-year-what-will-mrs-orr-most-likely-do",
   "text": "If Dev plays again next year, what will Mrs Orr most likely do?"
- },
- {
-  "slug": "if-fed-the-hen-clucks",
-  "text": "If fed, the hen clucks."
  },
  {
   "slug": "if-friends-ask-him-to-climb-higher",
@@ -37026,6 +37026,10 @@
  {
   "slug": "lip",
   "text": "lip."
+ },
+ {
+  "slug": "liquid-with-a-solid-mixed-in",
+  "text": "liquid with a solid mixed in."
  },
  {
   "slug": "listen",
@@ -47256,6 +47260,10 @@
   "text": "put things in."
  },
  {
+  "slug": "put-together",
+  "text": "put together."
+ },
+ {
   "slug": "put-up",
   "text": "put up."
  },
@@ -53624,10 +53632,6 @@
   "text": "Something lost was mended."
  },
  {
-  "slug": "something-mixed-in-liquid",
-  "text": "something mixed in liquid."
- },
- {
   "slug": "something-newly-made",
   "text": "something newly made."
  },
@@ -54372,8 +54376,8 @@
   "text": "steps in walking order."
  },
  {
-  "slug": "steps-that-take-you-upstairs-are-stairs",
-  "text": "Steps that take you upstairs are stairs."
+  "slug": "steps-that-take-you-up-to-bed-are-stairs",
+  "text": "Steps that take you up to bed are stairs."
  },
  {
   "slug": "steps-to-a-good-kick",
@@ -59784,6 +59788,10 @@
   "text": "The dragon never sneezed now."
  },
  {
+  "slug": "the-drawing-is-on-his-wall",
+  "text": "The drawing is on his wall."
+ },
+ {
   "slug": "the-drawing-matters-to-him",
   "text": "The drawing matters to him."
  },
@@ -61082,10 +61090,6 @@
  {
   "slug": "the-heavy-rain-interrupted-the-game-what-does-interrupted-mean",
   "text": "“The heavy rain interrupted the game.” What does interrupted mean?"
- },
- {
-  "slug": "the-hedgehog-hid-under-the-hedge",
-  "text": "The hedgehog hid under the hedge."
  },
  {
   "slug": "the-help-from-a-cousin",
@@ -62634,6 +62638,10 @@
  {
   "slug": "the-mouse-blank-quietly-past-the-sleeping-cat",
   "text": "The mouse blank quietly past the sleeping cat."
+ },
+ {
+  "slug": "the-mouse-hid-under-the-hedge",
+  "text": "The mouse hid under the hedge."
  },
  {
   "slug": "the-mouse-ran-into-the-blank",
@@ -82800,8 +82808,8 @@
   "text": "Which has the steps in the right order?"
  },
  {
-  "slug": "which-has-two-doers",
-  "text": "Which has two doers?"
+  "slug": "which-has-two-whole-ideas",
+  "text": "Which has two whole ideas?"
  },
  {
   "slug": "which-heading-fits-all-the-notes",

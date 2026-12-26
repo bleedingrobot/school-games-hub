@@ -28,9 +28,9 @@
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
-import { literacyFact } from '../literacy/show';
+import { literacyFact, type LiteracyEnd } from '../literacy/show';
 import { readyLevel } from '../maths/selector';
-import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question, SkillPack } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
@@ -183,6 +183,8 @@ export interface AnswerReply {
   answer: number;
   /** Sent again: the first mark stands. */
   again?: boolean;
+  /** A wrong literacy answer at a station or boss pad: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 /** The `door` reply: `{correct, answer}`, plus `again: true` when the group was already marked (the first mark stands). */
@@ -379,9 +381,11 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     return ok(reply);
   }
 
-  if (action === 'answer') {
+  // Show me on a literacy question asks for the answer and why; it is never marked by that.
+  if (action === 'answer' || action === 'show') {
     const { seed, slot, value, ms } = body;
-    if (!isSeed(seed) || !Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value)) return bad();
+    const show = action === 'show';
+    if (!isSeed(seed) || !Number.isInteger(slot) || (!show && (typeof value !== 'number' || !Number.isFinite(value)))) return bad();
     const run = await services.run(player, seed);
     if (run === 'busy') return busy();
     if (!run) return { status: 404, body: { error: 'That run isn’t yours.', code: 'not-yours' } };
@@ -394,18 +398,19 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     if (!isStation && !isBoss) return bad();
     // The pad asks the boss questions in order, and the replay uses them in order: no skipping ahead.
     if (isBoss) for (let k = plan.bossBase; k < n; k++) if (!(String(k) in run.marks)) return { status: 409, body: { error: 'Answer the boss questions in order.', code: 'order' } };
+    if (show) return run.questions[n]?.end ? ok({ ...run.questions[n].end }) : bad();
     const marked = markQuestion(run.questions[n]);
     if (!marked) return bad();
-    const right = sameAnswer(value, marked.answer);
+    const right = sameAnswer(value as number, marked.answer);
     const claimed = await services.claim(player, seed, n, right);
     if (claimed === 'busy') return busy();
     if (!claimed) {
-      const again: AnswerReply = { correct: run.marks[String(n)] ?? false, answer: marked.answer, again: true };
+      const again: AnswerReply = { correct: run.marks[String(n)] ?? false, answer: marked.answer, again: true, ...endIfWrong(run.questions[n], run.marks[String(n)] ?? false) };
       return ok(again);
     }
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
-    await services.recordAnswers(player, `${seed}:${n}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value }) }]);
-    const reply: AnswerReply = { correct: right, answer: marked.answer };
+    await services.recordAnswers(player, `${seed}:${n}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value as number }) }]);
+    const reply: AnswerReply = { correct: right, answer: marked.answer, ...endIfWrong(run.questions[n], right) };
     return ok(reply);
   }
 

@@ -23,6 +23,12 @@ export const CONCLUSION_Y4: BankSkill = {
       'pool: What can you conclude about the speaker in the poem?|The speaker is gentle.|The speaker collects crabs.|The speaker fears crabs.',
       'horses: What can you conclude about Poppy?|She is friendly.|She is new at school.|She is bossy.',
       'tent: What can you conclude about Uncle Hemi?|He knows a lot about camping.|He has never camped before.|He likes sleeping by rivers.',
+    ], whys: [
+      'The teacher drives the bus as well as teaching.',
+      'He failed twice, then tried again with a list.',
+      'The speaker watched and did not poke or pick.',
+      'Poppy sat with someone new and saved Amira a seat.',
+      'Hemi camped up high and stayed dry in the rain.',
     ] },
     { id: 'about-place', ask: '', tip: 'Picture the place from the details.', lines: [
       'bay: What can you conclude about Tūī Bay?|Few people live there.|Crowds of visitors go there.|It is a long way from the sea.',
@@ -30,13 +36,25 @@ export const CONCLUSION_Y4: BankSkill = {
       'bins: What can you conclude about the school?|It throws away less now.|It has fewer children now.|It has no bins now.',
       'hut: What can you conclude about where the hut is?|It is far from any road.|It is beside a car park.|It is in a busy town.',
       'tent: What can you conclude about the spot by the river?|Water came over it.|It was the driest place.|It was too steep for a tent.',
+    ], whys: [
+      'One road, eleven children and a shop open once a week point to this.',
+      'The tide going out left it, and waves covered it again.',
+      'Six bins a week have dropped to two.',
+      'No truck can get there, so rubbish must be carried out.',
+      'It rained all night and Zac’s socks were floating.',
     ] },
-    { id: 'best-support', ask: '', tip: 'Pick the detail that backs up the idea in the question.', lines: [
+    { id: 'best-support', ask: '', tip: 'Try each detail after “I know this because”. Which one makes you sure?', lines: [
       'moss: Which detail shows that Moss is happy to see the bus?|Her tail thumps.|She gets up at three.|She sits by the gate.',
       'bread: Which detail shows that Tavita was careful on Wednesday?|He ticked off each step.|He left out the yeast.|He forgot the timer.',
       'bins: Which detail shows that the plan is working?|They now fill two bins.|They used to fill six bins.|They have a bin for paper.',
       'hut: Which rule shows that walkers sometimes get lost?|Write your name in the book.|Take your rubbish home.|Leave dry wood.',
       'netball: Which detail shows the team was getting better before it won?|It lost by only one goal.|It lost the first four games.|It chased the ball.',
+    ], whys: [
+      'A thumping tail is how a dog shows joy.',
+      'Ticking steps off shows he was checking as he went.',
+      'Going from six bins to two shows less is thrown out.',
+      'You only need to be looked for if you might go missing.',
+      'A very close loss is far better than before.',
     ] },
     { id: 'too-far', ask: '', tip: 'Look for the one that says more than the text can prove.', lines: [
       'bay: Which conclusion goes too far?|People there feel lonely.|Every house is near the sea.|It is a quiet place.',
@@ -44,20 +62,38 @@ export const CONCLUSION_Y4: BankSkill = {
       'lemons: Which conclusion goes too far?|Mrs Chen can’t do any jobs.|Rewi helps his neighbour.|Mrs Chen shares her lemons.',
       'pool: Which conclusion goes too far?|The crab was afraid.|The speaker never poked it.|The crab moved fast.',
       'bins: Which conclusion goes too far?|The school has no rubbish.|Sorting rubbish helped.|The school made a change.',
+    ], whys: [
+      'Nothing says anyone is lonely. Few people is not the same.',
+      'She takes no notice of the postie, so fear is not shown.',
+      'She can’t reach a high hedge, but that is just one job.',
+      'The poem never tells what the crab felt.',
+      'They still fill two bins a week.',
     ] },
-    { id: 'together', ask: '', tip: 'Look at how they act with each other.', lines: [
+    { id: 'together', ask: '', tip: 'Look at what one does when the other comes near or needs help.', lines: [
       'moss: What can you conclude about Moss and someone on the bus?|They are good friends.|They have never met.|They both like the postie.',
       'lemons: What can you conclude about Mrs Chen and the Paratas?|They help each other.|They have had a fight.|They live in the same house.',
       'horses: What can you conclude about Amira and Poppy by lunchtime?|They are becoming friends.|They have always been friends.|They are cross.',
       'netball: What can you conclude about the players now?|They work together.|They all chase the ball.|They blame each other.',
       'tent: What can you conclude about Uncle Hemi and Zac?|Uncle Hemi will help Zac.|Uncle Hemi is angry with Zac.|Zac will help Uncle Hemi.',
+    ], whys: [
+      'Moss waits daily and wags when the bus comes.',
+      'Lemons, jam and hedge clipping are kind acts both ways.',
+      'They laugh and draw, then a seat is saved for lunch.',
+      'They stay in their spaces and call each other’s names.',
+      'He saw Zac flooded out and offered room in his tent.',
     ] },
-    { id: 'about-thing', ask: '', tip: 'Use the small details to work out something bigger.', lines: [
+    { id: 'about-thing', ask: '', tip: 'Find two details about it and put them together. What must be true?', lines: [
       'bay: What can you conclude about the shop?|It has few customers.|It is busy every day.|It belongs to the school.',
       'moss: What can you conclude about Moss?|She is waiting for someone.|She is guarding the house.|She is trying to run away.',
       'bread: What can you conclude about Wednesday’s loaf?|People enjoyed it.|It was too flat to eat.|Tavita gave up on it.',
       'lemons: What can you conclude about the jam?|Mrs Chen’s lemons are in it.|Mrs Chen made it herself.|It came from a shop.',
       'hut: What can you conclude about the hut?|Many groups share it.|One family lives there.|A cleaner comes each day.',
+    ], whys: [
+      'It opens one day a week in a very quiet place.',
+      'She sits at the gate daily and only perks up for the bus.',
+      'A golden loaf gone by lunch must have tasted good.',
+      'The Paratas got lemons, and then a jar of lemon jam came back.',
+      'It asks you to leave wood for the next group.',
     ] },
     { id: 'learned', ask: '', tip: 'What changed from the start to the end, and why?', lines: [
       'bread: What has Tavita learned?|to check every step|to use less yeast|to bake on Wednesdays',
@@ -65,13 +101,25 @@ export const CONCLUSION_Y4: BankSkill = {
       'horses: What did Amira find out?|A drawing can win a friend.|Horses look best without hats.|It is better to sit alone.',
       'netball: What has the team learned?|to play as a team|to run after the ball|to play without a coach',
       'tent: What has Zac most likely learned?|to camp higher up|to pack more socks|to look for flat ground',
+    ], whys: [
+      'His good loaf came when he ticked off each step.',
+      'A few changes took them from six bins to two.',
+      'Her drawing led Poppy to join in and save her a seat.',
+      'They won after they stopped all chasing the ball.',
+      'His spot by the river flooded while the hill stayed dry.',
     ] },
-    { id: 'matters-most', ask: '', tip: 'What does the person take the most care over?', lines: [
+    { id: 'matters-most', ask: '', tip: 'Look at what they choose to do, or ask others to do. What do they care about?', lines: [
       'lemons: What matters most to Rewi?|being a good neighbour|earning some money|eating lemon jam',
       'pool: What matters most to the speaker?|leaving the crab in peace|catching a quick crab|having a swim in the pool',
       'horses: What matters most to Poppy?|helping Amira feel at home|drawing the very best horse|being the first to lunch',
       'hut: What matters most to the person who wrote the rules?|people thinking of others|people staying for longer|people paying for the wood',
       'netball: What matters most to Coach?|helping each other|having one star player|chasing every ball',
+    ], whys: [
+      'He helps with the hedge and won’t take money.',
+      'The speaker chose not to poke or pick anything.',
+      'Poppy joined Amira and saved a seat for lunch.',
+      'The rules ask you to leave things right for other people.',
+      'Coach taught them to share space and call names.',
     ] },
   ],
 };

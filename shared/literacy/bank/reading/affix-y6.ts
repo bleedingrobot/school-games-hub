@@ -5,26 +5,62 @@ export const AFFIX_Y6: BankSkill = {
   id: 'affix-y6',
   help: { title: 'Work it out from the clues', steps: ['Look for a base word or root you know.', 'Read the whole sentence, and the one after it.', 'Swap in your meaning and read it again.'] },
   types: [
-    { id: 'in-un', ask: '', tip: 'The beginning means not. What is the rest about?', lines: [
+    { id: 'in-un', ask: '', tip: 'The beginning means not. Read the other words: what might someone try to do here?', lines: [
       '“Her voice was inaudible over the wind.” What does inaudible mean?|unable to be heard|very loud|full of anger',
       '“The handwriting was illegible.” What does illegible mean?|unable to be read|neat and clear|in another language',
       '“The damage was irreversible.” What does irreversible mean?|cannot be undone|easy to fix|hard to see',
       '“He was inconsolable when his dog died.” What does inconsolable mean?|too sad to be comforted|quick to forget|very calm',
       '“The two puzzles were indistinguishable.” What does this mean?|You could not tell them apart.|They were both broken.|They were very different.',
+    ], whys: [
+      'The wind was drowning her voice, and “aud” is about hearing.',
+      'It is about handwriting, which we read, and “il” means not.',
+      '“ir” means not, and reverse means to turn back, so the damage stays.',
+      'To console is to comfort, and losing a dog is very sad.',
+      'To distinguish is to tell apart, and “in” means you can’t.',
+    ], clues: [
+      'His whisper was inaudible from the back of the hall.',
+      'The smudged, illegible note might as well have been blank.',
+      'Cutting down the old tree was irreversible.',
+      'The inconsolable child sobbed and would not be cheered up.',
+      'The twins’ voices are indistinguishable on the phone.',
     ] },
-    { id: 'inter-trans', ask: '', tip: 'inter- means between. trans- means across.', lines: [
+    { id: 'inter-trans', ask: '', tip: '“inter” often means between. “trans” often means across.', lines: [
       '“It was an international match.” What does international mean?|between countries|inside one school|played at night',
       '“They transported the logs by rail.” What does transported mean?|carried across|cut into pieces|set on fire',
       '“The heavy rain interrupted the game.” What does interrupted mean?|broke into and stopped|made more fun|started',
       '“She translated the letter for Koro.” What does translated mean?|put into another language|threw out|posted',
       '“The pages are interactive.” What can you do?|make them respond to you|only look at them|eat them',
+    ], whys: [
+      '“inter” means between and “nation” is a country.',
+      '“trans” means across and “port” means carry.',
+      '“inter” means between, and “rupt” means break, so play was broken into.',
+      '“trans” means across, so the words cross from one language to another.',
+      '“inter” means between, so you and the page act on each other.',
+    ], clues: [
+      'An international flight took us from Auckland to Tokyo.',
+      'The sheep were transported to the sale in a truck.',
+      'A phone call interrupted our dinner.',
+      'A friend translated the Japanese sign into English for us.',
+      'The interactive display lit up when we touched it.',
     ] },
-    { id: 'clue-contrast', ask: '', tip: 'Although, but and unlike show an opposite.', lines: [
+    { id: 'clue-contrast', ask: '', tip: 'Words like although, but, while and unlike can show an opposite.', lines: [
       '“Unlike his talkative sister, Finn was reserved.” What does reserved mean here?|quiet|booked|noisy',
       '“The task looked daunting, but it was easy.” What does daunting mean?|scary to start|quick to do|fun to watch',
       '“Although the soil was barren, one flower grew.” What does barren mean?|not good for growing|rich and dark|very wet',
       '“The lake was tranquil, but the sea was wild.” What does tranquil mean?|calm|deep|salty',
       '“She was generous, while he was stingy.” What does stingy mean?|not willing to share|kind to all|covered in bees',
+    ], whys: [
+      'His sister is talkative, and unlike shows Finn is the opposite.',
+      'It was easy, and but shows it had seemed hard or frightening.',
+      'One flower grew anyway, and although shows the soil was poor.',
+      'The sea was wild, and but shows the lake was the opposite.',
+      'She was generous, and while shows he was the opposite.',
+    ], clues: [
+      'The reserved girl kept her thoughts to herself.',
+      'The huge pile of dishes looked daunting.',
+      'Nothing would grow on the barren rock.',
+      'We sat by the tranquil pond with not a ripple on it.',
+      'The stingy man would not lend even one cent.',
     ] },
     { id: 'clue-example', ask: '', tip: 'The examples show you what the word means.', lines: [
       '“Bring utensils, such as forks and spoons.” What are utensils?|tools for eating|types of food|warm clothes',
@@ -32,6 +68,18 @@ export const AFFIX_Y6: BankSkill = {
       '“Several obstacles, such as logs and mud, slowed us.” What is an obstacle?|something in the way|something to eat|a short cut',
       '“Citrus fruits, such as lemons, are sour.” Which is a citrus fruit?|an orange|a banana|a plum',
       '“He has many talents, such as juggling.” What is a talent?|something you do well|a type of ball|a silly mistake',
+    ], whys: [
+      'Forks and spoons are things you use when you eat.',
+      'The ruru sleeps by day, so it hunts when it is dark.',
+      'Logs and mud got in the way and slowed people down.',
+      'Lemons are citrus, and so is this other juicy fruit with thick peel and segments.',
+      'Juggling is a skill, so a talent is a thing you are good at.',
+    ], clues: [
+      'We packed cooking utensils: a ladle, tongs and a whisk.',
+      'Possums are nocturnal, so you see them after dark.',
+      'The fallen tree was an obstacle on the track.',
+      'Limes and grapefruit are citrus fruits too.',
+      'Her talent for drawing was clear when she was very young.',
     ] },
     { id: 'clue-result', ask: '', tip: 'What happened because of it? That is your clue.', lines: [
       '“The bridge was so precarious that no one would cross.” What does precarious mean?|not safe|very wide|brand new',
@@ -39,13 +87,37 @@ export const AFFIX_Y6: BankSkill = {
       '“The clue was so obscure that no one got it.” What does obscure mean?|hard to understand|easy to see|very long',
       '“She was so meticulous that she found every error.” What does meticulous mean?|very careful|very fast|very bored',
       '“The rope was so frayed that it snapped.” What does frayed mean?|worn into loose threads|tied in a knot|thick and new',
+    ], whys: [
+      'No one would cross, so people feared it might fall.',
+      'They ran from it, so it was horrible to smell.',
+      'No one got it, so it was not clear at all.',
+      'She found every error, so she checked with great care.',
+      'It snapped, so its threads had worn thin.',
+    ], clues: [
+      'The vase sat in a precarious spot, right on the edge.',
+      'The repulsive slime made me screw up my face.',
+      'The old map used obscure signs that puzzled everyone.',
+      'The meticulous painter touched up every tiny mark.',
+      'The frayed cuffs of his old jersey had threads hanging off.',
     ] },
     { id: 'roots', ask: '', tip: 'The root gives you the main idea.', lines: [
       'Port means carry. What does “portable” mean?|able to be carried|near the sea|very heavy',
       'Spect means look. What does a spectator do?|watches|builds|sings',
       'Vis means see. What does “visible” mean?|able to be seen|able to be heard|able to be eaten',
       'Rupt means break. What does “erupt” mean?|break out suddenly|join together|fall asleep',
-      'Struct means build. What does “construct” mean?|build|pull down|paint',
+      'Struct means build. What does “construct” mean?|put together|pull down|paint',
+    ], whys: [
+      '“port” means carry and “able” means can be.',
+      '“spect” means look, so a spectator is there to look at the game.',
+      '“vis” means see and “ible” means can be.',
+      '“rupt” means break and “e” means out, as when a volcano bursts.',
+      '“struct” means build, and building joins parts to make something.',
+    ], clues: [
+      'A portable speaker can go with you to the beach.',
+      'The spectators cheered from the side of the field.',
+      'The mountain was clearly visible from our window.',
+      'The crowd seemed ready to erupt when the goal went in.',
+      'Workers will construct a new hall next to the school.',
     ] },
     { id: 'feeling', ask: '', tip: 'What do the person’s actions tell you?', lines: [
       '“Anxious, Mere checked the clock again and again.” What does anxious mean?|worried|sleepy|proud',
@@ -53,6 +125,18 @@ export const AFFIX_Y6: BankSkill = {
       '“Bewildered, she turned the map upside down.” What does bewildered mean?|confused|delighted|certain',
       '“Jubilant fans danced in the street.” What does jubilant mean?|very happy|very tired|very quiet',
       '“He was reluctant and dragged his feet.” What does reluctant mean?|not keen|very fast|excited',
+    ], whys: [
+      'Checking the clock again and again shows she was uneasy.',
+      'Slamming a gate shows a very strong temper.',
+      'Turning the map upside down shows she could not make sense of it.',
+      'Dancing in the street is what fans do after great news.',
+      'Dragging his feet shows he did not want to do it.',
+    ], clues: [
+      'I felt anxious waiting for my test result.',
+      'Mum was furious when she saw the mess on her new rug.',
+      'The bewildered visitor did not know which way to turn.',
+      'The jubilant team lifted the cup and sang.',
+      'The reluctant puppy had to be pulled into the bath.',
     ] },
     { id: 'pick-word', ask: 'Which word fits best?', tip: 'Say the sentence with each word in it.', lines: [
       'The path was __ after weeks with no one cutting it.|overgrown|growth|grower',
@@ -60,6 +144,12 @@ export const AFFIX_Y6: BankSkill = {
       'The old photo was __, so we could not see any faces.|indistinct|distinctly|distinction',
       'We were __ by the loud alarm and could not think.|distracted|distraction|attraction',
       'The __ of the wētā surprised us. It leapt a metre.|agility|agile|fragile',
+    ], whys: [
+      'No one had cut it, so plants had grown all over the path.',
+      'It was so silly that no one could believe it.',
+      'No faces could be seen, so it was not clear.',
+      'The alarm pulled their minds away from thinking.',
+      'A leap of a metre shows how nimble and quick it is.',
     ] },
   ],
 };

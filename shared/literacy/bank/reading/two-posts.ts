@@ -22,6 +22,12 @@ export const TWO_POSTS: BankSkill = {
       'beach: Which one sounds annoyed?|the dog owner’s post|the sign|the bird group blog',
       'ice: Which one sounds proud?|the class blog|the news',
       'track: Which one tries hardest to stir up surprise?|the video title|the trail website|the ranger’s talk',
+    ], whys: [
+      '“Stealing” is a harsh word, and the exclamation mark makes it sound cross.',
+      '“Goodbye” and “My heart is broken” are sad words. The notice only gives facts.',
+      '“Another rule!” shows the dog owner is fed up. The others sound calm.',
+      '“We did it!” and “Best stall ever!” show the class is pleased with itself.',
+      '“You won’t BELIEVE” is made to shock you. The others just give information.',
     ] },
     { id: 'purpose', ask: '', tip: 'Ask what the writer wants the reader to think, feel or do.', lines: [
       'pool: “They’re stealing our pool!” What is this post trying to do?|make people upset|give the pool hours|teach people to swim',
@@ -29,6 +35,12 @@ export const TWO_POSTS: BankSkill = {
       'beach: What does the bird group want?|care around nesting birds|more dogs on the beach|the sign to be taken down',
       'market: What is the flyer mainly for?|drawing shoppers in|reporting camp news|teaching how to grow food',
       'bell: What does the pupil’s post try to do?|win support for 9.30|report both sides fairly|explain the closing date',
+    ], whys: [
+      'Words like “stealing” and “forever” are meant to stir up anger and worry.',
+      '“Get behind the wheel!” and “training is paid” invite people to take the job.',
+      'They say one loose dog can scare a bird off its eggs, and ask, “Please help us.”',
+      '“Freshest veggies” and “Come hungry!” try to get people along to buy.',
+      '“Say YES to 9.30!” asks others to back the idea.',
     ] },
     { id: 'same-fact', ask: 'What do they share?', tip: 'Find the one idea that every version in the text deals with.', lines: [
       'pool: The news and the post both say that the pool|will close|will never reopen|has a sound roof',
@@ -36,6 +48,12 @@ export const TWO_POSTS: BankSkill = {
       'beach: All three are about|dogs on the beach|how to train a puppy|the price of dog food',
       'ice: Both the news and the blog tell us that the stall or fair|sold lots of ice blocks|lost money|was rained out',
       'bell: All three deal with|a later start to school|a longer school holiday|a new school bus',
+    ], whys: [
+      'The news says it “will close in May”, and the post talks of May too.',
+      'The notice says the pines will be felled, and the post says goodbye to them.',
+      'The sign, the post and the blog each talk about what dogs may do at the beach.',
+      'The news says sales doubled, and the blog says they sold every single one.',
+      'The news, the pupil and the parent all talk about starting school at 9.30.',
     ] },
     { id: 'only-one', ask: '', tip: 'Check each version for the detail. Only one of them has it.', lines: [
       'pool: What does only the news tell us?|why the pool will close|that the pool is closing|which month it will close',
@@ -43,6 +61,12 @@ export const TWO_POSTS: BankSkill = {
       'library: What does only the annual report give?|visitor numbers|the start time|what food there is',
       'beach: What does only the sign give?|the dates of the rule|how the owner feels|how a bird is scared',
       'bell: What does only the news give?|when views close|the time 9.30|a worry about work',
+    ], whys: [
+      'The news says “for roof repairs”. The post gives no reason at all.',
+      'The notice says “Rot makes them unsafe”. The post only shares feelings.',
+      'Only the report counts people, saying visits rose from 40 to 95.',
+      'The sign says “from 1 September to 31 March”.',
+      'The news says families can give views “until Friday”.',
     ] },
     { id: 'loaded-words', ask: 'Which words do this job?', tip: 'Pick the words that push a feeling and do more than tell a fact.', lines: [
       'pool: In the post, which word makes the council sound like thieves?|stealing|forever|Monday',
@@ -50,6 +74,12 @@ export const TWO_POSTS: BankSkill = {
       'ice: Which word in the blog praises the team?|amazing|sold|block',
       'track: Which word in the video title is in capitals to grab you?|BELIEVE|track|happened',
       'market: Which words in the flyer boast about the food?|Freshest veggies|at the hall|Saturdays',
+    ], whys: [
+      'Stealing is what thieves do, so the word makes the council seem to be taking the pool.',
+      '“Gentle giants” speaks of the trees as if they were kind, living friends.',
+      '“Amazing” gives praise. The other words only say what happened.',
+      'The word in capital letters stands out and dares you to be surprised.',
+      '“Freshest” says no veggies are fresher, which is a boast.',
     ] },
     { id: 'audience', ask: '', tip: 'Think about who would read or hear it, and who it speaks to.', lines: [
       'bus: Who is the advert written for?|people who might drive buses|people waiting for bus 7|children who ride to school',
@@ -57,6 +87,12 @@ export const TWO_POSTS: BankSkill = {
       'market: Who is the school newsletter mainly for?|families of the school|visitors from overseas|lettuce growers',
       'bell: Who is the parent most worried about?|families who start work early|pupils who like to sleep in|teachers who drive to school',
       'pool: Who is the post calling to act?|locals who use the pool|the roof repair team|people who never swim',
+    ], whys: [
+      '“Get behind the wheel” asks the reader to drive, and training is offered.',
+      'An annual report tells the people in charge or paying how things went, with numbers.',
+      'A school newsletter goes home to families, and this one tells of Room 4 and camp.',
+      'The parent writes that “Some of us start work at 8.”',
+      '“Our pool” and “Turn up on Monday” call on nearby people who care about it.',
     ] },
     { id: 'why-differ', ask: '', tip: 'Think about where each one appears and what job it has to do there.', lines: [
       'park: Why does the council notice give reasons and dates?|Its job is to inform people|Its job is to share memories|It wants to sell the wood',
@@ -64,6 +100,12 @@ export const TWO_POSTS: BankSkill = {
       'track: Why is the ranger’s message so plain and direct?|People’s safety matters|The ranger wants more views|The slip is good news',
       'ice: Why does the news mention the heat, when the blog praises the team?|The news helps explain sales|The news ran the stall|The blog must stay neutral',
       'beach: Why does the post talk about “my dog”?|The writer is personally upset|Signs are written that way|The writer counts the birds',
+    ], whys: [
+      'A council notice tells the public what will happen, when and why.',
+      'A poster invites people in, so it is cheerful. A report records how things went.',
+      'The ranger must warn walkers clearly, so that nobody tries to cross the slip.',
+      'News explains what happened, and a hot day helps explain why so many ice blocks sold.',
+      'The new rule affects the writer’s own dog, so the post is about their own feelings.',
     ] },
     { id: 'left-out', ask: '', tip: 'Compare the versions. What would a reader of just one of them miss?', lines: [
       'pool: A reader sees only the post. What might they wrongly think?|The pool is closing for good|The pool has a new roof|Swimmers are being banned',
@@ -71,6 +113,12 @@ export const TWO_POSTS: BankSkill = {
       'bus: A rider sees only the advert. What will they not learn?|that buses will run less often|that training is paid|that drivers are wanted',
       'park: A reader sees only the post. What would they not know?|that new trees are coming|that the writer is sad|that the pines were climbed',
       'track: Someone reads only the video title. What do they not find out?|what closed the track|that something happened|that the track is a favourite',
+    ], whys: [
+      'The post says “then it’s forever”, but leaves out that it should reopen in spring.',
+      'The post complains of “Another rule!” but never says that birds nest there.',
+      'The advert asks for drivers, but says nothing about buses coming every 30 minutes.',
+      'Only the notice says that natives will be planted in June.',
+      'The title teases that something happened, but never mentions the slip.',
     ] },
   ],
 };

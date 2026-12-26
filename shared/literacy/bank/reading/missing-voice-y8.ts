@@ -21,6 +21,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'climb: Whose side of the climb are we never told?|the guide’s|the climber’s',
       'dolphin: Whose needs does the reviewer never think about?|the dolphins’|the children’s|the reviewer’s own',
       'cannery: Who is in the photograph, but not in the words under it?|the women|the mayors|Mr Pratt',
+    ], whys: [
+      'It is a playground, but no child is asked, though children will use it.',
+      'Their farms and houses were cleared and flooded, yet we hear nothing from them.',
+      'The guide did the hard work, but only the climber tells the story.',
+      'The dolphins swam away twice, and the reviewer still cheers the chase.',
+      'The picture shows sixty women, but the words name only Mr Pratt, who owned the place.',
     ] },
     { id: 'who-is-heard', ask: '', tip: 'Notice who speaks and whose side is taken.', lines: [
       'library: Whose gains does the newsletter list?|the staff’s|the pupils’|the parents’',
@@ -28,6 +34,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'bears: Whose side does this version take?|the girl’s|the bears’|neither side’s',
       'play: Who says that the playground is beautiful?|someone who helped plan it|someone who went on the slide|someone who lives beside it',
       'dam: Whose pride do you hear on the plaque?|the dam builders’|the valley farmers’|the lake’s visitors’',
+    ], whys: [
+      'Every gain listed is for teachers, the caretaker or the office.',
+      'The label says “Given by Mr J. Hill” and calls the maker unknown.',
+      'It calls the bears “rude” and the girl a “poor girl”.',
+      'The artist helped plan it, and it is the artist who calls it beautiful.',
+      'The plaque praises the skilled engineers and calls the dam a triumph.',
     ] },
     { id: 'what-they-might-say', ask: '', tip: 'Use clues in the text to imagine the missing voice.', lines: [
       'climb: What might the guide say about this page?|He had a lot of help|I stayed at home that day|I wish I had been asked along',
@@ -35,6 +47,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'dolphin: If the dolphins could speak, what might they say?|We were trying to leave!|Please come closer next time.|You were too slow for a race.',
       'box: What might the whānau say about the 1930 label?|It was never unknown to us|It tells our whole story|It thanks the right people',
       'cannery: What might one of the sixty women say about page 40?|We made that place run|Nobody took our picture|They wrote too much about us',
+    ], whys: [
+      'The guide cut every step, carried the tent and cooked, so the climber was not alone.',
+      'The library will be closed at lunch, so that pupil loses their reading place.',
+      'They swam away twice, which hints that they wanted to be left alone.',
+      'Kuia knew the carving at once. To the whānau, this box was never a mystery.',
+      'They did the work at the long tables, but the words name only the owner.',
     ] },
     { id: 'clue-to-the-gap', ask: '', tip: 'A small detail often gives the missing side away.', lines: [
       'play: Which detail hints that children weren’t asked?|the hot slides|the artist’s words|the name of the playground',
@@ -42,6 +60,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'dolphin: Which detail hints at what the dolphins wanted?|They swam away twice|The children squealed|The trip got five stars',
       'bears: Which detail hints that the bears lived there?|It was their breakfast|They were growling|They burst in',
       'cannery: Which detail best shows that the book overlooks workers?|A racehorse makes the list|There are at least 40 pages|The tables are long',
+    ], whys: [
+      'A child could have told them that metal slides get too hot in summer.',
+      'The writer says they are sure how everyone feels, without saying anyone was asked.',
+      'Swimming away suggests they did not want the boat so close.',
+      'The bears growled about “their breakfast”, so the food and house were theirs.',
+      'A horse gets a mention, but the sixty women get none.',
     ] },
     { id: 'if-we-heard-them', ask: '', tip: 'Add the missing side, then read the text again in your head.', lines: [
       'library: If pupils’ views were added, how might the change seem?|less welcome|more welcome|just the same',
@@ -49,6 +73,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'bears: If the bears told the story, what would the girl become?|an intruder|a guest|a hero',
       'climb: If the guide’s side were told, what would change most?|who deserves the credit|what time they got to the top|what they had for breakfast',
       'dam: If the families’ story were added, how might “triumph” seem?|less simple|more certain|more exciting',
+    ], whys: [
+      'Pupils who use the library at lunch would lose it, so the change looks worse.',
+      'Kuia knew which whānau it came from, so it is linked to real people.',
+      'She walked in, ate their food and slept in their house without asking.',
+      'We would see how much of the work the guide did to reach the top.',
+      'Families lost homes and farms, so the win came with a heavy cost.',
     ] },
     { id: 'words-that-hide', ask: '', tip: 'Look for words that shrink one side or puff up the other.', lines: [
       'climb: Which words give the climber all the credit?|one man’s courage|every step in the ice|a little way below',
@@ -56,6 +86,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'box: Which words on the 1930 label shut the whānau out?|Maker unknown|Carved box|precious things',
       'bears: Which words make the girl’s actions sound fair?|well-earned|burst in|by the window',
       'cannery: Which words turn the photograph into one man’s story?|owned by|nine mayors|long tables',
+    ], whys: [
+      'These words say one person did it, and leave the guide’s work out.',
+      '“Clever” praises the captain for catching up with animals that had swum away.',
+      '“Maker unknown” says nobody knows, though the whānau could tell where it came from.',
+      '“Well-earned” says she deserved the nap, in a house that was not hers.',
+      '“Owned by Mr G. Pratt” makes it about the owner, not the women working.',
     ] },
     { id: 'question-to-ask', ask: '', tip: 'A good question goes looking for the missing side.', lines: [
       'play: Which question would best test the council’s claim?|Did you ask any children?|Who made the silver slides?|What else has the artist made?',
@@ -63,6 +99,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'climb: Which question would best uncover the missing story?|How did the guide see it?|What time was the summit?|What did they eat that day?',
       'bears: Which question would best bring out the other side?|Whose house was it?|Was the porridge sweet?|How long was the nap?',
       'box: Which question does today’s label answer that the 1930 one can’t?|Whose treasure is it?|Who gave it to the museum?|Is it carved?',
+    ], whys: [
+      'They say they asked everyone who matters, so check if children were asked.',
+      'The plaque says homes were cleared, but not what happened to the people.',
+      'It asks for the side of the person who was there but never speaks.',
+      'It makes you think of the owners, whose home was entered.',
+      'Today’s label says whose it is, but the old one names only who gave it.',
     ] },
     { id: 'where-to-find-it', ask: '', tip: 'Ask who was there, or who knows, but wasn’t asked.', lines: [
       'play: Who could best fill the gap in this story?|families who use the slides|the artist’s best friend|another garden designer',
@@ -70,6 +112,12 @@ export const MISSING_VOICE_Y8: BankSkill = {
       'library: Which source would best fill the gap?|a survey of library users|the caretaker’s timetable|last year’s heating bill',
       'dolphin: Who could best speak up for the dolphins?|a scientist who studies them|the boat’s clever captain|a family who gave five stars',
       'cannery: Which source would best fill the gap?|letters from the workers|a portrait of Mr Pratt|a list of the town’s mayors',
+    ], whys: [
+      'Families who use the slides know what it is like, but the story never asked them.',
+      'A farmer who lived in the valley could tell what it was like to lose it.',
+      'The people who use the library can say how closing at lunch would affect them.',
+      'A scientist who studies them knows how boats may upset them.',
+      'The workers’ own letters would tell their side in their own words.',
     ] },
   ],
 };

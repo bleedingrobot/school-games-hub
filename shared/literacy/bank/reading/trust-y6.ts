@@ -21,6 +21,12 @@ export const TRUST_Y6: BankSkill = {
       'bugs: Who made this page?|a child with a hobby|a trained insect scientist|a pest control company',
       'shark: What do we know about the person who posted the photo?|nothing|They make films.|They are a shark expert.',
       'cafe: Who most likely wrote this review?|someone who runs the café|a first-time visitor|a cook at another café',
+    ], whys: [
+      'It is the company’s own website, and it says “Our own tests”.',
+      'The page says the bird curator wrote it, whose job is to know about birds.',
+      'The writer says “I’m ten and I love wētā”.',
+      'The account has no name, so we cannot tell who is behind it.',
+      'The user name is PineTreeOwner, and the café is the Pine Tree Café.',
     ] },
     { id: 'why-made', ask: '', tip: 'Ask what the maker hopes will happen next.', lines: [
       'juice: Why was this video most likely made?|to help sell juice|to teach people a game|to give health advice',
@@ -28,20 +34,38 @@ export const TRUST_Y6: BankSkill = {
       'road: Why did the council put this on its website?|to help people get around|to sell maps of the city|to get visitors to Hill Road',
       'shark: Why might someone post this without checking it?|to get lots of attention|to help a scientist|to sell tickets for a bus',
       'cafe: Why does the writer run down the other cafés?|to win their customers|to help them to improve|to report a health problem',
+    ], whys: [
+      'The company sent a free box, and there is a code to use when you buy.',
+      'A time limit makes people send it on before they stop to check.',
+      'It tells drivers which road is closed and which to use instead.',
+      'A huge shark is surprising, so lots of people will look and share.',
+      'If people think others are awful, they may come to this café instead.',
     ] },
-    { id: 'how-far', ask: '', tip: 'Trust isn’t only yes or no. It can be “yes”, “maybe” or “not yet”.', lines: [
+    { id: 'how-far', ask: '', tip: 'Ask who wrote it, how new it is and what they gain. Has someone who should know checked it?', lines: [
       'shoes: How far should you trust the claim “50% faster”?|not until others test it|fully, as tests prove it|fully, as customers love them',
       'huia: How far should you trust the date 1907?|well, as an expert wrote it|not at all, as it is online|only if a friend agrees',
       'chat: How far should you trust this message?|not until the school says so|fully, as it is urgent|fully, as a cousin heard it',
       'road: It is 7.15 a.m. How far should you trust that Hill Road is closed?|well, as it was just updated|not at all, as roads reopen|only if you see it yourself',
       'bugs: How should you treat Ben’s idea about what the wētā ate?|as a careful guess|as a proven fact|as a joke',
+    ], whys: [
+      'Only the company that sells the shoes has tested them.',
+      'A museum bird expert wrote it, checked it this year and listed sources.',
+      'It comes from a friend’s cousin and “someone”. The school would know.',
+      'The council looks after roads and updated the page only five minutes ago.',
+      'Ben says “I think” and “I’m not sure”, so it is not proven yet.',
     ] },
-    { id: 'warning-sign', ask: '', tip: 'Watch for rush, big claims, no name, or something to sell.', lines: [
+    { id: 'warning-sign', ask: '', tip: 'Look for rushing, big claims, something to sell, or clues about where it really came from.', lines: [
       'shoes: Which is the biggest warning sign here?|It rushes you to buy.|It names the company.|It is about running.',
       'juice: Which is the biggest warning sign here?|the free box|the three games|the gamer’s odd name',
       'chat: Which is the biggest warning sign here?|The news is third-hand.|It is about a school.|It was sent to a class.',
       'shark: Which is the strongest sign that the photo isn’t real?|It came from a film.|It was posted yesterday.|It shows a river.',
       'cafe: Which is the biggest warning sign here?|the writer’s user name|the mention of scones|the name of the café',
+    ], whys: [
+      '“Before midnight” and “now” push you to buy before you can check.',
+      'The company sent a free box, so MegaMoth has a reason to praise the juice.',
+      'A friend’s cousin heard it from someone, so nobody knows who started it.',
+      'A picture made on a computer for a film does not show a real shark.',
+      'PineTreeOwner sounds like the café’s owner praising their own café.',
     ] },
     { id: 'check-next', ask: '', tip: 'Pick a source that would know, and that has nothing to gain.', lines: [
       'shoes: Where could you best check the claim about speed?|a test by someone else|the company’s next advert|a shop that sells Zoomers',
@@ -49,6 +73,12 @@ export const TRUST_Y6: BankSkill = {
       'chat: Where should you look to find out if this is true?|the school’s own website|the same class chat|the friend’s cousin',
       'bugs: Where could Ben best find out what wētā eat?|an insect expert’s book|a cartoon about a wētā|a poll of his classmates',
       'shark: What is the best way to check this photo?|find where it first came from|count how many people liked it|ask the account if it is real',
+    ], whys: [
+      'Someone who does not sell the shoes has no reason to make them sound fast.',
+      'Another expert can check the date without just copying this page.',
+      'The school decides if it is shut, so its own website would know.',
+      'Insect experts study what wētā eat.',
+      'Finding the first place shows if it was taken from a film or somewhere else.',
     ] },
     { id: 'good-sign', ask: '', tip: 'Good signs are things you can check: a source, a date, an honest “I don’t know”.', lines: [
       'huia: Which is the best reason to trust this page?|It lists its sources.|It is about a rare bird.|It is easy to read.',
@@ -56,20 +86,38 @@ export const TRUST_Y6: BankSkill = {
       'road: Which part helps you to know that the news is fresh?|the time at the top|the name of the road|the request to phone',
       'bugs: What shows that Ben is careful with his facts?|He says when he isn’t sure.|He says how old he is.|He says that he loves wētā.',
       'shark: Which part of this helps you most to judge the photo?|the top comment|the size of the shark|the word “yesterday”',
+    ], whys: [
+      'A list of sources lets you check the facts for yourself.',
+      'A free box from the company is a reason to say nice things about it.',
+      '“7.10 this morning” tells you how recent the news is.',
+      'Saying “I’m not sure” shows that Ben does not pretend to know.',
+      'The comment links to the film, so you can check where the picture came from.',
     ] },
-    { id: 'claims', ask: '', tip: 'Sort what someone saw, what they proved and what they only think.', lines: [
+    { id: 'claims', ask: '', tip: 'Ask how you could know each one. Is it seen, guessed, felt, or likely to change?', lines: [
       'shoes: Which claim most needs a test by someone from outside the company?|You will run faster.|You will save on two pairs.|The sale stops at midnight.',
       'juice: Why don’t three wins prove that the juice works?|Skill could be the reason.|The games were too short.|The juice was free.',
       'road: Which part is most likely to be out of date tomorrow?|which roads are closed|what the council’s job is|what caused the slip',
       'bugs: Which of these did Ben see for himself?|It came out after dark.|It fed on leaves.|It lived for only a week.',
       'cafe: Which part is only an opinion?|the scones are the best|there are other cafés in town|the writer is there every day',
+    ], whys: [
+      'The company gains if you believe it, and only its own tests back it up.',
+      'A player can win three games by being good at them, with or without juice.',
+      'Slips get cleared, so which roads are shut can change quickly.',
+      'He watched it come out after dark. He only thinks it was eating leaves.',
+      'Which scones are “best” depends on taste, so it cannot be proved.',
     ] },
-    { id: 'what-next', ask: '', tip: 'Slow down first. Then choose the step that helps you to be sure.', lines: [
+    { id: 'what-next', ask: '', tip: 'Think what would help you, or a reader, check that the facts are right.', lines: [
       'huia: You use this page in a project. What should you write down as well?|where you found the fact|how long the page is|which colours the site uses',
       'juice: Your friend wants this juice after the video. What is the best advice?|Look for facts from others.|Use the code while it lasts.|Win some more games first.',
       'chat: What should you do with this message first?|check it, and don’t pass it on|send it on, just to be safe|stay at home tomorrow',
       'road: It is now 9.15 a.m. What should you do before you set out?|look for the new update|trust the news from 7.10|drive up Hill Road to see',
       'cafe: What would give you a fairer idea of this café?|reviews by many visitors|a longer post by this user|a chat with its owner',
+    ], whys: [
+      'Writing down the source lets readers check your fact.',
+      'MegaMoth got free juice, so ask people who gain nothing.',
+      'It has not been checked, and passing it on could spread something untrue.',
+      'The next update was due at 9.00, so there may be newer news.',
+      'Many different visitors are less likely to all be taking the owner’s side.',
     ] },
   ],
 };

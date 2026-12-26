@@ -23,6 +23,12 @@ export const INFERENCE_Y4: BankSkill = {
       'copy: Where is Sela?|in a library|in a bookshop|in a classroom',
       'frost: Where is Pita?|in a milking shed|in a horse stable|in a hen house',
       'bench: Where is Kiri standing?|at a bus stop|at the school gate|at a train station',
+    ], whys: [
+      'Sand, a towel, swimming and a chilly bin are the clues.',
+      'A cold table, a sore paw and a bandage point to this.',
+      'Books on a shelf and a card to borrow one show it.',
+      'Cows lined up in a shed with machines are being milked.',
+      'She looks down the road and puts out her arm to stop it.',
     ] },
     { id: 'when', ask: '', tip: 'Look at the sky, the weather and what people are doing.', lines: [
       'beach: When does this happen?|as the sun goes down|as the sun comes up|in the middle of the day',
@@ -30,6 +36,12 @@ export const INFERENCE_Y4: BankSkill = {
       'street: Which night is it most likely to be?|New Year’s Eve|the night before school|the last night of camp',
       'frost: When does this happen?|early on a cold day|late on a cold day|early on a hot day',
       'bench: When does this happen?|before school|after school|at lunchtime',
+    ], whys: [
+      'The sky is orange and people are leaving for the day.',
+      'It is snowy, and snow mostly falls in the coldest season.',
+      'They count down late at night, ready to make a noise.',
+      'The rooster has just begun, and there is frost.',
+      'Her spelling test is first thing today, and she is waiting.',
     ] },
     { id: 'feeling', ask: '', tip: 'Look at what the person does, and think when you would do that.', lines: [
       'puddle: How does Mia feel?|guilty|proud|bored',
@@ -37,6 +49,12 @@ export const INFERENCE_Y4: BankSkill = {
       'copy: How does Sela feel about the book?|thrilled to get it|worried it is too long|cross about the wait',
       'race: How does Dad feel about Finn’s race?|proud|let down|worried',
       'street: How do the people in the street feel?|excited|sleepy|annoyed',
+    ], whys: [
+      'Red ears and staring away suggest she did something wrong.',
+      'He hid under the chair, which shows fear.',
+      'She had waited three weeks, then hugged it.',
+      'He grins and holds up three, much better than nine.',
+      'They are up late, running and counting aloud together.',
     ] },
     { id: 'what-happened', ask: '', tip: 'Put the clues together to see what must be true.', lines: [
       'puddle: What happened before Mum came in?|The ball hit a vase.|The roof leaked.|Mum dropped the flowers.',
@@ -44,6 +62,12 @@ export const INFERENCE_Y4: BankSkill = {
       'race: How did Finn do in this race?|He came third.|He came ninth.|He came first.',
       'parcel: What was in the parcel?|a jersey|a scarf|a blanket',
       'bench: What had happened not long before?|It had rained.|The sun had gone down.|Kiri had sat the test.',
+    ], whys: [
+      'The ball is inside and the flowers lie in a puddle.',
+      'They get water and torches ready while the wind bends the trees.',
+      'Dad holds up three fingers, and two others finished first.',
+      'It has sleeves, was knitted and is worn to keep warm.',
+      'The bench is still wet, though the sky is blue now.',
     ] },
     { id: 'why', ask: '', tip: 'Ask what the person knows or wants.', lines: [
       'beach: Why doesn’t Nani want Ravi to swim again?|He is too cold.|He has no towel.|The waves are too big.',
@@ -51,20 +75,38 @@ export const INFERENCE_Y4: BankSkill = {
       'torches: Why does Koro get the torches ready?|The power might go off.|They are going camping.|The cat is lost outside.',
       'race: Why does Dad hold up three fingers?|to show Finn’s place|to ask for three more laps|to count the people drinking',
       'street: Why does Dad have a pot lid?|to make a loud noise|to cook a late dinner|to tidy the kitchen',
+    ], whys: [
+      'His lips are blue and she hands him a jersey.',
+      'People look away when they feel bad and want to hide it.',
+      'A big storm can cut the power, leaving no light.',
+      'Last year was nine, so the number is where Finn finished.',
+      'He will bang it with the spoon when the countdown ends.',
     ] },
-    { id: 'who', ask: '', tip: 'Look at what the person does and says.', lines: [
+    { id: 'who', ask: '', tip: 'Look for clues in what people do and say, and what is said to or about them.', lines: [
       'paw: Who is Biscuit?|Leo’s pet|Leo’s brother|Leo’s toy',
       'copy: Who is the man at the desk?|a librarian|a teacher|a shopkeeper',
       'parcel: Who made the thing in the parcel?|Gran|Beni|a friend at school',
       'frost: What is Pita’s job?|dairy farmer|sheep shearer|truck driver',
       'bench: Who is Kiri?|a school pupil|a bus driver|a teacher',
+    ], whys: [
+      'Leo takes Biscuit to have a paw checked, like a pet.',
+      'He scans her card and tells her when to bring the book back.',
+      'Beni thanks Gran and tells people Gran is the best.',
+      'Cows wait for Pita early, and he starts the machines.',
+      'She has a spelling test today.',
     ] },
-    { id: 'next', ask: '', tip: 'Follow the clues one step further.', lines: [
+    { id: 'next', ask: '', tip: 'Think what is happening now, and what usually comes after that.', lines: [
       'beach: What will Nani and Ravi most likely do next?|go home|have a swim|unpack their lunch',
       'paw: What will the woman most likely do next?|wrap up Biscuit’s paw|sell Leo a treat|send Leo back to wait',
       'torches: What is most likely to happen next?|The wind will get worse.|The cat will run away.|The neighbours will visit.',
       'street: What will most likely happen in a few seconds?|Everyone will cheer.|Everyone will go to bed.|Dad will serve dinner.',
       'frost: What will Pita most likely do next?|milk the cows|feed the rooster|go back to bed',
+    ], whys: [
+      'They have packed up and it is getting late and cold.',
+      'She has got out a bandage for the sore paw.',
+      'Trees are already bending, so a storm is building.',
+      'The countdown is nearly at zero.',
+      'The cows are lined up and he has switched on the machines.',
     ] },
     { id: 'which-clue', ask: '', tip: 'Test each clue. Does it really show that?', lines: [
       'puddle: Which clue shows that Tāne’s story isn’t true?|Mia’s ears went red.|Mum came in.|There was a puddle.',
@@ -72,6 +114,12 @@ export const INFERENCE_Y4: BankSkill = {
       'copy: Which words show that Sela must give the book back?|“Back by the tenth”|“the last copy”|“She had waited”',
       'race: Which clue shows that Finn didn’t win?|two runners drinking|Finn puffing|Dad grinning',
       'parcel: Which clue shows that Beni has grown?|the short sleeves|the snowy weather|the friends at school',
+    ], whys: [
+      'Red ears often show someone feels bad about a fib.',
+      'Only a strong wind would roll a bin along the street.',
+      'Back means return it, and the tenth is the last day.',
+      'If others are drinking already, they finished before Finn.',
+      'Sleeves get short when your arms grow longer.',
     ] },
   ],
 };

@@ -18,47 +18,83 @@ export const STORY_QUESTIONS_6M: BankSkill = {
   },
   readTexts: true,
   types: [
-    { id: 'place', ask: '', tip: 'What do you see and hear there?', lines: [
+    { id: 'place', ask: '', tip: 'Listen for things in the story. Where are they found?', lines: [
       'sand: Where are Ana and Dad?|at the beach|at school|at the shop',
       'pyjamas: Where is Leo?|in bed|in the car|in the bath',
       'mittens: Where is Nīkau?|outside|in bed|in the bath',
       'bell: Where is Kiri?|at school|at the beach|at home',
       'list: Where are Dad and Sina?|at a shop|at a farm|at the park',
+    ], whys: [
+      'Sand, a wave and sunscreen are things at a beach.',
+      'He is under the blankets, and Dad reads to him.',
+      'He rolls a big white ball. His icy mittens mean snow.',
+      'Kiri hangs up her bag in “Room One”.',
+      'A trolley, milk and paying are all at a shop.',
     ] },
-    { id: 'when', ask: '', tip: 'Think about the time of day and the weather.', lines: [
+    { id: 'when', ask: '', tip: 'Listen for clues: the sky, the weather, what people do.', lines: [
       'puddle: What was the weather before this?|rainy|snowy|hot and dry',
       'sand: What is the weather like?|sunny|snowy|foggy',
       'pyjamas: When does this story happen?|at night|at lunchtime|after breakfast',
       'mittens: What is the weather like?|snowy|hot|warm and wet',
       'bell: When does this story happen?|in the morning|at dinner time|at bedtime',
+    ], whys: [
+      'There are puddles, so it has been raining.',
+      'Dad gets sunscreen, so the sun is out.',
+      'The moon is up, and Leo is in bed.',
+      'He rolls big snowballs and his mittens are icy.',
+      'A bell rings and Mr Lee says “Good morning”.',
     ] },
-    { id: 'feeling', ask: '', tip: 'Think how you would feel.', lines: [
+    { id: 'feeling', ask: '', tip: 'Listen to what they say and do.', lines: [
       'puddle: How does Tama feel?|happy|sad|cross',
       'pyjamas: How does Leo feel?|sleepy|cross|hungry',
       'candles: How does Ruby feel?|happy|scared|cross',
       'paw: How does the cat feel?|sore|happy|sleepy',
       'nest: How does Mei feel?|happy|sad|cross',
+    ], whys: [
+      'Tama says “Ha ha!”, so he is having fun.',
+      'His eyes shut, so he is nearly asleep.',
+      'Ruby grinned, and that is a happy face.',
+      'The cat cried and held up its paw.',
+      'Mei smiled when she saw the eggs.',
     ] },
-    { id: 'who', ask: '', tip: 'Think about what they do and say.', lines: [
+    { id: 'who', ask: '', tip: 'Listen for clues about the place and what happens.', lines: [
       'candles: Who is having a birthday?|Ruby|Nana|Dad',
       'paw: Who is Doctor Kim?|a vet|a teacher|a cook',
       'bell: Who is Mr Lee?|a teacher|a farmer|a bus driver',
       'truck: Who is in the red truck?|firefighters|children|farmers',
       'list: Who is the man Dad paid?|a shop worker|a teacher|a doctor',
+    ], whys: [
+      'Everyone sang to Ruby, and Ruby blew the candles.',
+      'Doctor Kim can fix a cat’s sore paw.',
+      'Mr Lee greets the room, like a teacher does.',
+      'A red truck with a ladder and siren fights fires.',
+      'Dad paid him for the food at the shop.',
     ] },
-    { id: 'why', ask: '', tip: 'Think about what it is for.', lines: [
+    { id: 'why', ask: '', tip: 'What was wrong or needed just then? Listen again.', lines: [
       'puddle: Why did Mum get a towel?|to dry Tama|to play a game|to make a bed',
       'sand: Why did Dad put up the umbrella?|to make shade|to stop rain|to dig a hole',
       'paw: Why did Jess take her cat there?|It was hurt.|It was hungry.|It was new.',
       'truck: Why did the cars move over?|to let it past|to have a race|to get washed',
       'nest: Why did Dad say “shh”?|A bird was near.|Mum was asleep.|Mei was cross.',
+    ], whys: [
+      'Water ran into his boots, so Tama got wet.',
+      'Dad got sunscreen too, so the sun was hot.',
+      'The cat cried and held up its paw.',
+      'The truck was in a hurry, so cars made room.',
+      'The mother bird was close by. Noise could scare it.',
     ] },
-    { id: 'doing', ask: '', tip: 'What do people do in a place like that?', lines: [
+    { id: 'doing', ask: '', tip: 'Listen for what people do. When do you do that?', lines: [
       'sand: What could Ana be making?|a sandcastle|a cake|a snowman',
       'pyjamas: What is Leo about to do?|go to sleep|go to school|have lunch',
       'candles: What day is it for Ruby?|her birthday|a school day|a rainy day',
       'bell: What is Kiri there to do?|learn|swim|sleep',
       'list: What are Dad and Sina doing?|getting food|making lunch|picking fruit',
+    ], whys: [
+      'She has sand and a bucket to build with.',
+      'He is in pyjamas and his eyes shut.',
+      'Nana lit candles and everyone sang to Ruby.',
+      'A bell and a teacher mean school, for learning.',
+      'They have a list, a trolley, milk and apples.',
     ] },
     { id: 'thing', ask: '', tip: 'Put the clues together and make a picture in your head.', lines: [
       'candles: What are the candles on?|a cake|a boat|a tree',
@@ -66,13 +102,25 @@ export const STORY_QUESTIONS_6M: BankSkill = {
       'truck: What is the red truck?|a fire engine|a milk truck|a bus',
       'list: What did Dad write on his list?|food to buy|names of friends|a story',
       'nest: What could be inside the eggs?|baby birds|baby cats|baby fish',
+    ], whys: [
+      'Birthday candles go on a cake.',
+      'Two balls of snow and a hat make a snowman.',
+      'It goes “Nee-naw” and carries a ladder.',
+      'Dad had a list. They got milk and apples, which are food.',
+      'A mother bird’s eggs hold her chicks.',
     ] },
-    { id: 'need', ask: '', tip: 'What would help them?', lines: [
+    { id: 'need', ask: '', tip: 'Find what is wrong or needed. What would help?', lines: [
       'puddle: What does Tama need now?|dry socks|sunscreen|a cold drink',
       'mittens: What would warm Nīkau up?|a hot drink|an ice block|a cold swim',
       'paw: What could the cat need?|a bandage|a shoe|a hat',
       'truck: What could the truck’s crew need?|water|milk|sand toys',
       'nest: What do the eggs need?|to stay warm|to get washed|to be painted',
+    ], whys: [
+      'Water got in his boots, so his feet are wet.',
+      'His mittens are icy. Something hot would warm him.',
+      'Its paw is sore, so it may need wrapping.',
+      'Fire trucks are for fires, and water puts fires out.',
+      'Eggs must be kept warm so chicks can grow.',
     ] },
   ],
 };

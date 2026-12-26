@@ -3,7 +3,7 @@ import type { BankSkill } from './bank';
 /** NZC English 2026 p. 80: inter-, over-, anti- and more */
 export const PREFIX_Y7: BankSkill = {
   id: 'prefix-y7',
-  help: { title: 'Beginnings with two beats', steps: ['inter means between, and anti means against.', 'over can mean too much, and under can mean below or too little.'] },
+  help: { title: 'Beginnings with two beats', steps: ['“inter” means between, and “anti” means against.', '“over” can mean too much, and “under” can mean below or too little.'] },
   types: [
     { id: 'which-start', ask: 'Which beginning fits?', tip: 'Decide what the sentence means: between, against or too much?', lines: [
       'A match between two nations is __national.|inter|anti|over',
@@ -11,6 +11,12 @@ export const PREFIX_Y7: BankSkill = {
       'This soap kills germs. It is __bacterial.|anti|inter|over',
       'Sit in the shade so you don’t __heat.|over|anti|inter',
       'A game between two schools is an __school game.|inter|anti|over',
+    ], whys: [
+      'The match is between two nations, and “inter” means between.',
+      'Sleeping too long made Wiremu late, so the beginning is “over”.',
+      'The soap works against bacteria, and “anti” means against.',
+      'Shade stops you getting too hot, and “over” means too much.',
+      'Two schools play, so the game is between schools.',
     ] },
     { id: 'start-means', ask: '', tip: 'Think of other words with this beginning. What do they share?', lines: [
       'What does anti- mean in “antislip”?|against|before|both',
@@ -19,6 +25,20 @@ export const PREFIX_Y7: BankSkill = {
       'What does under- mean in “underground”?|below|between|against',
       'What does super- mean in “superhuman”?|beyond|against|between',
       'What does anti- mean in “anticlockwise”?|opposite to|before|between',
+    ], whys: [
+      'An antislip mat works against slipping.',
+      'An interisland ferry travels between islands.',
+      'Overcooked food has had too much cooking.',
+      'Underground means below the ground.',
+      'A superhuman effort goes beyond what people can usually do.',
+      'Anticlockwise goes the opposite way to the hands of a clock.',
+    ], clues: [
+      'Antifreeze in a car stops the water from turning to ice.',
+      'An international match is played by teams from two nations.',
+      'If you overfill a cup, the drink spills onto the table.',
+      'An underpass is a path that goes beneath a road.',
+      'A superhero can do things no ordinary person can.',
+      'Clock hands turn one way. Something anticlockwise turns the other way round.',
     ] },
     { id: 'over-under', ask: 'Which beginning fits?', tip: 'Picture what happened. Was it too much, too little or below?', lines: [
       'The toast turned black. It was __cooked.|over|under|inter',
@@ -26,13 +46,25 @@ export const PREFIX_Y7: BankSkill = {
       'The bath __flowed onto the floor.|over|under|inter',
       'The ducks dived and swam __water.|under|inter|anti',
       'Ben packed so much that his bag was __loaded.|over|under|inter',
+    ], whys: [
+      'Black toast has been cooked too much.',
+      'Hard rice was not cooked enough, and “under” means too little.',
+      'There was too much water, so it went over the edge.',
+      'Ducks that dive are below the surface, and “under” means below.',
+      'Ben packed so much that the load was too big.',
     ] },
-    { id: 'word-fits', ask: 'Which word fits?', tip: 'Use the beginning of each choice as a clue to its meaning.', lines: [
+    { id: 'word-fits', ask: 'Which word fits?', tip: 'Think what each beginning can mean. “over” can also mean past or on top.', lines: [
       'The truck was slow, so we tried to __ it.|overtake|interrupt|oversleep',
       'Please don’t __ while Mei is talking.|interrupt|overtake|overflow',
       'We ate oranges in the __ of the play.|interval|antidote|overcoat',
       'Laughing is a great __ to a grumpy mood.|antidote|interval|overflow',
       'Leo wore a long __ in the cold rain.|overcoat|antidote|interview',
+    ], whys: [
+      'To overtake is to go past, which you might do to a slow truck.',
+      'To interrupt is to break in while someone else is talking.',
+      'An interval is the break between two parts of a play.',
+      'An antidote works against something bad, here a grumpy mood.',
+      'An overcoat goes over your other clothes to keep you warm.',
     ] },
     { id: 'word-for', ask: '', tip: 'Split each choice into its beginning and the rest.', lines: [
       'Which word means “between islands”?|interisland|overland|underwater',
@@ -40,6 +72,18 @@ export const PREFIX_Y7: BankSkill = {
       'Which word means “stops germs growing”?|antiseptic|interval|overgrown',
       'Which word means “paid too little”?|underpaid|overpaid|interact',
       'Which word means “between countries”?|international|antisocial|overnight',
+    ], whys: [
+      '“inter” means between, so interisland is between islands.',
+      '“over” means too much, and to estimate is to guess.',
+      '“anti” means against, and septic means infected with germs.',
+      '“under” means too little, so underpaid is paid too little.',
+      '“inter” means between, and national is to do with countries.',
+    ], clues: [
+      'An international game is between countries. Look for the same beginning.',
+      'To estimate is to make a sensible guess. To overfill is to fill too much.',
+      '“anti” means against. You might dab this kind of cream on a cut.',
+      '“under” can mean too little, as in undercooked.',
+      '“inter” means between, and another word for a country is a nation.',
     ] },
     { id: 'too-much', ask: '', tip: 'Try swapping in “too much”. Does the meaning still work?', lines: [
       'In which word does over mean “too much”?|overload|overhead|overcoat',
@@ -47,6 +91,12 @@ export const PREFIX_Y7: BankSkill = {
       'In which word does over mean “too much”?|overheat|overarm|overland',
       'In which word does over mean “too much”?|overcrowded|overboard|overnight',
       'In which word does over mean “too much”?|overpriced|overalls|overpass',
+    ], whys: [
+      'To overload is to put too much on. Overhead means above you.',
+      'To overeat is to eat too much. Overseas means across the sea.',
+      'To overheat is to get too hot. Overland means across the land.',
+      'An overcrowded place has too many people in it.',
+      'Something overpriced costs too much money.',
     ] },
     { id: 'add-start', ask: '', tip: 'Put the beginning on each choice and listen for a real word.', lines: [
       'Which word can take “inter” on the front?|view|chair|banana',
@@ -54,6 +104,12 @@ export const PREFIX_Y7: BankSkill = {
       'Which word can take “over” on the front?|board|pencil|kitten',
       'Which word can take “under” on the front?|stand|pumpkin|happy',
       'Which word can take “inter” on the front?|act|jump|sock',
+    ], whys: [
+      'Interview is a real word for a meeting where questions are asked.',
+      'Antifreeze is a real word for what stops the water in a car freezing.',
+      'Overboard is a real word that means over the side of a boat.',
+      'Understand is a real word that means to know what something means.',
+      'Interact is a real word that means to act with each other.',
     ] },
     { id: 'whole-meaning', ask: '', tip: 'Work out the beginning first, then the rest of the word.', lines: [
       '“The two towns have an intercity bus.” What does intercity mean?|between cities|against cities|inside one city',
@@ -61,6 +117,18 @@ export const PREFIX_Y7: BankSkill = {
       '“Priya was overjoyed.” What does overjoyed mean?|very, very happy|a little happy|not happy at all',
       '“The pie is underdone.” What does underdone mean?|not cooked enough|cooked too long|cooked from below',
       '“This spray is antistatic.” What does antistatic mean?|against static|full of static|between sparks',
+    ], whys: [
+      '“inter” means between, so the bus runs between cities.',
+      '“anti” means against, so antifreeze stops water freezing.',
+      '“over” means very much here, so the joy is huge.',
+      '“under” means not enough, so the pie needs more cooking.',
+      '“anti” means against, so the spray works against static.',
+    ], clues: [
+      'An international flight goes from one country to another.',
+      'Antiseptic has the same beginning, and it stops germs growing.',
+      'Overfull means extra full. Think of joy that spills over.',
+      'An underpaid worker did not get as much money as they should.',
+      'Static makes clothes crackle and cling. Antiseptic works to stop germs.',
     ] },
   ],
 };

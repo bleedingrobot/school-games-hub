@@ -11,13 +11,32 @@ export const SHOW_FEELINGS: BankSkill = {
       'Which one shows that Ben is cold?|Ben shivered.|Ben counted.|Ben painted.',
       'Which one shows that Hana is bored?|Hana sighed and slumped.|Hana packed her bag.|Hana fed the fish.',
       'Which one shows that Rua is proud?|Rua stood tall and beamed.|Rua drank some water.|Rua opened a book.',
+    ], whys: [
+      'People often bite their nails when they feel worried about something.',
+      'A yawn is what your body does when you need rest.',
+      'Bouncing on your toes shows you can hardly wait.',
+      'Your body shivers to try to warm you up.',
+      'A sigh and a slump show there is nothing Hana wants to do.',
+      'Standing tall with a big smile shows you are pleased with yourself.',
     ] },
-    { id: 'angry-said', ask: 'Which word shows anger?', tip: 'Say the words in an angry voice. Which choice sounds like that?', lines: [
+    { id: 'angry-said', ask: 'Which word shows anger?', tip: 'Cross out words for happy, sleepy or very quiet sounds. Say the line with each word that is left.', lines: [
       '“Give it back!” he __.|snapped|whispered|giggled',
       '“Stop splashing me!” she __.|growled|hummed|chuckled',
       '“That was my turn!” Max __.|shouted|yawned|sang',
       '“You broke my tower!” Lily __.|yelled|giggled|whispered',
       '“Get off my towel!” Dad __.|barked|sighed happily|sang',
+    ], whys: [
+      'A snap is quick and sharp, the way a cross person talks.',
+      'A growl is a low, cross sound, like an angry dog.',
+      'Shouting is loud, and Max is upset about his turn.',
+      'Yelling is loud and fits someone upset about a broken tower.',
+      'Barked means said loudly and sharply, like a cross dog.',
+    ], clues: [
+      'A stick breaks with a quick, sharp crack. A voice can be sharp like that.',
+      'An angry dog makes this low rumbling sound.',
+      'This means using a very loud voice.',
+      'This means crying out as loudly as you can.',
+      'A dog makes short, sharp, loud noises like this.',
     ] },
     { id: 'other-said', ask: 'Which word fits best?', tip: 'Look for clues about how the person feels or what is around them.', lines: [
       '“Shh, the baby is asleep,” she __.|whispered|shouted|roared',
@@ -26,14 +45,28 @@ export const SHOW_FEELINGS: BankSkill = {
       '“That joke is so funny!” Ana __.|giggled|sobbed|snapped',
       '“I c-can’t stop shaking,” he __.|stammered|boomed|cheered',
       '“Help, my kite is stuck!” Jo __.|called|yawned|snored',
+    ], whys: [
+      '“Shh” and a sleeping baby mean she must speak very softly.',
+      '“Hooray, we won” is happy, and people cheer when they win.',
+      '“Not peas again” shows Sam is unhappy, so he makes a low moan.',
+      'The joke is funny, so Ana laughs in a small, bubbly way.',
+      'The words come out broken, “c-can’t”, which is how you sound when shaking.',
+      'Jo needs help, so Jo must speak up for someone to hear.',
     ] },
-    { id: 'moving', ask: 'Which word fits best?', tip: 'How does the person feel? Pick the way of moving that matches.', lines: [
+    { id: 'moving', ask: 'Which word fits best?', tip: 'Read the clue at the start. Would they move fast, slow, quietly, noisily or bouncily?', lines: [
       'Worn out after the long hike, Rua __ up the path.|trudged|skipped|raced',
       'Full of joy, Mia __ all the way to the party.|skipped|trudged|crawled',
       'So as not to wake Dad, Leo __ past his door.|tiptoed|stomped|marched',
       'Cross about losing, Ben __ off to his room.|stomped|tiptoed|danced',
       'Late for the bus, Ella __ down the street.|dashed|strolled|crept',
       'With nothing to hurry for, Koro __ along the beach.|strolled|sprinted|dashed',
+    ], whys: [
+      'Worn out means very tired, so Rua walks slowly with heavy steps.',
+      'Full of joy goes with light, bouncy steps.',
+      'Leo does not want to wake Dad, so he walks very quietly on his toes.',
+      'Cross people often walk with loud, heavy steps.',
+      'Late for the bus means Ella needs to run fast.',
+      'With no hurry, Koro can walk slowly and relax.',
     ] },
     { id: 'how-feel', ask: 'What is the feeling?', tip: 'Think about a time you did the same thing. How did you feel?', lines: [
       'Hana jumped up and down and clapped.|excited|sleepy|bored',
@@ -42,14 +75,35 @@ export const SHOW_FEELINGS: BankSkill = {
       'Isla crossed her arms and stamped her foot.|cross|cheerful|sleepy',
       'Noah scratched his head and frowned at the map.|puzzled|thrilled|sleepy',
       'Aroha let out a big breath and smiled when her lost dog came home.|relieved|angry|bored',
+    ], whys: [
+      'Jumping and clapping show Hana can hardly hold in the joy.',
+      'Closing eyes and a nodding head happen when you are nearly asleep.',
+      'Hiding and peeking show Kai is not ready to meet the visitor.',
+      'Crossed arms and a stamping foot show Isla is angry.',
+      'Head scratching and frowning show Noah can’t work the map out.',
+      'A big breath out and a smile show the worry is over.',
     ] },
-    { id: 'stronger', ask: '', tip: 'All the words may be close. Which one means the biggest feeling?', lines: [
+    { id: 'stronger', ask: '', tip: 'Act each word out with your face and body. Line them up from small to huge. Pick the huge one.', lines: [
       'Which word is the strongest way to say happy?|thrilled|pleased|content',
       'Which word is the strongest way to say angry?|furious|annoyed|grumpy',
       'Which word is the strongest way to say tired?|exhausted|sleepy|a bit tired',
       'Which word is the strongest way to say surprised?|amazed|a bit surprised|curious',
       'Which word is the strongest way to say hungry?|starving|peckish|a bit hungry',
       'Which word is the strongest way to say cold?|freezing|cool|chilly',
+    ], whys: [
+      'Pleased and content are calm kinds of happy. Thrilled is bursting with joy.',
+      'Annoyed and grumpy are only a bit cross. Furious is very, very angry.',
+      'Sleepy and a bit tired are small. Exhausted means no energy left at all.',
+      'Curious means wanting to know. Amazed means hugely surprised.',
+      'Peckish means a little hungry. Starving means hugely hungry.',
+      'Cool and chilly are a bit cold. Freezing is cold enough to turn water to ice.',
+    ], clues: [
+      'Which one would make you want to leap in the air?',
+      'Which one is so big that a person might slam a door and roar?',
+      'Which one means you could hardly lift your arms or stand up?',
+      'Which one would make your mouth drop wide open?',
+      'Which one means you feel you could eat a whole table of food?',
+      'Which one makes you think of ice and frost?',
     ] },
     { id: 'show-not-tell', ask: '', tip: 'Two choices just name the feeling. Look for the one where you can see it.', lines: [
       'Which one shows the feeling without naming it?|Sam’s knees shook.|Sam was scared.|Sam felt afraid.',
@@ -57,13 +111,31 @@ export const SHOW_FEELINGS: BankSkill = {
       'Which one shows the feeling without naming it?|Max slammed the gate.|Max was angry.|Max felt very cross.',
       'Which one shows the feeling without naming it?|Eve’s cheeks turned pink.|Eve was shy.|Eve felt very shy.',
       'Which one shows the feeling without naming it?|Ari rubbed his eyes.|Ari was tired.|Ari felt sleepy.',
+    ], whys: [
+      'We can see the knees shake. The others just say the feeling word.',
+      'We can see the big grin. The others just say the feeling word.',
+      'We see and hear the slam. The others just say the feeling word.',
+      'We can see the pink cheeks. The others just say the feeling word.',
+      'We can see Ari rub his eyes. The others just say the feeling word.',
     ] },
-    { id: 'face', ask: 'Which word fits best?', tip: 'Read the feeling in the sentence. What would the face or body do?', lines: [
+    { id: 'face', ask: 'Which word fits best?', tip: 'Read the feeling in the sentence. What would the face, body or voice do?', lines: [
       'Proud of his painting, Tama __.|beamed|sulked|yawned',
       'Unsure what the word meant, Ria __.|frowned|cheered|snored',
       'Nervous before her speech, Mia __ with her sleeve.|fiddled|snored|cheered',
       'Delighted with the puppy, Ana __.|squealed|sulked|grumbled',
       'Grumpy about bedtime, Leo __.|pouted|cheered|beamed',
+    ], whys: [
+      'Beaming is a huge smile, which shows pride.',
+      'A frown is what a face does when you are trying to work something out.',
+      'Nervous hands find it hard to keep still, so Mia plays with her sleeve.',
+      'A squeal is a high, happy cry, which suits being delighted.',
+      'A pout is pushing your lips out when you are grumpy.',
+    ], clues: [
+      'This word means smiled so widely that the face seemed to shine.',
+      'This word means pulled the eyebrows together.',
+      'This word means kept touching or playing with something.',
+      'This word means made a high, excited noise.',
+      'This word means stuck the bottom lip out.',
     ] },
   ],
 };

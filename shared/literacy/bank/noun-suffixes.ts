@@ -4,14 +4,20 @@ const FITS = { ask: 'Which ending fits?' } satisfies Partial<BankType>;
 
 export const NOUN_SUFFIXES: BankSkill = {
   id: 'noun-suffixes',
-  help: { title: 'Endings that make naming words', steps: ['ment names an action or what comes from it, like payment.', 'ism names a way of acting or an idea, like heroism.', 'logy means the study of something, like biology.'] },
+  help: { title: 'Endings that make naming words', steps: ['“ment” names an action or what comes from it, like punishment.', '“ism” names a way of acting or an idea, like favouritism.', '“logy” means the study of something, like mythology.'] },
   types: [
-    { id: 'ment-feeling', ...FITS, tip: 'It names what you feel or think. Which ending makes a real word?', lines: [
+    { id: 'ment-feeling', ...FITS, tip: 'Say the word with each ending. Which one sounds like a real word you know?', lines: [
       'When you enjoy a game, you feel enjoy__.|ment|ism|logy',
       'When you are excited, you feel excite__.|ment|ism|logy',
       'When something amazes you, you feel amaze__.|ment|ism|logy',
       'When things amuse you, you feel amuse__.|ment|ism|logy',
       'When friends all agree, they are in agree__.|ment|ism|logy',
+    ], whys: [
+      '“Enjoy” is a doing word, and “ment” turns it into the name of the feeling.',
+      '“Excite” is a doing word, and “ment” turns it into the name of the feeling.',
+      '“Amaze” is a doing word, and “ment” turns it into the name of the feeling.',
+      '“Amuse” is a doing word, and “ment” turns it into the name of the feeling.',
+      '“Agree” is a doing word, and “ment” turns it into a naming word.',
     ] },
     { id: 'ment-action', ...FITS, tip: 'It comes from a doing word. Say each ending and listen.', lines: [
       'When you pay for a bike, you make a pay__.|ment|ism|logy',
@@ -20,6 +26,13 @@ export const NOUN_SUFFIXES: BankSkill = {
       'We packed our sports equip__ in the van.|ment|ism|logy',
       'The old cup broke, so Dad bought a replace__.|ment|ism|logy',
       'The builders walked along the new pave__.|ment|ism|logy',
+    ], whys: [
+      '“Pay” is a doing word, and “ment” names the money you pay.',
+      '“Move” is a doing word, and “ment” names the action of moving.',
+      '“Announce” is a doing word, and “ment” names what was announced.',
+      '“Equip” means give what is needed, and “ment” names the gear itself.',
+      '“Replace” is a doing word, and “ment” names the new thing that replaces.',
+      '“Pave” means cover the ground, and “ment” names what that makes.',
     ] },
     { id: 'logy', ...FITS, tip: 'Is it about studying something? Think of the ending for that.', lines: [
       'The study of living things is bio__.|logy|ism|ment',
@@ -27,6 +40,12 @@ export const NOUN_SUFFIXES: BankSkill = {
       'The study of animals is zoo__.|logy|ism|ment',
       'The study of how living things share a place is eco__.|logy|ism|ment',
       'The study of old things dug from the ground is archaeo__.|logy|ism|ment',
+    ], whys: [
+      'The sentence says “study of”, and “logy” means the study of something.',
+      'It is the study of rocks and earth, and “logy” means study.',
+      'It is the study of animals, and “logy” means study.',
+      'It is the study of how living things share a place, so it takes “logy”.',
+      'It is the study of old things, and “logy” means study.',
     ] },
     { id: 'ism-acting', ...FITS, tip: 'It names a way of being or thinking. Which ending does that?', lines: [
       'Being very brave, like a hero, is hero__.|ism|ment|logy',
@@ -34,6 +53,12 @@ export const NOUN_SUFFIXES: BankSkill = {
       'Loving and backing your country is patriot__.|ism|ment|logy',
       'Trying to get every tiny thing perfect is perfection__.|ism|ment|logy',
       'Choosing to eat no meat is vegetarian__.|ism|ment|logy',
+    ], whys: [
+      'Being like a hero is a way of acting, and “ism” names that.',
+      'Always hoping for the best is a way of thinking, named with “ism”.',
+      'Backing your country is an idea people hold, named with “ism”.',
+      'Wanting things perfect is a way of thinking, named with “ism”.',
+      'Choosing to eat no meat is a way of living, named with “ism”.',
     ] },
     { id: 'ism-things', ...FITS, tip: 'Say the word with each ending. Which one have you heard?', lines: [
       'Visitors who come to see our country help tour__.|ism|ment|logy',
@@ -41,6 +66,12 @@ export const NOUN_SUFFIXES: BankSkill = {
       'The job of finding and writing the news is journal__.|ism|ment|logy',
       'Art that looks just like real life is called real__.|ism|ment|logy',
       'Saying what you think is wrong with a film is critic__.|ism|ment|logy',
+    ], whys: [
+      '“Tourism” is the real word for travel and visiting for fun.',
+      '“Magnetism” is the real word for the pull of a magnet.',
+      '“Journalism” is the real word for the work of news writers.',
+      '“Realism” is the real word for art that looks true to life.',
+      '“Criticism” is the real word for saying what is wrong with something.',
     ] },
     { id: 'mean', ask: '', tip: 'Think of other words with the same ending. What do they share?', lines: [
       'What does logy mean at the end of biology?|the study of|full of|without',
@@ -48,22 +79,48 @@ export const NOUN_SUFFIXES: BankSkill = {
       'In the word heroism, what does ism name?|a way of acting|a person who helps|a place to visit',
       'In the word payment, what does ment do?|makes a naming word|makes it mean not|makes it mean again',
       'In the word enjoyment, what kind of word does ment make?|a naming word|a doing word|a joining word',
+    ], whys: [
+      'Biology is the study of living things, so “logy” means study.',
+      'Zoology is the study of animals, so it is something people study.',
+      'Heroism is how a hero acts, so “ism” names a way of acting.',
+      '“Pay” is something you do, and “payment” is a thing you can name.',
+      '“Enjoy” is a doing word, but “enjoyment” names a feeling.',
+    ], clues: [
+      'Think of geology. People who do it learn all about rocks.',
+      'People go to university to learn zoology, all about animals.',
+      'Her heroism showed when she ran to help.',
+      'You can say “a payment”, just as you say “a dog”.',
+      'You can say “my enjoyment”, just as you say “my hat”.',
     ] },
-    { id: 'which-word', ask: '', tip: 'Think about what each word names before you choose.', lines: [
+    { id: 'which-word', ask: '', tip: 'Cover the ending of each word. What word or idea is left at the start?', lines: [
       'Which word means the study of living things?|biology|geology|zoology',
       'Which word means the study of rocks and the earth?|geology|biology|ecology',
       'Which word means being very brave?|heroism|tourism|magnetism',
       'Which word names money you hand over for something?|payment|movement|pavement',
       'Which word names travel to visit places for fun?|tourism|heroism|geology',
       'Which word names a feeling of fun and joy?|enjoyment|equipment|pavement',
+    ], whys: [
+      '“bio” is about life, and “logy” is study.',
+      '“geo” is about the earth, and “logy” is study.',
+      '“Hero” is inside, and “ism” names a way of acting.',
+      '“Pay” is inside, so it is about money you hand over.',
+      '“Tour” is inside, and a tour is a trip to see places.',
+      '“Enjoy” is inside, so it names a happy feeling.',
     ] },
-    { id: 'in-story', ask: 'Which word fits?', tip: 'Read the whole sentence. Which word makes sense there?', lines: [
+    { id: 'in-story', ask: 'Which word fits?', tip: 'Find clue words near the gap. What does each choice mean? Which one matches?', lines: [
       'The crowd cheered with great __.|excitement|equipment|geology',
       'The firefighter was thanked for her __.|heroism|tourism|pavement',
       'Stay on the __ when you walk beside the road.|pavement|movement|amazement',
       'Our beaches bring lots of __ to the town.|tourism|heroism|biology',
       'Aroha wants to study __ to learn about rocks.|geology|amazement|tourism',
       'We stared in __ at the huge rainbow.|amazement|equipment|payment',
+    ], whys: [
+      'A cheering crowd shows a happy, excited feeling.',
+      'A firefighter is thanked for being brave, like a hero.',
+      'You walk beside the road on the pavement, the hard path.',
+      'Beaches bring visitors to a town, and that is tourism.',
+      'The words “learn about rocks” point to the study of the earth.',
+      'Staring at a huge rainbow shows surprise and wonder.',
     ] },
   ],
 };

@@ -4,7 +4,7 @@ const FITS = 'Which beginning fits?';
 
 export const PREFIX_UN_DIS_RE: BankSkill = {
   id: 'prefix-un-dis-re',
-  help: { title: 'A beginning changes what the word means', steps: ['un- and dis- turn a word into its opposite.', 're- means again.', 'Try each beginning on the word and say it out loud.'] },
+  help: { title: 'A beginning changes what the word means', steps: ['“un” and “dis” turn a word into its opposite.', '“re” means again.', 'Try each beginning on the word and say it out loud.'] },
   types: [
     { id: 'un-not', ask: FITS, tip: 'The new word means not. Which one sounds like a real word?', lines: [
       'Not happy is __happy.|un|dis|re',
@@ -13,6 +13,13 @@ export const PREFIX_UN_DIS_RE: BankSkill = {
       'Not safe is __safe.|un|dis|re',
       'Not tidy is __tidy.|un|dis|re',
       'Not lucky is __lucky.|un|dis|re',
+    ], whys: [
+      '“un” means not, and “unhappy” is the real word for not happy.',
+      '“un” means not, and “unkind” is the real word for not kind.',
+      '“un” means not, and “unfair” is the real word for not fair.',
+      '“un” means not, and “unsafe” is the real word for not safe.',
+      '“un” means not, and “untidy” is the real word for not tidy.',
+      '“un” means not, and “unlucky” is the real word for not lucky.',
     ] },
     { id: 'un-undo', ask: FITS, tip: 'The new word means to do the opposite. Which one sounds like a real word?', lines: [
       'To open a lock is to __lock it.|un|dis|re',
@@ -21,6 +28,13 @@ export const PREFIX_UN_DIS_RE: BankSkill = {
       'To take the paper off a present is to __wrap it.|un|dis|re',
       'To open buttons is to __button them.|un|dis|re',
       'To smooth out something folded is to __fold it.|un|dis|re',
+    ], whys: [
+      '“unlock” undoes locking, so the lock opens.',
+      '“unpack” is the opposite of packing things in.',
+      '“unzip” undoes zipping, so the zip opens.',
+      '“unwrap” undoes wrapping, so the paper comes off.',
+      '“unbutton” undoes doing up the buttons.',
+      '“unfold” is the opposite of folding something.',
     ] },
     { id: 'dis-verb', ask: FITS, tip: 'The new word means the opposite. Which one sounds like a real word?', lines: [
       'Not to agree is to __agree.|dis|un|re',
@@ -29,6 +43,13 @@ export const PREFIX_UN_DIS_RE: BankSkill = {
       'To not like something is to __like it.|dis|re',
       'To think a person is not honest is to __trust them.|dis|un|re',
       'To pull a plug out is to __connect it.|dis|un|re',
+    ], whys: [
+      '“disagree” is the real word for not agreeing.',
+      '“disobey” is the real word for not doing as you are told.',
+      '“disappear” is the opposite of appearing, or coming into sight.',
+      '“dislike” is the opposite of like.',
+      '“distrust” means you do not trust someone.',
+      '“disconnect” is the opposite of joining something up.',
     ] },
     { id: 'dis-more', ask: FITS, tip: 'The new word means not, or the opposite. Which one sounds like a real word?', lines: [
       'Someone who tells lies is __honest.|dis|un|re',
@@ -36,6 +57,12 @@ export const PREFIX_UN_DIS_RE: BankSkill = {
       'A bad thing for your team is a __advantage.|dis|un|re',
       'A small ache or pain is a __comfort.|dis|un|re',
       'Someone who does not do as they are told is __obedient.|dis|un|re',
+    ], whys: [
+      '“dishonest” means not honest, and telling lies is not honest.',
+      '“disorder” is the opposite of order, so things are in a mess.',
+      'A “disadvantage” is the opposite of something that helps you.',
+      '“discomfort” means not being comfortable.',
+      '“disobedient” is the opposite of obedient, which means doing as told.',
     ] },
     { id: 're-again', ask: FITS, tip: 'Look for the word again. Which beginning means again?', lines: [
       'To build it again is to __build it.|re|un|dis',
@@ -44,7 +71,7 @@ export const PREFIX_UN_DIS_RE: BankSkill = {
       'To use it again is to __use it.|re|un|dis',
       'To play it again is to __play it.|re|un|dis',
       'To heat it again is to __heat it.|re|un|dis',
-    ] },
+    ], why: '“re” means again, so it shows the thing is done one more time.' },
     { id: 'mean-not', ask: '', tip: 'Cover the beginning and read the rest. Then think what the beginning does to it.', lines: [
       'What does “unwell” mean?|not well|well again|very well',
       'What does “unsure” mean?|not sure|sure again|very sure',
@@ -52,6 +79,20 @@ export const PREFIX_UN_DIS_RE: BankSkill = {
       'What does “unafraid” mean?|not afraid|afraid again|very afraid',
       'What does “disobey” mean?|not obey|obey again|obey quickly',
       'What does “untrue” mean?|not true|true again|very true',
+    ], whys: [
+      '“un” means not, so it turns “well” the other way round.',
+      '“un” means not, so someone who is “unsure” does not know for certain.',
+      '“dis” makes the opposite of “like”.',
+      '“un” means not, so an “unafraid” person has no fear.',
+      '“dis” makes the opposite of “obey”.',
+      '“un” means not, so something “untrue” is wrong or made up.',
+    ], clues: [
+      'He stayed home in bed because he felt unwell.',
+      'I am unsure which way to go, so I will ask.',
+      'I dislike peas, so I leave them on my plate.',
+      'The unafraid girl walked straight up to the big dog.',
+      'Pups that disobey run off when you say sit.',
+      'It is untrue that pigs can fly.',
     ] },
     { id: 'mean-again', ask: '', tip: 'Cover the beginning and read the rest. Then think what the beginning does to it.', lines: [
       'What does “reread” mean?|read again|not read|read quickly',
@@ -60,14 +101,35 @@ export const PREFIX_UN_DIS_RE: BankSkill = {
       'What does “redo” mean?|do again|not do|do slowly',
       'What does “reopen” mean?|open again|not open|open slowly',
       'What does “rejoin” mean?|join again|not join|join first',
+    ], whys: [
+      '“re” means again, so you go through the words once more.',
+      '“re” means again, so the paint goes on one more time.',
+      '“re” means again, so the story is told once more.',
+      '“re” means again, so you have another go at doing it.',
+      '“re” means again, so something shut is opened once more.',
+      '“re” means again, so someone who left comes back in.',
+    ], clues: [
+      'She liked the book so much that she reread it.',
+      'The fence paint is peeling, so we will repaint it.',
+      'Can you retell the story for Nana, who missed it?',
+      'My sum was wrong, so I had to redo it.',
+      'The shop shut for a week and will reopen on Monday.',
+      'Max left the team but may rejoin next year.',
     ] },
-    { id: 'in-sentence', ask: 'Which word fits best?', tip: 'Read the whole sentence. Is it about not, or about again?', lines: [
+    { id: 'in-sentence', ask: 'Which word fits best?', tip: 'Put each word in the gap. Which one sounds right and makes sense?', lines: [
       'My soup went cold, so Dad will __ it.|reheat|heater|heating',
       'I spelt it wrong, so I will __ it.|rewrite|unwritten|written',
       'It is __ if only one team gets a turn.|unfair|fairly|fairest',
       'The magician made the rabbit __.|disappear|reappeared|appearing',
       'My two friends __ about which game is best.|disagree|agreement|agreeing',
       'We were __ and missed the bus by a minute.|unlucky|luckily|luckier',
+    ], whys: [
+      'The soup went cold, so it needs heating again: “re” means again.',
+      'A wrong spelling needs writing again: “re” means again.',
+      'Only one team getting a turn is not fair, and “un” means not.',
+      'The trick puts the rabbit out of sight. After “made the rabbit” comes the plain word, with no “ed” or “ing”.',
+      'Friends with different ideas about the best game do not agree.',
+      'Missing the bus by a minute is bad luck, and “un” means not.',
     ] },
   ],
 };

@@ -17,19 +17,31 @@ export const TEXT_FEATURES_Y3: BankSkill = {
     contents: 'Contents ¶ What is a volcano? 2 ¶ Volcanoes in New Zealand 5 ¶ Staying safe 9 ¶ What the hard words mean 12',
   },
   types: [
-    { id: 'name-it', ask: '', tip: 'Look at where it is and what it does.', lines: [
+    { id: 'name-it', ask: '', tip: 'A greeting says hello. A heading names a part. Look for days or page numbers.', lines: [
       'sticks: What do we call the part under “You will need”?|a list|a poem|a letter',
       'ball: What do we call the words “Dear Room 5”?|the greeting|the heading|the ending',
       'weka: What do we call the words “What they eat”?|a heading|a greeting|a step',
       'diary: What kind of text is this?|a diary|a fact book|a recipe',
       'contents: What do we call this kind of page?|a contents page|a cover|a story page',
-    ] },
+    ], whys: [
+      'The things you need are written one under another.',
+      'These words say hello to the people getting the letter.',
+      'They sit above a part and say what it is about.',
+      'It has day names and tells what happened to the writer.',
+      'It lists the parts of a book with page numbers.',
+    ], also: { title: 'What the names mean', steps: ['A list names things one under another. A heading says what a part is about.', 'A greeting is the hello at the start of a letter. A diary tells about your days.', 'A contents page shows what is in a book and which page to turn to.'] } },
     { id: 'why-there', ask: '', tip: 'Ask how it helps the person reading.', lines: [
       'sticks: Why do the steps have numbers?|to show the order|to show how many to make|to show the cost',
       'smoky: Why is “Lost!” at the very top?|so people notice it|to say who wrote it|because it is the cat’s name',
       'weka: Why does this text have small headings?|to say what each part is about|to show the order of steps|to show who wrote each part',
       'ranger: Why do some lines start with Q?|to show it is a question|to show it is the answer|to show it is a rule',
       'mud: Why is “STOP!” in big letters?|to make people notice|to show it is a name|to show it is a joke',
+    ], whys: [
+      'Numbers tell you which thing to do first, second and third.',
+      'A big word at the top is the first thing people see.',
+      'Each heading tells you what the words under it are about.',
+      'Q is short for question, and A is short for answer.',
+      'Big letters warn people before they walk into the mud.',
     ] },
     { id: 'find-it', ask: '', tip: 'Use the headings and lines to look in the right place.', lines: [
       'smoky: Which line would help you know where to start looking?|the line with a street name|the line that says he is shy|the line that says “Lost!”',
@@ -37,6 +49,12 @@ export const TEXT_FEATURES_Y3: BankSkill = {
       'fair: Which line tells you when to come?|the second line|the third line|the last line',
       'diary: Where would you look to find out about the gecko?|under Tuesday|under Wednesday|under both days',
       'contents: You want to know what a hard word means. Which page?|12|9|5',
+    ], whys: [
+      'It says where Smoky was last seen, which is Tōtara Street.',
+      'Fruit is food, so look where it talks about eating.',
+      'That line gives the day and the times.',
+      'The gecko is in the part about the day it was held.',
+      'The line about hard words ends with that number.',
     ] },
     { id: 'purpose', ask: '', tip: 'Ask what the writer wants to happen.', lines: [
       'ball: What is this letter for?|to ask for something back|to say thank you|to ask someone to play',
@@ -44,6 +62,12 @@ export const TEXT_FEATURES_Y3: BankSkill = {
       'ranger: What is this text for?|to help people feed ducks well|to tell a story about a duck|to sell peas and oats',
       'fair: What is this text for?|to get people to come|to thank people for coming|to tell how the fair went',
       'mud: What is this sign for?|to keep people safe|to tell a story about mud|to ask for help with a fence',
+    ], whys: [
+      'It says Please may we have it back.',
+      'It says the cat is lost and asks people to look.',
+      'The questions and answers tell what ducks should eat.',
+      'It gives the time and place and says to bring the family.',
+      'It warns of deep mud and shows the safe way.',
     ] },
     { id: 'set-out', ask: '', tip: 'Look at the shape of the whole text.', lines: [
       'sticks: How is this text set out?|a list, then steps|questions, then answers|one day, then the next',
@@ -51,6 +75,12 @@ export const TEXT_FEATURES_Y3: BankSkill = {
       'diary: How is this text set out?|day by day|step by step|in rhyming lines',
       'frost: How is this text set out?|in short lines that rhyme|in steps to follow|under headings',
       'contents: How is this text set out?|parts with page numbers|steps in order|days of the week',
+    ], whys: [
+      'First it lists what you need, then what to do in order.',
+      'Lines start with Q for a question and A for an answer.',
+      'Each part begins with the name of a day.',
+      'The lines are short, with rhymes like grass and glass.',
+      'Each line names a part and ends with where it starts.',
     ] },
     { id: 'words', ask: '', tip: 'Read the words aloud. What do they do to you?', lines: [
       'ball: Which words make this letter polite?|“Please may we”|“over your fence”|“our only one”',
@@ -58,20 +88,38 @@ export const TEXT_FEATURES_Y3: BankSkill = {
       'mud: Which words tell you what not to do?|“climb this fence”|“use the wooden path”|“safe and dry”',
       'diary: Which words show that the writer was happy?|“can’t stop smiling”|“so bored”|“stayed in”',
       'frost: Which word from the poem is a sound?|“Crackle”|“frosty”|“glass”',
+    ], whys: [
+      'Saying please is a polite way to ask.',
+      'Wild and the exclamation mark sound exciting.',
+      'It follows the words Do not.',
+      'People smile when they are happy about something.',
+      'You can hear it, like the noise of ice breaking.',
     ] },
-    { id: 'feel-and-do', ask: '', tip: 'Think about how the words make you feel, or what they ask.', lines: [
+    { id: 'feel-and-do', ask: '', tip: 'Picture someone saying these words to you. What would you feel or do?', lines: [
       'smoky: How does “we miss him so much” make a reader feel?|sorry for the family|cross with the cat|scared of the cat',
       'ranger: What does the ranger want people to do?|stop giving bread|stop feeding ducks peas|bake bread for ducks',
       'fair: How does the writer want you to feel about the fair?|excited|worried|calm',
       'mud: What does the sign want you to do?|take the path|go over the fence|wait for the park team',
       'frost: How does the poem make the morning feel?|cold and bright|hot and sticky|dark and stormy',
+    ], whys: [
+      'Missing someone is sad, so readers feel for the family.',
+      'The answer about bread says Please don’t.',
+      'Exclamation marks and Don’t miss out build excitement.',
+      'It says Please use the wooden path.',
+      'Frost and ice are cold, and the sun makes it gleam.',
     ] },
-    { id: 'parts', ask: '', tip: 'Look at the start, the middle and the end.', lines: [
+    { id: 'parts', ask: '', tip: 'Find the parts the question names. Read them and see what they do or share.', lines: [
       'sticks: What comes before the steps?|the things you need|the way to eat it|a letter to the cook',
       'ball: Where does the letter tell you who wrote it?|at the end|at the start|in the middle',
       'weka: What comes under each small heading?|facts|steps|questions',
       'frost: What is the same about lines 1, 3 and 5?|A word is said twice.|They end in a rhyme.|They ask a question.',
       'contents: What do the numbers tell you?|which page to turn to|how many volcanoes there are|how old each volcano is',
+    ], whys: [
+      'The words You will need and a list come first.',
+      'The last words are From Room 6.',
+      'Under each heading are true things about weka.',
+      'Crunch, Crackle and Puff are each said twice.',
+      'The numbers beside each part show where to find it.',
     ] },
   ],
 };

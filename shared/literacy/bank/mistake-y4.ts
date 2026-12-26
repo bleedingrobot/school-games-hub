@@ -4,29 +4,64 @@ export const MISTAKE_Y4: BankSkill = {
   id: 'mistake-y4',
   help: { title: 'Read it slowly and hunt for one slip', steps: ['Read the whole sentence aloud.', 'Check capitals and words that sound alike.', 'Check that the words match each other.'] },
   types: [
-    { id: 'to-too-two', ask: 'Tap the part that is wrong.', tip: 'Check any word that sounds like “two”.', lines: [
+    { id: 'to-too-two', ask: 'Tap the part that is wrong.', tip: 'Two is a number. Too means as well or more than enough, and to is for going or doing.', lines: [
       '“We went too the shop.”|too|We|went|the shop',
       '“I have to eyes and one nose.”|to|I have|eyes|one nose',
       '“This soup is to hot for me.”|to|This soup|hot|for me',
       '“Can I come two the park?”|two|Can I|come|the park',
       '“Mia has too hens and a duck.”|too|Mia has|hens|a duck',
       '“Sione went to bed to early.”|to early|Sione|went|to bed',
+    ], whys: [
+      'Going to a place needs “to”. “too” means as well or more than enough.',
+      'This is the number of eyes, so it should be “two”.',
+      '“too” hot means more than enough, so it needs both “o” letters.',
+      'Coming to a place needs “to”. “two” is only the number.',
+      'This is the number of hens, so it should be “two”.',
+      '“too early” means earlier than usual. The first “to bed” is fine.',
+    ], clues: [
+      'Going somewhere takes the short word with one “o”.',
+      'A number has a “w” in it, like its cousins twin and twice.',
+      'When it means more than enough, the word needs an extra “o”.',
+      'On the way somewhere, you only need the short spelling.',
+      'Think of twins. The number after one has a “w”.',
+      'The one that means more than enough has an extra “o”.',
     ] },
-    { id: 'there-their', ask: 'Tap the part that is wrong.', tip: 'Check the words that sound alike. Is it about a place or who owns it?', lines: [
+    { id: 'there-their', ask: 'Tap the part that is wrong.', tip: 'There is a place, their means belonging to them, and they’re means they are. Which job is needed?', lines: [
       '“The boys packed there bags.”|there|The boys|packed|bags',
       '“Put the box over their.”|their|Put|the box|over',
       '“Their going to the pool today.”|Their|going|to the pool|today',
       '“The kids fed they’re lambs.”|they’re|The kids|fed|lambs',
       '“I can see a nest up their.”|their|I can see|a nest|up',
       '“There dog likes to dig.”|There|dog|likes|to dig',
+    ], whys: [
+      'The bags belong to the boys, so it should be “their”.',
+      'It means a place, so it should be “there”.',
+      'It means “they are going”, so it should be “they’re”.',
+      'The lambs belong to the kids, so it should be “their”.',
+      'It means a place, so it should be “there”.',
+      'The dog belongs to them, so it should be “their”.',
+    ], clues: [
+      'The bags belong to the boys. A word with “here” in it is about a place.',
+      'A place word has “here” inside it.',
+      'Try saying “they are” in this spot.',
+      'The lambs belong to the kids. Can you say “they are lambs” here?',
+      'A nest’s spot is a place, and place words hide “here”.',
+      'The dog belongs to someone. A word with “here” in it is about a place.',
     ] },
-    { id: 'was-were', ask: 'Tap the part that is wrong.', tip: 'Check was and were. Is it about one, or more than one?', lines: [
+    { id: 'was-were', ask: 'Tap the part that is wrong.', tip: 'Use was for one and were for more than one. But “you” takes were, even for one person.', lines: [
       '“They was playing tag.”|was|They|playing|tag',
       '“We was at the beach all day.”|was|at the beach|all|day',
       '“The girls was singing a song.”|was|singing|a|song',
       '“My dad were cooking tea.”|were|cooking|tea',
       '“You was very kind to me.”|was|very|kind|to me',
       '“The puppy were asleep on my bed.”|were|asleep|my bed',
+    ], whys: [
+      '“They” is more than one, so it should be “were”.',
+      '“We” is more than one person, so it should be “were”.',
+      '“The girls” are more than one, so it should be “were”.',
+      '“My dad” is one person, so it should be “was”.',
+      '“You” always goes with “were”, even for one person.',
+      '“The puppy” is just one, so it should be “was”.',
     ] },
     { id: 'is-are', ask: 'Tap the part that is wrong.', tip: 'Check is and are. Count who or what it is about.', lines: [
       '“The ducks is in the pond.”|is|in|the pond',
@@ -35,14 +70,28 @@ export const MISTAKE_Y4: BankSkill = {
       '“Those apples is nice and red.”|is|nice|and red',
       '“This book are about whales.”|are|about|whales',
       '“Ana and Ben is in my team.”|is|in|my team',
+    ], whys: [
+      '“The ducks” are more than one, so it should be “are”.',
+      '“My shoes” are more than one, so it should be “are”.',
+      '“Our cat” is just one, so it should be “is”.',
+      '“Those apples” are more than one, so it should be “are”.',
+      '“This book” is just one, so it should be “is”.',
+      'Ana and Ben are two people, so it should be “are”.',
     ] },
-    { id: 'capitals', ask: 'Tap the part that is wrong.', tip: 'Look for names, days, months and places.', lines: [
+    { id: 'capitals', ask: 'Tap the part that is wrong.', tip: 'Look for names, days, months, places and the word “I”.', lines: [
       '“On monday we had a swim.”|monday|On|we had|a swim',
       '“My friend hana has a new bike.”|hana|My friend|a new|bike',
       '“We drove to napier for the holidays.”|napier|We drove|for the|holidays',
       '“My birthday is in june this year.”|june|My birthday|is in|this year',
       '“Next week i am going camping.”|i|Next week|am going|camping',
       '“On sunday, Koro took us fishing.”|sunday|Koro|took us|fishing',
+    ], whys: [
+      '“Monday” is a day of the week, so it needs a capital.',
+      '“Hana” is a person’s name, so it needs a capital.',
+      '“Napier” is the name of a city, so it needs a capital.',
+      '“June” is a month, so it needs a capital.',
+      'The word “I” is always written as a capital.',
+      '“Sunday” is a day of the week, so it needs a capital.',
     ] },
     { id: 'past', ask: 'Tap the part that is wrong.', tip: 'It happened already. Does every doing word say so?', lines: [
       '“Yesterday we go to the farm.”|go|we|to|the farm',
@@ -51,14 +100,28 @@ export const MISTAKE_Y4: BankSkill = {
       '“Yesterday Mum bakes a big cake.”|bakes|Mum|a big|cake',
       '“Last Friday we play in the final.”|play|we|in|the final',
       '“Last summer we swim every day.”|swim|we|every|day',
+    ], whys: [
+      '“Yesterday” is over, so it should be “went”.',
+      '“Last night” is over, so it should be “saw”.',
+      '“Last week” is over, so it should be “won”.',
+      '“Yesterday” is over, so it should be “baked”.',
+      '“Last Friday” is over, so it should be “played”.',
+      '“Last summer” is over, so it should be “swam”.',
     ] },
-    { id: 'a-an', ask: 'Tap the part that is wrong.', tip: 'Check a and an. Listen to the sound that comes next.', lines: [
+    { id: 'a-an', ask: 'Tap the part that is wrong.', tip: 'Use an before a vowel sound, like the start of egg. Use a before other sounds.', lines: [
       '“I ate a apple at lunch.”|a apple|I ate|at|lunch',
       '“We saw an kiwi at the zoo.”|an kiwi|We saw|at|the zoo',
       '“Ben found a egg in the grass.”|a egg|Ben found|in|the grass',
       '“Mia drew an house with a red roof.”|an house|Mia drew|with|a red roof',
       '“The farmer has a old truck.”|a old|The farmer|has|truck',
       '“Nan gave me an banana for later.”|an banana|Nan gave me|for|later',
+    ], whys: [
+      '“apple” starts with a vowel sound, so it should be “an apple”.',
+      '“kiwi” starts with a “k” sound, so it should be “a kiwi”.',
+      '“egg” starts with a vowel sound, so it should be “an egg”.',
+      '“house” starts with a breathy “h” sound, so it should be “a house”.',
+      '“old” starts with a vowel sound, so it should be “an old”.',
+      '“banana” starts with a “b” sound, so it should be “a banana”.',
     ] },
     { id: 'more-than-one', ask: 'Tap the part that is wrong.', tip: 'Check the things being counted. Is the ending right?', lines: [
       '“I have two cat at home.”|cat|I have|at|home',
@@ -67,6 +130,13 @@ export const MISTAKE_Y4: BankSkill = {
       '“Our class planted ten tree today.”|tree|Our class|planted|today',
       '“There are lots of star in the sky.”|star|There are|lots of|in the sky',
       '“Dad bought one eggs at the market.”|eggs|Dad bought|at|the market',
+    ], whys: [
+      'There are two of them, so it should be “cats”.',
+      'Three of them means more than one, so it should be “plums”.',
+      'Five of them means more than one, so it should be “boats”.',
+      'Ten of them means more than one, so it should be “trees”.',
+      '“lots of” means many, so it should be “stars”.',
+      'Only one was bought, so it should be “egg”.',
     ] },
   ],
 };

@@ -3,54 +3,94 @@ import type { BankSkill } from './bank';
 /** NZC English 2026 p. 80: More silent letters */
 export const SILENT_LETTERS_Y7: BankSkill = {
   id: 'silent-letters-y7',
-  help: { title: 'Letters you do not hear', steps: ['Some words keep a letter that makes no sound, like the k in knee.', 'Say the word, then picture how it looks in a book.'] },
+  help: { title: 'Letters you do not hear', steps: ['Some words keep a letter that makes no sound, like the “k” in knee.', 'A related word can help, as you hear the “g” in signal.'] },
   types: [
-    { id: 'rh-start', ask: 'Which letters are missing?', sound: true, door: true, tip: 'The word starts with an r sound. Is there a quiet letter too?', lines: [
+    { id: 'rh-start', ask: 'Which letters are missing?', sound: true, door: true, tip: 'Words with “wr” are often about twisting, like wrist and wring. Is this word about twisting?', lines: [
       'The __ino has a thick hide.|rh|wr|r',
       'We clapped along to the __ythm.|rh|wr|r',
       'Nana grows pink __ubarb by the shed.|rh|wr|r',
       'The words “cat” and “hat” __yme.|rh|wr|r',
       'A __ombus has four equal sides.|rh|wr|r',
-    ] },
-    { id: 'mn-end', ask: 'Which letter is missing?', sound: true, door: true, tip: 'You hear an m sound. A quiet letter may come after it.', lines: [
+    ], whys: [
+      'Rhino is short for rhinoceros, which has a quiet “h” after the “r”.',
+      'Rhythm came from Greek, and it keeps a quiet “h” after the “r”.',
+      'Rhubarb has a quiet “h” straight after the “r”, like rhino.',
+      'Words that rhyme end alike. Rhyme starts the same way as rhythm.',
+      'Rhombus is a Greek shape name, so a quiet “h” follows the “r”.',
+    ], also: { title: 'Or try this', steps: ['Many words like rhapsody came from Greek and share this start.'] } },
+    { id: 'mn-end', ask: 'Which letter is missing?', sound: true, door: true, tip: 'Say a longer word from the same family. Which letter can you hear then?', lines: [
       'In autum__, the leaves fall.|n|m|e',
       'Add up each colum__ of numbers.|n|m|e',
       'The judge looked very solem__.|n|m|e',
       'Tall stone colum__s held up the roof.|n|m|e',
       'They will condem__ the unsafe bridge.|n|m|e',
-    ] },
-    { id: 'which-letter', ask: '', tip: 'Say the word slowly. Which letter in it makes no sound?', lines: [
+    ], whys: [
+      'In autumnal you can hear the “n”, so autumn keeps it.',
+      'In columnist you can hear the “n”, so column keeps it.',
+      'In solemnity you can hear the “n”, so solemn keeps it.',
+      'In “columnist” you can hear the “n”, and “columns” keeps that “n” too.',
+      'In condemnation you can hear the “n”, so condemn keeps it.',
+    ], also: { title: 'Or try this', steps: ['Hymn ends the same way. In hymnal you can hear the hidden letter.'] } },
+    { id: 'which-letter', ask: '', tip: 'Say it the way you do when talking, not sounding out. Which letter has no sound?', lines: [
       'Which letter is silent in “island”?|s|l|d',
       'Which letter is silent in “receipt”?|p|c|t',
       'Which letter is silent in “salmon”?|l|m|n',
       'Which letter is silent in “column”?|n|l|m',
       'Which letter is silent in “castle”?|t|c|l',
       'Which letter is silent in “sign”?|g|s|n',
+    ], whys: [
+      'Island sounds like eye and then land, so the “s” is not heard.',
+      'Receipt ends in a “t” sound, with no “p” sound before it.',
+      'Salmon starts like Sam, with no “l” sound before the “m”.',
+      'Column ends on an “m” sound, so the “n” after it is quiet.',
+      'Castle has an “s” sound then an “l” sound, with no “t” between.',
+      'Sign rhymes with fine, and you hear no “g” sound.',
     ] },
-    { id: 'b-and-p', ask: 'Which letter is missing?', sound: true, door: true, tip: 'Nobody hears this letter, so picture the whole word.', lines: [
+    { id: 'b-and-p', ask: 'Which letter is missing?', sound: true, door: true, tip: 'This letter is quiet. A related word, or a word inside, often gives it away.', lines: [
       'I dou__t it will rain today.|b|p|t',
       'Mum paid off the last of her de__t.|b|p|t',
       'The two blues have a su__tle difference.|b|p|t',
       'Keep the recei__t from the shop.|p|b|t',
       'The cu__board is full of tins.|p|b|u',
       'The ras__berry jam was sweet.|p|b|t',
-    ] },
-    { id: 'l-and-t', ask: 'Which letter is missing?', sound: true, door: true, tip: 'Say the word, then think how it is written.', lines: [
+    ], whys: [
+      'Doubt is related to dubious, where you can hear the “b”.',
+      'Debt is related to debit, where you can hear the “b”.',
+      'Subtle rhymes with shuttle, but it keeps a quiet “b”.',
+      'Receipt is related to reception, where you can hear the “p”.',
+      'A cupboard was once a board for cups, so cup is still inside.',
+      'Raspberry starts with the word rasp, though the “p” is quiet.',
+    ], also: { title: 'Or try this', steps: ['In bomb the last letter is quiet, but you hear it in bombard.'] } },
+    { id: 'l-and-t', ask: 'Which letter is missing?', sound: true, door: true, tip: 'Think of words like half, folk and thistle. They hide a letter in the same way.', lines: [
       'We had smoked sa__mon for tea.|l|w|u',
       'Mix the egg yo__k into the flour.|l|w|u',
       'The cow licked her new ca__f.|l|r|u',
       'We toured an old stone cas__le.|t|c|s',
       'Please lis__en to the speaker.|t|c|s',
       'The referee blew her whis__le.|t|c|s',
-    ] },
-    { id: 'g-and-h', ask: 'Which letter is missing?', sound: true, door: true, tip: 'Picture the word in a book. Which letter sits there without a sound?', lines: [
+    ], whys: [
+      'Salmon keeps an “l” that we do not say, as half does.',
+      'Yolk rhymes with folk, and both keep a quiet “l”.',
+      'Calf rhymes with half, and both keep a quiet “l”.',
+      'Castle ends like thistle, with a quiet “t” before “le”.',
+      'Listen has a quiet “t”, just as fasten does.',
+      'Whistle ends like thistle, with a quiet “t” before “le”.',
+    ], also: { title: 'Or try this', steps: ['Calm and palm hide the same letter as half.', 'Soften and fasten hide the same letter as thistle.'] } },
+    { id: 'g-and-h', ask: 'Which letter is missing?', sound: true, door: true, tip: 'Think of words with quiet letters, like reign and hour. Which letter fits this one?', lines: [
       'Look for the si__n to the beach.|g|j|w',
       'Priya drew a desi__n for a kite.|g|j|w',
       'We tasted food from a forei__n land.|g|j|w',
       'Please give me an __onest answer.|h|w|y',
       'Sprinkle some t__yme on the potatoes.|h|w|r',
       'The ve__icle stopped at the lights.|h|w|y',
-    ] },
+    ], whys: [
+      'You can hear the “g” in signal, which is from the same family.',
+      'Design has sign inside it, so it keeps the same quiet “g”.',
+      'Foreign ends like reign, with a “g” that we do not say.',
+      'Honest begins with a quiet “h”, just as hour does.',
+      'Thyme sounds just like time, but it keeps an “h” after the “t”.',
+      'Vehicle keeps an “h” in the middle. You can hear it in vehicular.',
+    ], also: { title: 'Or try this', steps: ['In signature and resignation you can hear the hidden letter.', 'Hour, heir and rhythm also hide a letter.'] } },
     { id: 'has-silent', ask: '', quiet: true, tip: 'Say each word aloud. Check that you hear every letter.', lines: [
       'Which word has a silent b?|debt|robot|cabin',
       'Which word has a silent p?|receipt|carpet|tulip',
@@ -58,6 +98,13 @@ export const SILENT_LETTERS_Y7: BankSkill = {
       'Which word has a silent t?|listen|winter|mister',
       'Which word has a silent g?|sign|signal|magnet',
       'Which word has a silent s?|island|insect|desert',
+    ], whys: [
+      'Debt rhymes with wet, so you never hear its “b”.',
+      'Receipt ends in a “t” sound only. The “p” is not said.',
+      'Salmon starts like Sam, so the “l” is not heard.',
+      'When we say listen, no “t” sound comes after the “s” sound.',
+      'Sign has no “g” sound. In signal and magnet you can hear it.',
+      'Island starts like the word eye, so the “s” is quiet.',
     ] },
     { id: 'both-silent', ask: '', quiet: true, tip: 'Check both words in each pair, one at a time.', lines: [
       'Which pair has a silent letter in both words?|debt and sign|desk and sing|dent and sign',
@@ -65,6 +112,12 @@ export const SILENT_LETTERS_Y7: BankSkill = {
       'Which pair has a silent letter in both words?|castle and salmon|cactus and salad|castle and salad',
       'Which pair has a silent letter in both words?|doubt and listen|dust and listen|doubt and sister',
       'Which pair has a silent letter in both words?|honest and column|hornet and camel|honest and comet',
+    ], whys: [
+      'The “b” in debt and the “g” in sign are both quiet.',
+      'The “n” in autumn and the “s” in island are both quiet.',
+      'The “t” in castle and the “l” in salmon are both quiet.',
+      'The “b” in doubt and the “t” in listen are both quiet.',
+      'The “h” in honest and the “n” in column are both quiet.',
     ] },
   ],
 };

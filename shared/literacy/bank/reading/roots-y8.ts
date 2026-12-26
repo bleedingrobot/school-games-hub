@@ -11,48 +11,126 @@ export const ROOTS_Y8: BankSkill = {
       'Chron means time. Which word has this root?|chronic|chrome|crown',
       'Mort means death. Which word has this root?|mortal|mortar|more',
       'Ben means good. Which word has this root?|benefit|bent|bench',
+    ], whys: [
+      'An audience is the group of people who listen to a show.',
+      'Incredible means so amazing that it is hard to believe.',
+      'A chronic illness goes on for a long time.',
+      'Mortal means that a living thing will one day die.',
+      'A benefit is a good thing that helps you.',
     ] },
-    { id: 'hear-see', ask: '', tip: 'Put the root’s meaning into the word.', lines: [
+    { id: 'hear-see', ask: '', tip: 'Put the root’s meaning into the word. Then check the other part too.', lines: [
       'Aud means hear. What does “audible” mean?|able to be heard|able to be read|very brave',
       'Vis means see. What does “envision” mean?|see in your mind|hear from afar|lose your sight',
       'Phon means sound. What is a symphony?|music with sounds together|a shared meal|a phone call',
       'Spec means look. What does “introspective” mean?|looking inside yourself|looking at others|looking for a fight',
       'Voc means call or voice. What does “vocal” mean?|using the voice|using the hands|using the eyes',
+    ], whys: [
+      '“aud” means hear and “ible” means able to be.',
+      '“vis” means see, and “en” means in, so you picture it inside your head.',
+      '“sym” means together and “phon” means sound.',
+      '“intro” means inward and “spec” means look.',
+      '“voc” means voice, and “al” means to do with it.',
+    ], clues: [
+      'Her voice was barely audible from across the hall.',
+      'Try to envision your dream house before you draw it.',
+      'The orchestra played a long symphony.',
+      'An introspective person often thinks hard about their own feelings.',
+      'The crowd was very vocal, shouting for their team.',
     ] },
-    { id: 'move', ask: '', tip: 'These roots are about moving, pulling and turning.', lines: [
+    { id: 'move', ask: '', tip: 'Start with the root’s meaning. Then think what the rest of the word adds.', lines: [
       'Tract means pull. What does “extract” mean?|pull out|push in|turn around',
       'Vert means turn. What does “invert” mean?|turn upside down|make bigger|pull apart',
       'Mot means move. What does “demotion” mean?|a move down|a move up|no movement',
       'Grad means step. What does “gradual” mean?|step by step|all at once|by mistake',
       'Fract means break. What is a fracture?|a break|a bandage|a pull',
+    ], whys: [
+      '“ex” means out and “tract” means pull.',
+      '“vert” means turn, and “in” here gives the idea of turning something over.',
+      '“de” means down and “mot” means move.',
+      '“grad” means step, so change comes a little at a time.',
+      '“fract” means break, as in a broken bone.',
+    ], clues: [
+      'The dentist had to extract a bad tooth.',
+      'Invert the cake tin so the cake drops onto the plate.',
+      'After his demotion, the captain was an ordinary player again.',
+      'There was a gradual rise in the track, so we hardly noticed.',
+      'The X ray showed a fracture in her arm.',
     ] },
-    { id: 'belief-mind', ask: '', tip: 'These roots are about thinking and believing.', lines: [
+    { id: 'belief-mind', ask: '', tip: 'Use the meaning you are given. See if the rest of the word looks like a word you know.', lines: [
       'Cred means believe. What does “credible” mean?|able to be believed|full of money|hard to spell',
       'Cogn means know. What does “recognise” mean?|know from before|forget|introduce',
       'Phil means love, and biblio means book. What does a bibliophile love?|books|birds|maps',
       'Phobia means fear. What does someone with claustrophobia fear?|small closed spaces|loud music|spiders',
       'Sci means know. What does “conscious” mean?|awake and aware|fast asleep|very clever',
+    ], whys: [
+      '“cred” means believe and “ible” means able to be.',
+      '“re” means again and “cogn” means know.',
+      '“biblio” means book and “phil” means love.',
+      'The word has claustro, about closed in places, and phobia means fear.',
+      '“sci” means know, so your mind is aware of things.',
+    ], clues: [
+      'His excuse was not very credible, so no one bought it.',
+      'I didn’t recognise my friend in a costume.',
+      'The bibliophile had shelves in every room.',
+      'Her claustrophobia made the crowded lift very hard.',
+      'The patient was conscious and able to talk.',
     ] },
-    { id: 'people', ask: '', tip: 'These roots are about people and ruling.', lines: [
+    { id: 'people', ask: '', tip: 'Say each part’s meaning, then join them into one short phrase.', lines: [
       'Dem means people, and cracy means rule. What is a democracy?|rule by the people|rule by one king|rule by the army',
       'Mono means one, and arch means rule. What is a monarch?|a single ruler|a group of rulers|a voter',
       'Anthrop means human. What does anthropology study?|humans|ants|music',
       'Popul means people. What does “populous” mean?|having many people|well liked by one|empty',
       'Civ means citizen. What is a civilian?|a person not in the army|a soldier|a city wall',
+    ], whys: [
+      '“dem” is people and “cracy” is rule.',
+      '“mono” is one and “arch” is rule.',
+      '“anthrop” is human, and “logy” means the study of.',
+      '“popul” is people, and “ous” means full of.',
+      '“civ” means citizen, so it is an ordinary member of the public.',
+    ], clues: [
+      'In a democracy, adults vote for who will lead.',
+      'The king is the monarch of that country.',
+      'In anthropology, students learn how different societies live.',
+      'China is a very populous country.',
+      'The soldier changed out of uniform and dressed as a civilian.',
     ] },
-    { id: 'against-with', ask: '', tip: 'The beginning tells you how the parts join.', lines: [
+    { id: 'against-with', ask: '', tip: 'Start with the beginning’s meaning. Then add what the rest of the word says.', lines: [
       'Co means together. What does “coexist” mean?|live at the same time|live alone|stop living',
       'Syn means together. What does “synchronise” mean?|make happen at the same time|make louder|take apart',
       'Counter means against. What does “counteract” mean?|work against|count again|act the same',
       'Pro means forward. What does “progress” mean?|move forward|move back|stand still',
       'Ex means out. What does “exclude” mean?|keep out|let in|explain',
+    ], whys: [
+      '“co” means together and exist means to live or be.',
+      '“syn” means together and “chron” means time.',
+      '“counter” means against and act means to do.',
+      '“pro” means forward, and “gress” is about stepping.',
+      '“ex” means out, and “clude” means shut.',
+    ], clues: [
+      'Cats and dogs can coexist happily in one house.',
+      'Let’s synchronise our watches so we all leave together.',
+      'This medicine will counteract the effects of the sting.',
+      'We made good progress and finished half the project.',
+      'It is unkind to exclude someone from the game.',
     ] },
-    { id: 'size', ask: '', tip: 'These roots tell you how big, how many or how much.', lines: [
+    { id: 'size', ask: '', tip: 'Put the root’s meaning first, then add what the rest of the word says.', lines: [
       'Omni means all. What does an omnivore eat?|plants and meat|only plants|only meat',
       'Poly means many, and gon means angle. What is a polygon?|a shape with many angles|a shape with no angles|a missing parrot',
       'Magn means great. What does “magnify” mean?|make look bigger|make look smaller|make colder',
       'Equ means equal. What does “equidistant” mean?|the same distance away|far from water|very close',
       'Semi means half or partly. What is a semi-permanent mark like?|It lasts a while, not forever.|It never fades.|It cannot be seen.',
+    ], whys: [
+      '“omni” means all, and “vore” means eater.',
+      '“poly” means many and “gon” means angle.',
+      '“magn” means great, so things seem larger.',
+      '“equ” means equal, and distant means far away.',
+      '“semi” means partly, and permanent means lasting for good.',
+    ], clues: [
+      'Pigs are omnivores and will munch almost anything.',
+      'A hexagon is a polygon with six sides.',
+      'The lens will magnify the tiny print.',
+      'The two towns are equidistant from the lake, ten kilometres each.',
+      'The semi-permanent dye washed out after a few weeks.',
     ] },
     { id: 'in-context', ask: '', tip: 'Find a root you know, then check it with the sentence.', lines: [
       '“The benevolent queen fed the poor.” Bene means good. What was she like?|kind|cruel|greedy',
@@ -60,6 +138,18 @@ export const ROOTS_Y8: BankSkill = {
       '“The subterranean river was cold.” Terr means land. Where was the river?|under the ground|on a hill|in the sky',
       '“He was loquacious and talked all night.” Loqu means speak. What was he like?|talkative|sleepy|shy',
       '“The verdict was guilty.” Ver means true, and dict means say. What is a verdict?|a decision in court|a prison|a crime',
+    ], whys: [
+      '“bene” means good, and she fed the poor.',
+      '“chron” means time, and watches did not exist in ancient Rome.',
+      '“sub” means under and “terr” means land.',
+      '“loqu” means speak, and he talked all night.',
+      '“ver” means true and “dict” means say, and here someone is found guilty.',
+    ], clues: [
+      'The benevolent man gave coats to people who were cold.',
+      'A phone in a film about knights is an anachronism.',
+      'Moles dig subterranean tunnels.',
+      'The loquacious driver chatted the whole way.',
+      'The jury took two days to reach a verdict.',
     ] },
   ],
 };

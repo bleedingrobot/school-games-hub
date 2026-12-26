@@ -23,6 +23,12 @@ export const PARAGRAPH_IDEA_Y3: BankSkill = {
       'van: What is this paragraph about?|what is wrong with the van|where the van is going|how to fix the van',
       'gecko: What is this paragraph about?|how geckos hide|what geckos eat|where birds look for food',
       'nan: What is the first paragraph about?|how Nan got to school|what Nan did at school|why Nan liked school',
+    ], whys: [
+      'Blue chests, red beaks and long legs are all about looks.',
+      'Helmets, gloves and boots are things they put on.',
+      'The door, seat and radio have problems, and it needs a push to go.',
+      'Each sentence tells a way geckos stay out of sight.',
+      'It tells about the long walk and her bare feet.',
     ] },
     { id: 'next-paragraph', ask: '', tip: 'Read just that paragraph and ask what is new.', lines: [
       'pukeko: What is the second paragraph about?|where pūkeko live|how pūkeko look|how pūkeko swim',
@@ -30,6 +36,12 @@ export const PARAGRAPH_IDEA_Y3: BankSkill = {
       'garden: What is the second paragraph about?|growing the beans|pulling out the weeds|cooking the beans',
       'ferry: What is the second paragraph about?|what they did on the way|how they parked the car|what they did in Picton',
       'honey: What is the second paragraph about?|how honey is made|how bees find flowers|how people get the honey',
+    ], whys: [
+      'It talks about wet places, swamps, ponds and rivers.',
+      'They hang and peg the sheets to make it.',
+      'In spring they planted seeds and put in sticks.',
+      'Eating pies and seeing dolphins happened during the trip.',
+      'Bees fan the nectar until it gets thick and sweet.',
     ] },
     { id: 'heading', ask: '', tip: 'A good heading fits every sentence.', lines: [
       'pukeko: Which heading fits the second paragraph?|Homes Near Water|Red and Blue|Long Legs',
@@ -37,6 +49,12 @@ export const PARAGRAPH_IDEA_Y3: BankSkill = {
       'van: Which heading fits best?|Our Worn-out Van|The Hole in the Seat|Dad’s New Van',
       'gecko: Which heading fits best?|Hard to See|Green Leaves|Birds and Trees',
       'nan: Which heading fits the whole text?|Going to School|Nan’s Bare Feet|My Bus Friends',
+    ], whys: [
+      'Swamps, ponds and rivers are all places with water.',
+      'All the gear is worn to keep firefighters safe.',
+      'Every sentence shows that the van is old and broken.',
+      'Looking like leaves or bark makes geckos hard to spot.',
+      'Both parts are about how someone gets to school.',
     ] },
     { id: 'main-sentence', ask: '', tip: 'Look for the sentence that all the others tell more about.', lines: [
       'gear: Which sentence gives the main idea?|Firefighters need good gear.|Helmets keep their heads safe.|Strong boots keep feet dry.',
@@ -44,6 +62,12 @@ export const PARAGRAPH_IDEA_Y3: BankSkill = {
       'gecko: Which sentence gives the main idea?|Geckos are good at hiding.|Some look just like bark.|Some are green, like leaves.',
       'nan: Which sentence gives the main idea of the second paragraph?|My trip is easy.|I sit on a warm bus.|I chat to my friends.',
       'pepper: Which sentence gives the main idea?|Our cat Pepper is a thief.|On Monday he took a sock.|He came home with a sausage.',
+    ], whys: [
+      'The helmets, gloves and boots are all examples of this.',
+      'The door, seat and radio show how old it is.',
+      'Looking like leaves or bark are ways of hiding.',
+      'Sitting on a warm bus and chatting show why it is easy.',
+      'The sock, glove and sausage are things he stole.',
     ] },
     { id: 'add-one', ask: '', tip: 'Say the main idea first. Does the new sentence fit it?', lines: [
       'gear: Which new sentence would fit in this paragraph?|Thick coats keep heat out.|Fire trucks are red.|The siren is very loud.',
@@ -51,6 +75,12 @@ export const PARAGRAPH_IDEA_Y3: BankSkill = {
       'gecko: Which new sentence would fit in this paragraph?|Some look like moss.|Geckos can lick their eyes.|Geckos eat moths.',
       'nan: Which new sentence would fit in the first paragraph?|She had to cross a creek.|She was good at maths.|The bus comes at eight.',
       'pepper: Which new sentence would fit in this paragraph?|Once he stole my hat.|He sleeps on my bed.|His fur is soft and black.',
+    ], whys: [
+      'It is about more gear that keeps firefighters safe.',
+      'It tells another thing that is wrong with the old van.',
+      'It gives one more way that geckos hide.',
+      'It tells more about why her walk was hard.',
+      'It is another time Pepper took something.',
     ] },
     { id: 'after', ask: '', tip: 'Find that part, then read the very next part.', lines: [
       'hut: What did they do just after they hung up the sheets?|pegged them|found the chairs|crept inside',
@@ -58,6 +88,12 @@ export const PARAGRAPH_IDEA_Y3: BankSkill = {
       'ferry: What did they do just after they ate the pies?|saw dolphins|saw Picton|parked the car',
       'pepper: What did Pepper take just after the sock?|a glove|a sausage|a shoe',
       'honey: What do bees do just after they sip the nectar?|fly home|fan it|find a flower',
+    ], whys: [
+      'The text says they hung up the sheets and pegged them.',
+      'We planted seeds. Then we put in sticks.',
+      'The text says After that, we saw dolphins.',
+      'Monday was the sock, and Tuesday was the next thing.',
+      'The text says They sip it from flowers, then fly home.',
     ] },
     { id: 'order', ask: '', tip: 'Check each part of the list with the text.', lines: [
       'hut: Which shows the right order?|find, hang, creep in|hang, find, creep in|creep in, hang, find',
@@ -65,13 +101,25 @@ export const PARAGRAPH_IDEA_Y3: BankSkill = {
       'ferry: Which shows the right order?|park, pies, dolphins|pies, park, dolphins|dolphins, pies, park',
       'pepper: Which shows the right order?|sock, glove, sausage|glove, sock, sausage|sausage, sock, glove',
       'honey: Which shows the right order?|sip, fly, fan|fly, fan, sip|fan, sip, fly',
+    ], whys: [
+      'They looked for things, made the hut, then crept inside.',
+      'We dug, then pulled out weeds. Planting came in spring.',
+      'They parked, then ate pies, then saw dolphins.',
+      'The sock was Monday, then the glove, then the sausage.',
+      'Bees sip nectar, fly home, then fan it in the hive.',
     ] },
-    { id: 'which-paragraph', ask: '', tip: 'Remember the main idea of each paragraph.', lines: [
+    { id: 'which-paragraph', ask: '', tip: 'Look back and say what each paragraph is about. Which one would tell you this?', lines: [
       'pukeko: Which paragraph would tell you the colour of its beak?|the first|the second',
       'hut: Which paragraph tells you how the sheets stayed up?|the second|the first',
       'garden: Which paragraph tells you what happened in autumn?|the first|the second',
       'ferry: Which paragraph tells you what they saw at sea?|the second|the first',
       'honey: Which paragraph tells you what bees do inside the hive?|the second|the first',
+    ], whys: [
+      'The first part is about how pūkeko look.',
+      'Pegging the sheets is part of making the hut.',
+      'The first part starts with In autumn.',
+      'The second part is about the trip across.',
+      'The second part starts with In the hive.',
     ] },
   ],
 };

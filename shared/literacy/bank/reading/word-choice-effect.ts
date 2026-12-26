@@ -11,6 +11,18 @@ export const WORD_CHOICE_EFFECT: BankSkill = {
       '“The sun scorched the field.” Why say scorched, not warmed?|to show the heat was fierce|to show it was a mild day|to show it was getting dark',
       '“Mia flung open the door.” Why say flung, not opened?|to show a sudden, big move|to show a slow, shy move|to show the door was locked',
       '“The old bus crawled uphill.” Why say crawled, not drove?|to show how slow it was|to show how new it was|to show it had stopped',
+    ], whys: [
+      'A scream is loud and frightening, so the wind sounds scary.',
+      'Creeping is moving slowly and softly so that nobody hears you.',
+      'To scorch is to burn, so the sun must have been very hot.',
+      'To fling is to throw hard, so the door opens fast and wide.',
+      'Crawling is a very slow way to move, so the bus is barely getting up the hill.',
+    ], clues: [
+      'People scream when they get a big fright.',
+      'A cat will creep up on a bird so the bird does not hear.',
+      'An iron that is left too long can scorch a shirt.',
+      'If you fling a ball, you throw it hard and fast.',
+      'A baby crawls on hands and knees, not very fast.',
     ] },
     { id: 'what-it-tells', ask: '', tip: 'What is the thing being compared to known for?', lines: [
       '“He is a snail in the morning.” What does this tell you?|He is slow.|He is small.|He is wet.',
@@ -18,6 +30,18 @@ export const WORD_CHOICE_EFFECT: BankSkill = {
       '“The classroom was a beehive.” What does this tell you?|It was busy.|It smelt sweet.|It was painted yellow.',
       '“Tama is a sponge for new facts.” What does this tell you?|He soaks them up.|He is often damp.|He forgets them fast.',
       '“The lake was a mirror.” What does this tell you?|It was very still.|It was easy to break.|It was very small.',
+    ], whys: [
+      'Snails move very slowly, so he takes a long time to get going.',
+      'A rock does not move or wobble, so she is someone the family can rely on.',
+      'A beehive is full of bees moving and buzzing, so the room was busy.',
+      'A sponge soaks up water, and he takes in facts in the same way.',
+      'A mirror is flat and smooth, so the water had no waves.',
+    ], clues: [
+      'Think how fast a snail gets across a path.',
+      'Think of a big rock in a river when the water rushes past.',
+      'Think what bees do all day inside a hive.',
+      'Think what a sponge does when you put it in water.',
+      'Water with waves cannot show a clear picture of the hills.',
     ] },
     { id: 'pick-word', ask: 'Which word does the job best?', tip: 'Think about the feeling the writer is after.', lines: [
       'To sound fierce: The dog __ at the stranger.|snarled|glanced|yawned',
@@ -25,6 +49,18 @@ export const WORD_CHOICE_EFFECT: BankSkill = {
       'To sound gentle: Snow __ onto the roof.|drifted|crashed|hammered',
       'To sound greedy: Ben __ the last slice.|snatched|accepted|saved',
       'To sound magical: The dew __ on the web.|sparkled|sat|dripped',
+    ], whys: [
+      'A snarl is an angry growl with teeth showing, so it sounds fierce.',
+      'Skipping is a happy, bouncy way to move. Trudging and shuffling are not.',
+      'To drift is to float down slowly and softly.',
+      'To snatch is to grab fast, before anyone else can have it.',
+      'Things that sparkle flash with light, which feels like magic.',
+    ], clues: [
+      'To glance is to take a quick look. People yawn when they are tired.',
+      'To trudge is to walk as if your feet are very heavy.',
+      'A boat with no motor can drift slowly on a calm lake.',
+      'To accept is to take something that is offered to you.',
+      'A diamond can sparkle when light hits it.',
     ] },
     { id: 'feeling', ask: 'How does the writer want you to feel?', tip: 'Picture yourself in that place.', lines: [
       '“Gran’s kitchen wrapped around me like a blanket.”|safe and warm|trapped and cross|cold and lonely',
@@ -32,6 +68,12 @@ export const WORD_CHOICE_EFFECT: BankSkill = {
       '“Waves giggled and tickled our toes.”|playful|worried|bored',
       '“The clock dragged its hands towards three.”|tired of waiting|rushed and busy|proud and brave',
       '“Grey clouds sagged over the soggy, empty park.”|gloomy|excited|cosy',
+    ], whys: [
+      'A blanket keeps you warm and snug, so the kitchen feels like a safe place.',
+      'A huge silent hall towering over a tiny boy makes him, and us, feel small.',
+      'Giggling and tickling are what happens in a fun game.',
+      'A clock that drags seems very slow, as it does when you want time to pass.',
+      'Sagging clouds, a soggy ground and no people make a dull, sad scene.',
     ] },
     { id: 'pick-sentence', ask: '', tip: 'Look at the doing word in each one.', lines: [
       'Which sentence makes the walk sound tiring?|We trudged home.|We skipped home.|We went home.',
@@ -39,6 +81,18 @@ export const WORD_CHOICE_EFFECT: BankSkill = {
       'Which one makes the rain sound heavy?|Rain pelted the tent.|Rain dotted the tent.|Rain was on the tent.',
       'Which one makes the cake sound tempting?|The cake oozed chocolate.|The cake had chocolate.|The cake was brown.',
       'Which one makes the runner sound fast?|Aroha flew past us.|Aroha came past us.|Aroha got past us.',
+    ], whys: [
+      'To trudge is to walk with slow, heavy steps, as tired people do.',
+      'Snapping words out is what a cross person does.',
+      'Pelted means hit hard again and again, so a lot of rain is falling fast.',
+      'Oozing chocolate is soft and runny, which makes you want a bite.',
+      'Flying is very fast, so Aroha seems to zoom by.',
+    ], clues: [
+      'Picture how your legs move at the end of a long tramp.',
+      'If someone snaps at you, they speak sharply.',
+      'Hail can pelt a car roof. A dot of rain is tiny.',
+      'Mud can ooze up between your toes, thick and soft.',
+      'Picture each one. Which way of moving would be hardest to keep up with?',
     ] },
     { id: 'writer-view', ask: 'What does the writer want you to think?', tip: 'Is the word kind or unkind to the person or thing?', lines: [
       '“The boys swaggered into the room.”|They seem too sure.|They seem shy.|They seem unwell.',
@@ -46,13 +100,31 @@ export const WORD_CHOICE_EFFECT: BankSkill = {
       '“A mob of gulls invaded our picnic.”|The gulls are pests.|The gulls are welcome.|The gulls are pretty.',
       '“He babbled on about his new socks.”|His talk is silly.|His talk is wise.|His talk is brief.',
       '“The hero of our street fixed every bike.”|The helper is admired.|The helper is nosy.|The helper is lazy.',
+    ], whys: [
+      'To swagger is to walk in a showy way, as if you are better than others.',
+      'A jewel box holds precious things, so the garden is special and lovely.',
+      'An invading mob comes without being asked and causes trouble.',
+      'To babble is to talk on and on without much sense.',
+      'A hero is someone we look up to for helping others.',
     ] },
-    { id: 'swap-word', ask: '', tip: 'Picture it both ways. What is different?', lines: [
+    { id: 'swap-word', ask: '', tip: 'Think what each word means. Picture it both ways. What is different?', lines: [
       '“Sione nibbled the pie.” If it said gobbled, what would change?|He would seem hungrier.|He would seem less keen.|The pie would seem hot.',
       '“The baby wailed.” If it said whimpered, what would change?|The cry would seem softer.|The cry would seem louder.|The baby would seem glad.',
       '“Priya stared at the box.” If it said peeked, what would change?|The look would be quicker.|The look would be longer.|The box would be bigger.',
       '“The stream raced by.” If it said trickled, what would change?|There would seem less water.|The water would seem wilder.|The stream would seem deeper.',
       '“Ana asked for help.” If it said begged, what would change?|She would seem desperate.|She would seem relaxed.|She would seem bossy.',
+    ], whys: [
+      'Gobbling is eating fast in big bites, as a very hungry person does.',
+      'A wail is a long, loud cry, but a whimper is small and quiet.',
+      'To peek is to take a quick look, but to stare is to look for a long time.',
+      'A trickle is a thin, slow flow, so there is not much water.',
+      'Begging is asking very hard because you badly need something.',
+    ], clues: [
+      'To nibble is to take tiny bites. Think how a dog gobbles its dinner.',
+      'Think of the sound a puppy makes when it whimpers at the door.',
+      'You peek around a door, then pull your head back.',
+      'A tap that is nearly off lets out just a trickle.',
+      'A dog may sit up and beg when it really wants your food.',
     ] },
     { id: 'word-pattern', ask: '', tip: 'Say it aloud. What does the pattern make you notice?', lines: [
       '“The road went on and on and on.” Why repeat “on”?|to make it feel very long|to show the road was steep|to make it feel exciting',
@@ -60,6 +132,12 @@ export const WORD_CHOICE_EFFECT: BankSkill = {
       '“She looked. She froze. She ran.” Why use short sentences?|to make it feel quick|to make it feel lazy|to show it took all day',
       '“Slippery, slimy, slithering eels.” Why start words alike?|to make a sliding sound|to make a banging sound|to show there are three',
       '“Not one bird. Not one bee.” Why say “not one” twice?|to stress the emptiness|to count the animals|to show it is crowded',
+    ], whys: [
+      'Saying “on” again and again takes a long time, just like the road.',
+      'Each “Drip” has its own full stop, so you hear them fall one at a time.',
+      'Three tiny sentences come one after another, so things seem to happen fast.',
+      'The repeated “s” and “l” sounds slide off your tongue like eels.',
+      'Saying it twice makes you notice how much is missing.',
     ] },
   ],
 };

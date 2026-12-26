@@ -54,10 +54,24 @@ export function sayWords(text: string, label = false): string {
       // The end of a line of a poem; twice a day.
       .replace(/ \/ /g, ', ')
       .replace(/\b2x\b/g, 'two times')
-      .replace(/“([a-z]+)”/g, (all, letters: string) => (LETTERS_ONLY.test(letters) ? `“${letterNames(letters)}”` : all))
+      .replace(/“([a-z]+)”/g, (all, letters: string) => (letters === 'a' || LETTERS_ONLY.test(letters) ? `“${letterNames(letters)}”` : all))
       // A letter by itself. Not a or I (nearly always words), nor the end of "it’s" or "Year 8s" or the start of "c-can’t".
       .replace(/(?<![\p{L}\d’-])([b-hj-z])(?![\p{L}’-])/gu, letterNames)
       .replace(/(?<![\p{L}’-])(\p{Ll}+)(?![\p{L}’-])/gu, (word) => PART[word] ?? word)
       .replace(/\bcm\b/g, 'centimetres')
   );
 }
+
+/** Beginnings, endings and other bits of words that help talks about ("ends in “ight”"): said letter by letter. */
+const SPELT = new Set(
+  ('af ain ake ame ange ant arf ave bb ber bl br bu ci cian ck cl cr ct cu de dd dif dr eed eep ent ere es ess et ff fa fe fl fr gh gr ia ian ible ic ich idge ied ier ig ight ike ile ily ine ion ire ite ious ke lf lk ll mn mp nch nd nk nt oad oat ' +
+    'oes og oll ome ook ool orn ose oul ould ous pl ple pr ren se sch scr shr sion sk sl sm sn sp spl spr ss st str sw tch te ter ther thr tion tr ture uff ure ve wa wi').split(' '),
+);
+
+/** Text from a Help me card or a reason: as a question is said, with the letters it talks about in curly quotes spelled out. */
+export const helpWords = (text: string): string =>
+  sayWords(
+    text
+      .replace(/“([a-z]+)”/g, (all, letters: string) => (SPELT.has(letters) ? `“${letterNames(letters)}”` : all))
+      .replace(/“(n?)’([a-z]{1,2})”/g, (_, n: string, rest: string) => `“${n ? 'N, ' : ''}apostrophe ${letterNames(rest)}”`),
+  );

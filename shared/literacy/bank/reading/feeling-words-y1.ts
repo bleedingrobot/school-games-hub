@@ -24,6 +24,12 @@ export const FEELING_WORDS_Y1: BankSkill = {
       'cave: Which word tells you Isla was scared?|gulped|clapped|saw',
       'race: Which word tells you Hare was scared?|cowered|teased|began',
       'tent: Which word tells you Sione was scared?|froze|slumped|back',
+    ], whys: [
+      'To whimper is to make a small, scared cry.',
+      'To cringe is to shrink back in fear. A huge wave came.',
+      'People often gulp when scared. The cave was gloomy.',
+      'To cower is to crouch down in fear. A dog ran up.',
+      'Sione stopped dead still when something scratched the tent.',
     ] },
     { id: 'sad', ask: '', tip: 'Think how a sad person looks and sounds.', lines: [
       'fox: Which word tells you Hen was sad?|sniffled|hat|cuddled',
@@ -31,6 +37,12 @@ export const FEELING_WORDS_Y1: BankSkill = {
       'parade: Which word tells you Ravi was sad?|wobbled|squealed|parade',
       'fog: Which word tells you the lamb was sad?|sobbed|rocked|snoozing',
       'team: Which word tells you Finn was sad?|moped|leapt|spoke',
+    ], whys: [
+      'Sniffling is what you do when you start to cry.',
+      'Wept means cried. Crab had lost the shell.',
+      'A wobbling lip shows someone may soon cry.',
+      'Sobbing is crying hard. The lamb was lost.',
+      'To mope is to hang about feeling sad.',
     ] },
     { id: 'cross', ask: '', tip: 'Think how a cross person looks, moves and sounds.', lines: [
       'fox: Which word tells you Duck was cross?|stomped|cuddled|said',
@@ -38,13 +50,25 @@ export const FEELING_WORDS_Y1: BankSkill = {
       'parade: Which word tells you Dad was cross?|snapped|squealed|here',
       'race: Which word tells you Mouse was cross?|glared|cheered|began',
       'tent: Which word tells you Dad was cross?|bellowed|slumped|pillow',
+    ], whys: [
+      'Stomping is stamping your feet hard, like a cross person.',
+      'A scowl is a cross, frowning face.',
+      'Snapped means he spoke in a sharp, angry way.',
+      'A glare is a long, angry stare.',
+      'To bellow is to shout in a very loud voice.',
     ] },
-    { id: 'tired', ask: '', tip: 'Think how you move after a very long day.', lines: [
+    { id: 'tired', ask: '', tip: 'Think what you do after a very long day.', lines: [
       'gate: Which word tells you Rua was tired?|flopped|whimpered|stroked',
       'camp: Which word tells you Zoe was tired?|yawned|bounced|scowled',
       'cave: Which word tells you Isla was tired?|trudged|clapped|gulped',
       'fog: Which word tells you the lamb was tired?|snoozing|sobbed|picked',
       'tent: Which word tells you Dad was tired?|slumped|bellowed|scratched',
+    ], whys: [
+      'Flopped means Rua dropped down, too worn out to stand.',
+      'People yawn when they are sleepy.',
+      'To trudge is to walk slowly on heavy legs.',
+      'Snoozing means having a little sleep.',
+      'Slumped means he fell back, heavy and worn out.',
     ] },
     { id: 'excited', ask: '', tip: 'Think what you do when you can’t wait for something.', lines: [
       'camp: Which word tells you Zoe was excited?|bounced|yawned|night',
@@ -52,13 +76,25 @@ export const FEELING_WORDS_Y1: BankSkill = {
       'cave: Which word tells you Isla was excited?|clapped|trudged|gulped',
       'race: Which word shows the crowd was excited?|cheered|cowered|glared',
       'team: Which word tells you Finn was excited?|leapt|moped|softly',
+    ], whys: [
+      'Zoe could not sit still. Camp was coming at last!',
+      'A squeal is a happy, high cry. The parade was here!',
+      'Isla clapped when she saw the glow-worms.',
+      'People cheer when something fun is starting.',
+      'Finn leapt up fast when Kiri asked him to play.',
     ] },
-    { id: 'spooky', ask: '', tip: 'Which word would you say in a spooky voice?', lines: [
+    { id: 'spooky', ask: '', tip: 'Think of each word at night in the dark. Which feels scary?', lines: [
       'gate: Which word makes the gate sound spooky?|creaked|stroked|long',
       'camp: Which word makes the wind sound spooky?|moaned|bounced|seat',
       'cave: Which word makes the cave sound spooky?|gloomy|clapped|hill',
       'fog: Which word makes the fog sound spooky?|crept|rocked|picked',
       'tent: Which word makes the noise sound spooky?|scratched|slumped|pillow',
+    ], whys: [
+      'A creak is a squeaky noise, often heard in spooky stories.',
+      'A moan sounds like someone hurt or a ghost.',
+      'Gloomy means dark and dim. Dark places can feel scary.',
+      'Crept means moved slowly and quietly, as if sneaking.',
+      'You hear a scratch but cannot see what made it. That is scary.',
     ] },
     { id: 'gentle', ask: '', tip: 'Which word shows someone being soft and kind?', lines: [
       'gate: Which word shows that Koro was gentle?|stroked|creaked|flopped',
@@ -66,13 +102,25 @@ export const FEELING_WORDS_Y1: BankSkill = {
       'crab: Which word shows that Turtle was gentle?|hugged|snatched|flew',
       'fog: Which word shows that Ani was gentle?|rocked|lost|sobbed',
       'team: Which word shows that Kiri was gentle?|softly|jeered|leapt',
+    ], whys: [
+      'Stroking is touching softly and slowly to calm someone.',
+      'A cuddle is a soft, kind hold. Hen was sad.',
+      'Turtle held Crab close to keep Crab safe.',
+      'Rocking someone slowly helps them feel calm.',
+      'Speaking softly is a quiet, kind way to talk.',
     ] },
-    { id: 'mean', ask: '', tip: 'Which word shows someone being unkind?', lines: [
+    { id: 'mean', ask: '', tip: 'Act out each word. Which one would upset you?', lines: [
       'fox: Which word makes Fox sound mean?|sneered|cuddled|said',
       'crab: Which word makes the gull sound mean?|snatched|wept|came',
       'parade: Which word makes the big boy sound mean?|shoved|squealed|see',
       'race: Which word makes Hare sound mean?|teased|cheered|ran',
       'team: Which word makes Max sound mean?|jeered|spoke|leapt',
+    ], whys: [
+      'To sneer is to show you think something is silly.',
+      'Snatched means grabbed it without asking.',
+      'To shove is to push someone roughly.',
+      'To tease is to make fun of someone.',
+      'To jeer is to shout rude, mocking things.',
     ] },
   ],
 };

@@ -4,43 +4,73 @@ const LETTERS = { ask: 'Which letters are missing?', sound: true } satisfies Par
 
 export const AIR_ARE_EAR: BankSkill = {
   id: 'air-are-ear',
-  help: { title: 'Three ways to spell the air sound', steps: ['It can be air (chair), are (care) or ear (bear).', 'Think what the word means, then picture it.'] },
+  help: { title: 'Three ways to spell the air sound', steps: ['The air sound can be spelled “air”, “are” or “ear”.', 'Think what the word means. Which spelling have you seen for it?'] },
   types: [
-    { id: 'air', ...LETTERS, tip: 'Think of words like chair and hair.', lines: [
+    { id: 'air', ...LETTERS, tip: 'Think of the spelling in hair. Does it make a word you know here?', lines: [
       'We walked up the st__s.|air|are|ear',
       'Pull your ch__ up to the table.|air|are|ear',
       'I need a clean p__ of socks.|air|are|ear',
       'The referee was f__ to both teams.|air|are|ear',
       'The fox curled up in its l__.|air|are|ear',
-    ] },
-    { id: 'are', ...LETTERS, tip: 'Think of words like care and share.', lines: [
+    ], whys: [
+      'Stairs that you walk up use “air”. A “stare” is a long look.',
+      'A chair is a seat, and its air sound is spelled “air”.',
+      'A pair of socks is two of them, with “air”. A “pear” is a fruit.',
+      'A fair referee treats both teams the same, spelled with “air”.',
+      'A fox’s den is called a lair, spelled with “air”.',
+    ], also: { title: 'Or try this', steps: ['Hair and dairy are spelled like the air we breathe.'] } },
+    { id: 'are', ...LETTERS, tip: 'Think of the spelling in dare and bare. Does it make the word you mean?', lines: [
       'Let’s sh__ the pizza.|are|air|ear',
       'Take c__ on the wet steps.|are|air|ear',
       'It is r__ to see a white kiwi.|are|air|ear',
       'Try not to st__ at the bright sun.|are|air|ear',
       'Fold the paper into a squ__.|are|air|ear',
-    ] },
-    { id: 'ear', ...LETTERS, tip: 'Only a few words use these letters. Think of bear.', lines: [
+    ], whys: [
+      'To share is to give out parts, spelled with “are” on the end.',
+      'To take care is to watch out, spelled with “are”.',
+      'Rare means not often seen, and it ends in “are”.',
+      'To stare is to look hard. A “stair” is a step.',
+      'A square is a shape, and its air sound is spelled “are”.',
+    ], also: { title: 'Or try this', steps: ['Dare, bare, glare and flare all end the same way.'] } },
+    { id: 'ear', ...LETTERS, tip: 'Few words use the third spelling. Is it an animal, a fruit, clothes or ripping?', lines: [
       'A grizzly b__ can climb trees.|ear|are|air',
       'I ate a ripe, juicy p__.|ear|are|air',
       'Please w__ your sun hat.|ear|are|air',
       'Be careful not to t__ the page.|ear|are|air',
       'My brother is w__ing my old jersey.|ear|are|air',
-    ] },
-    { id: 'air-longer', ...LETTERS, tip: 'Look for a short word you know at the start or middle.', lines: [
+    ], whys: [
+      'The animal is a bear, spelled with “ear”. “Bare” means uncovered.',
+      'The fruit is a pear, with “ear”. A “pair” means two.',
+      'To wear a hat is spelled with “ear”.',
+      'To tear a page is to rip it, spelled with “ear”.',
+      '“Wearing” comes from “wear”, so it keeps “ear”.',
+    ], also: { title: 'Or try this', steps: ['The word “ear” hides inside some words.', 'It often says the ear sound, but in a few words it says air.'] } },
+    { id: 'air-longer', ...LETTERS, tip: 'Say the word in parts. Find the air sound. Which spelling have you seen in that part?', lines: [
       'The plane landed at the __port.|air|are|ear',
       'The f__y waved her magic wand.|air|are|ear',
       'We bought milk at the d__y.|air|are|ear',
       'I got a h__cut before school photos.|air|are|ear',
       'Dad can rep__ the broken gate.|air|are|ear',
-    ] },
-    { id: 'are-longer', ...LETTERS, tip: 'Cover the other letters and think about the middle sound.', lines: [
+    ], whys: [
+      'An airport is a port for planes that fly through the air.',
+      'A fairy with a wand is spelled with “air”.',
+      'A dairy sells milk, and it is spelled with “air”.',
+      'A haircut is a cut of your hair, so it keeps “air”.',
+      'To repair is to fix, and it is spelled with “air”.',
+    ], also: { title: 'Or try this', steps: ['Look for the root word. A fairground has a fair, and a hairbrush brushes hair.'] } },
+    { id: 'are-longer', ...LETTERS, tip: 'Take off any ending or extra word. Try each spelling on what is left.', lines: [
       'Be c__ful with that full cup.|are|air|ear',
       'The sc__crow stood in the corn.|are|air|ear',
       'Can you comp__ these two leaves?|are|air|ear',
       'Please prep__ your desk for art.|are|air|ear',
       'The loud bang did not sc__ me.|are|air|ear',
-    ] },
+    ], whys: [
+      '“Careful” is “care” with “ful”, so it keeps “are”.',
+      'A scarecrow is made to scare crows, so it keeps “are”.',
+      'To compare is to look at two things together. It ends in “are”.',
+      'To prepare is to get ready. It ends in “are”.',
+      'To scare is to frighten, spelled with “are”.',
+    ], also: { title: 'Or try this', steps: ['Short words like bare, dare and rare often keep their spelling inside longer words.'] } },
     { id: 'sound-alike', ...LETTERS, tip: 'Another word sounds just like this one. Which spelling has this meaning?', lines: [
       'A h__ looks like a big rabbit.|are|air|ear',
       'I tied my long h__ back.|air|are|ear',
@@ -48,21 +78,48 @@ export const AIR_ARE_EAR: BankSkill = {
       'We paddled in the sea with b__ feet.|are|ear|air',
       'The cub stayed close to the mother b__.|ear|are|air',
       'Jandals are sold as a p__.|air|ear|are',
-    ] },
-    { id: 'meaning', ...LETTERS, ask: 'Which letters finish the word?', tip: 'Work out the word from the clue, then think how it looks.', lines: [
+    ], whys: [
+      'An animal like a rabbit is a hare. “Hair” grows on your head.',
+      'What grows on your head is hair. A “hare” is an animal.',
+      'Money for a ride is a fare. “Fair” means equal for all.',
+      'Feet with nothing on are bare. A “bear” is an animal.',
+      'The big animal is a bear. “Bare” means uncovered.',
+      'Two things that go together are a pair. A “pear” is a fruit.',
+    ], clues: [
+      'This animal hops about. It is not spelled like what grows on your head.',
+      'It grows on your head. It is not the animal that hops.',
+      'It means the money for a ride, not a day of rides and games.',
+      'It means with nothing on. It is not spelled like the big furry animal.',
+      'The animal’s spelling starts with the little word “be”.',
+      'It means two that match, not the fruit you can eat.',
+    ], also: { title: 'Or try this', steps: ['Same sound, new meaning: you stare with your eyes but climb a stair.'] } },
+    { id: 'meaning', ...LETTERS, ask: 'Which letters finish the word?', tip: 'Work out the word from the clue. Try each spelling and see which you know.', lines: [
       'A seat with four legs and a back is a ch__.|air|are|ear',
       'A shape with four equal sides is a squ__.|are|air|ear',
       'A green fruit that grows on a tree is a p__.|ear|air|are',
       'To give some to a friend is to sh__.|are|air|ear',
       'A big furry animal that growls is a b__.|ear|air|are',
-      'Steps that take you upstairs are st__s.|air|are|ear',
-    ] },
+      'Steps that take you up to bed are st__s.|air|are|ear',
+    ], whys: [
+      'A seat with four legs is a chair, spelled with “air”.',
+      'A shape with four equal sides is a square, spelled with “are”.',
+      'The green tree fruit is a pear. A “pair” means two.',
+      'Giving some to a friend is to share, spelled with “are”.',
+      'The growling animal is a bear. “Bare” means uncovered.',
+      'Steps inside a house are stairs. A “stare” is a long look.',
+    ], also: { title: 'Or try this', steps: ['Families help: hair and fair, care and dare, or wear and tear.'] } },
     { id: 'same-as', ask: '', tip: 'Say each word, then look at the letters that make the air sound.', lines: [
       'Which word spells the air sound the same way as “chair”?|pair|care|bear',
       'Which word spells the air sound the same way as “care”?|share|hair|pear',
       'Which word spells the air sound the same way as “bear”?|pear|chair|square',
       'Which word spells the air sound the same way as “square”?|scare|stair|wear',
       'Which word spells the air sound the same way as “hair”?|fair|hare|tear',
-    ] },
+    ], whys: [
+      '“Chair” and “pair” both use “air” for the air sound.',
+      '“Care” and “share” both use “are” for the air sound.',
+      '“Bear” and “pear” both use “ear” for the air sound.',
+      '“Square” and “scare” both use “are” for the air sound.',
+      '“Hair” and “fair” both use “air” for the air sound.',
+    ], also: { title: 'Or try this', steps: ['Sort words into three groups: like hair, like dare, or like wear.'] } },
   ],
 };

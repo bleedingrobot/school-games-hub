@@ -5,26 +5,62 @@ export const ROOTS_Y7: BankSkill = {
   id: 'roots-y7',
   help: { title: 'Roots carry the main meaning', steps: ['Many English words are built from Greek and Latin roots.', 'Use the meaning you are given, and look for that root.', 'Join the meanings together.'] },
   types: [
-    { id: 'tele-photo', ask: '', tip: 'Join the meanings of the two parts.', lines: [
+    { id: 'tele-photo', ask: '', tip: 'Use the meaning you are given. If you know the other part, join them.', lines: [
       'Tele means far. What does a telescope help you see?|things far away|things in the dark|tiny things',
       'Photo means light, and graph means write. What does a photograph use to make a picture?|light|ink|sound',
       'Micro means small. What does a microscope help you see?|tiny things|distant stars|loud sounds',
       'Tele means far, and phon means sound. What does a telephone carry?|sound over a distance|light over a distance|heat from the sun',
       'Auto means self, and graph means write. What is an autograph?|your own signature|a car photo|a printed book',
+    ], whys: [
+      '“tele” means far, so this tool brings distant things into view.',
+      '“photo” means light, so the camera records the light that reaches it.',
+      '“micro” means small, so this tool makes little things look big.',
+      '“tele” means far and “phon” means sound.',
+      '“auto” means self and “graph” means write, so you write your own name.',
+    ], clues: [
+      'We used the telescope to see the rings of Saturn.',
+      'Think of what a camera needs in a dark room.',
+      'Under the microscope we saw creatures in pond water.',
+      'Gran rang on the telephone from the other side of the world.',
+      'The fan asked the singer for an autograph on her ticket.',
     ] },
-    { id: 'bio-geo', ask: '', tip: '-logy means the study of. What does the first part mean?', lines: [
+    { id: 'bio-geo', ask: '', tip: 'The ending “logy” means the study of. What does the first part mean?', lines: [
       'Bio means life. What does biology study?|living things|rocks|stars',
       'Geo means Earth. What does geology study?|rocks and the Earth|living cells|old books',
       'Hydro means water. What does hydrology study?|water|fire|birds',
       'Zoo means animal. What does zoology study?|animals|weather|numbers',
       'Psych means mind. What does psychology study?|how people think|how plants grow|how cars run',
+    ], whys: [
+      '“bio” means life and “logy” means study.',
+      '“geo” means Earth, and rocks are what the Earth is made of.',
+      '“hydro” means water and “logy” means study.',
+      '“zoo” means animal, as in the place where animals are kept.',
+      '“psych” means mind, so it is about thoughts and feelings.',
+    ], clues: [
+      'In biology we looked at how a seed grows.',
+      'The geology club collects stones and fossils.',
+      'A hydrology team measures rivers and rain.',
+      'She loves creatures, so she wants to study zoology.',
+      'A psychology book explains why people feel afraid.',
     ] },
-    { id: 'port-rupt', ask: '', tip: 'Put the root’s meaning into the sentence.', lines: [
+    { id: 'port-rupt', ask: '', tip: 'Find the root. Then think what the other part adds. A beginning can mean more than one thing.', lines: [
       'Port means carry. What does “import” mean?|carry into a country|carry on your back|send away',
       'Rupt means break. Which word means “break in while someone is talking”?|interrupt|import|inspect',
       'Dict means say. What does “predict” mean?|say before it happens|say again|say the opposite',
       'Scrib means write. What does “scribble” mean?|write quickly and messily|speak clearly|draw a straight line',
       'Ject means throw. What does “eject” mean?|throw out|pull in|look at',
+    ], whys: [
+      'Here “im” means in, and “port” means carry.',
+      '“inter” means between and “rupt” means break.',
+      '“pre” means before and “dict” means say.',
+      '“scrib” means write, and the ending “le” suggests small, quick strokes.',
+      'Here “e” means out and “ject” means throw.',
+    ], clues: [
+      'We import bananas, because few grow here.',
+      'Think of a volcano that erupts and breaks open.',
+      'Can you predict who will win the game?',
+      'The toddler loves to scribble all over paper.',
+      'The machine will eject the card when you finish.',
     ] },
     { id: 'find-root', ask: '', tip: 'Look for the root’s letters inside each word.', lines: [
       'Aqua means water. Which word has this root?|aquarium|acrobat|equal',
@@ -32,6 +68,12 @@ export const ROOTS_Y7: BankSkill = {
       'Ped means foot. Which word has this root?|pedal|pencil|speed',
       'Astro means star. Which word has this root?|astronaut|astonish|nation',
       'Therm means heat. Which word has this root?|thermometer|there|theme',
+    ], whys: [
+      'An aquarium is a tank of water for fish.',
+      'A territory is an area of land that someone holds.',
+      'A pedal is the part you push with your foot.',
+      'An astronaut travels out among the stars.',
+      'A thermometer measures how hot something is.',
     ] },
     { id: 'numbers', ask: '', tip: 'These roots tell you how many.', lines: [
       'Bi means two. What does “bilingual” mean?|speaking two languages|living twice|having two houses',
@@ -39,6 +81,18 @@ export const ROOTS_Y7: BankSkill = {
       'Cent means hundred. How long is a century?|100 years|10 years|1000 years',
       'Deca means ten. How many years are in a decade?|10|100|12',
       'Quad means four. How many legs does a quadruped have?|4|2|8',
+    ], whys: [
+      '“bi” means two and “lingual” is about language.',
+      '“mono” means one, so only one person is talking.',
+      '“cent” means hundred, the same as in centimetre.',
+      '“deca” means ten, so a decade is a group of that many years.',
+      '“quad” means four and “ped” means foot.',
+    ], clues: [
+      'My bilingual friend chats in both Tongan and English.',
+      'The actor gave a long monologue alone on the stage.',
+      'The school is a century old this year.',
+      'In the last decade, I grew from a baby into a big kid.',
+      'A dog is a quadruped, and so is a cow.',
     ] },
     { id: 'prefix-place', ask: '', tip: 'The beginning tells you where or when.', lines: [
       'Sub means under. What does “submerge” mean?|go under water|fly above|walk beside',
@@ -46,20 +100,56 @@ export const ROOTS_Y7: BankSkill = {
       'Post means after. When is a postscript written?|after the main letter|before the letter|in the middle',
       'Trans means across. What does a transatlantic flight do?|cross the Atlantic|stay in one city|go under the sea',
       'Circum means around. What is the circumference of a circle?|the distance around it|the distance across it|its middle point',
+    ], whys: [
+      '“sub” means under, and “merge” is about going into water.',
+      '“pre” means before, so you act ahead of the danger.',
+      '“post” means after and “script” means writing.',
+      '“trans” means across, and the word has Atlantic in it.',
+      '“circum” means around, as in circle.',
+    ], clues: [
+      'The rocks submerge when the tide comes in.',
+      'Wearing a life jacket is a sensible precaution.',
+      'She added a postscript under her name: feed the cat!',
+      'The transatlantic ship sailed from England to America.',
+      'We measured the circumference of the tree trunk with string.',
     ] },
-    { id: 'good-bad', ask: '', tip: 'The beginning tells you if it is for, against, good or bad.', lines: [
+    { id: 'good-bad', ask: '', tip: 'The beginning can show if it means against, good, bad or wrong.', lines: [
       'Anti means against. What does an antidote work against?|poison|sleep|sound',
       'Mal means bad. What does a malfunction mean?|It works badly.|It works well.|It is new.',
       'Bene means good. What is a benefit?|something good for you|a kind of danger|a heavy load',
       'Contra means against. What does “contradict” mean?|say the opposite|say the same|say nothing',
       'Mis means wrongly. What does “misinterpret” mean?|understand wrongly|understand quickly|explain well',
+    ], whys: [
+      '“anti” means against, so it fights something harmful in the body.',
+      '“mal” means bad and function means work.',
+      '“bene” means good, so it is a helpful thing.',
+      '“contra” means against and “dict” means say.',
+      '“mis” means wrongly, and interpret means work out the meaning.',
+    ], clues: [
+      'The nurse gave an antidote after the snake bite.',
+      'A malfunction in the lift left us stuck.',
+      'One benefit of walking is that you get fitter.',
+      'The two witnesses contradict each other: one says red, one says blue.',
+      'I didn’t want to misinterpret her wave, so I asked.',
     ] },
-    { id: 'in-context', ask: '', tip: 'Find a root or beginning you know, then check it with the sentence.', lines: [
+    { id: 'in-context', ask: '', tip: 'Find a root or word part you know, then check it with the sentence.', lines: [
       '“The hydroelectric dam lit the town.” Hydro means water. What made the power?|moving water|burning coal|the wind',
       '“The chronological list began in 1900.” Chron means time. How was it ordered?|by date|by size|by colour',
       '“The manuscript was found in a trunk.” Script means writing. What was found?|something written|something worn|something alive',
       '“The spectacle drew a crowd.” Spect means look. What was it?|something to look at|something to eat|a pair of shoes',
       '“The unanimous vote surprised us.” Un means one here. How did people vote?|all the same way|half and half|not at all',
+    ], whys: [
+      '“hydro” means water, and a dam holds back a river.',
+      '“chron” means time, so the list follows when things happened.',
+      '“script” means writing, and “manu” means hand.',
+      '“spect” means look, and a crowd came to watch.',
+      '“un” means one, so everyone voted as one.',
+    ], clues: [
+      'The hydroelectric station sits below a big lake.',
+      'Put the photos in chronological order, oldest first.',
+      'The author sent her manuscript to the printer.',
+      'The fireworks were a spectacle that filled the sky.',
+      'We were unanimous, so there was no argument.',
     ] },
   ],
 };

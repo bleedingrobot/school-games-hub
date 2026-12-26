@@ -120,6 +120,22 @@ Reading has its own ladders: [../ladder-reading/PLAN.md](../ladder-reading/PLAN.
 example questions on a page. The first plan covered Years 4 to 6 only, took reading steps from practices and not knowledge
 items, and never looked at Oral Language.
 
+## Help me on every question (26 Dec 2026)
+
+James, after the help review: "Fix it all". Every literacy question now has:
+
+- **Help me:** the skill's steps, then the type's `tip`, then the line's own `clues` (the word in another sentence, a way to remember a
+  spelling). `also` is a second card, "Or try this": a word family, or what the names in the choices mean.
+- **Show me** and **after a wrong answer:** the answer and why it is right (`why` for the type, or `whys`, one a line in order). The
+  browser never has them before: Show me asks the game's server (`type: 'show'`, only for the question they are on), and a wrong
+  answer's reply carries them (`end`). A game with its own server needs `onShowMe` on QuestionModal, a `show` action and `endIfWrong`.
+- After a wrong answer the box waits for "Got it" (or 20 seconds).
+- **Letter names** (`letters: true`): each letter to pick from with its picture; a tap says its name.
+- A speaker beside each card and reason, for every year (not only Years 1 to 3).
+
+A new type needs a `why` or `whys` (literacy.test.ts checks). Write reasons that say what in this question makes the answer right, read
+well after "The answer is: …", stay under 130 letters, and put letters talked about in curly quotes so the voice spells them out.
+
 ## 5. Built
 
 **The 80 missing skills (26 Dec 2026)**, teachers only: spelling and writing now runs from Year 1 to Year 8, "Talking and listening"

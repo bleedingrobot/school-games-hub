@@ -3,7 +3,7 @@ import type { BankSkill } from '../bank';
 /** RS.Y2.WRD.DEC.P3: Two- and three-beat words */
 export const LONGER_WORDS_Y2: BankSkill = {
   id: 'longer-words-y2',
-  help: { title: 'Read a long word one beat at a time', steps: ['Break the word into beats.', 'Read each beat, then join them.', 'Look for endings you know, such as -ing.'] },
+  help: { title: 'Read a long word one beat at a time', steps: ['Break the word into beats.', 'Read each beat, then join them.', 'Look for endings you know, such as “ing”.'] },
   types: [
     { id: 'weather', ask: '', quiet: true, tip: 'Read each word one beat at a time.', lines: [
       'Which word is a bright flash in a storm?|lightning|costume|kitchen',
@@ -11,6 +11,18 @@ export const LONGER_WORDS_Y2: BankSkill = {
       'Which word is a very strong wind that spins?|tornado|tomato|potato',
       'Which word means a day with lots of sun?|sunny|silly|snowy',
       'Which word is ice that falls from the sky?|hailstone|handstand|hillside',
+    ], whys: [
+      'Lightning is the flash you see in storms.',
+      'Thunder is the boom you hear in storms.',
+      'A tornado is wind that spins very fast.',
+      'Sunny is made from sun. The sun shines.',
+      'A hailstone is a hard lump of ice.',
+    ], clues: [
+      'It starts with the word light.',
+      'It starts with “th” and ends like under.',
+      'It starts like the word torn.',
+      'It starts with the word sun.',
+      'It ends with the word stone.',
     ] },
     { id: 'places', ask: '', quiet: true, tip: 'Read each word one beat at a time.', lines: [
       'Which word is a room where you cook?|kitchen|chicken|kitten',
@@ -18,6 +30,18 @@ export const LONGER_WORDS_Y2: BankSkill = {
       'Which word is a place to borrow books?|library|lightning|lemonade',
       'Which word is a place where planes land?|airport|carpark|armchair',
       'Which word is a place to buy food?|market|magnet|marble',
+    ], whys: [
+      'People cook food in a kitchen.',
+      'Doctors and nurses help people in a hospital.',
+      'A library lends books to people.',
+      'An airport is where planes take off and land.',
+      'People buy food at a market.',
+    ], clues: [
+      'It has “tch” in the middle.',
+      'It starts with “h” and ends like petal.',
+      'You borrow stories here. Listen for “br” in the middle.',
+      'It starts with the word air.',
+      'It starts with the word mark.',
     ] },
     { id: 'animals', ask: '', quiet: true, tip: 'Read each word one beat at a time.', lines: [
       'Which word is an animal with a long trunk?|elephant|envelope|element',
@@ -25,6 +49,18 @@ export const LONGER_WORDS_Y2: BankSkill = {
       'Which word is a black and white bird that swims?|penguin|pudding|pumpkin',
       'Which word is a sea animal with eight arms?|octopus|October|opposite',
       'Which word is an animal that hops?|rabbit|ribbon|robot',
+    ], whys: [
+      'An elephant has a long nose called a trunk.',
+      'A butterfly is an insect with bright wings.',
+      'A penguin is a bird that swims well.',
+      'An octopus lives in the sea with eight arms.',
+      'A rabbit hops on its strong back legs.',
+    ], clues: [
+      'It has “ph” near the end, which says “f”.',
+      'It starts like butter and has wings.',
+      'It starts with the word pen.',
+      'An octagon has eight sides. This word starts alike.',
+      'It starts like rat and ends like bit.',
     ] },
     { id: 'things', ask: '', quiet: true, tip: 'Read each word one beat at a time.', lines: [
       'Which word is something you wear to dress up?|costume|custard|cactus',
@@ -32,6 +68,18 @@ export const LONGER_WORDS_Y2: BankSkill = {
       'Which word is something to write with?|pencil|parcel|panel',
       'Which word is something to sleep on?|pillow|pilot|yellow',
       'Which word is something you open to look outside?|window|winter|wonder',
+    ], whys: [
+      'A costume is clothes for dressing up.',
+      'An umbrella keeps the rain off you.',
+      'You write and draw with a pencil.',
+      'You rest your head on a pillow to sleep.',
+      'You can open a window and look out.',
+    ], clues: [
+      'It starts with the word cost.',
+      'It starts with “um” and has three beats.',
+      'It starts with the word pen.',
+      'It starts with the word pill.',
+      'It starts with the word wind.',
     ] },
     { id: 'people', ask: '', quiet: true, tip: 'Read each word one beat at a time.', lines: [
       'Which word is a person who looks after your teeth?|dentist|dancer|dinner',
@@ -39,13 +87,31 @@ export const LONGER_WORDS_Y2: BankSkill = {
       'Which word is a person who puts out fires?|firefighter|fingerprint|fireplace',
       'Which word is a person who grows food?|farmer|father|former',
       'Which word is a person who is in your class?|classmate|classic|checkmate',
+    ], whys: [
+      'A dentist checks and fixes teeth.',
+      'A pilot is the person flying a plane.',
+      'A firefighter fights fires.',
+      'A farmer grows food on a farm.',
+      'A classmate is in the same class as you.',
+    ], clues: [
+      'A dental nurse looks after teeth too.',
+      'It starts like pile. Listen for the “l” sound.',
+      'It starts with fire. This person fights it.',
+      'It starts with the word farm.',
+      'It has the word class. Mate means friend.',
     ] },
-    { id: 'split', ask: '', quiet: true, tip: 'Say each beat slowly.', lines: [
+    { id: 'split', ask: '', quiet: true, tip: 'Say each beat slowly. Each beat needs a vowel.', lines: [
       'Which one shows the beats in “costume”?|cos-tume|co-st-ume|cost-um-e',
       'Which one shows the beats in “lightning”?|light-ning|lig-ht-ning|li-ghtn-ing',
       'Which one shows the beats in “sunflower”?|sun-flow-er|sunf-low-er|su-nfl-ower',
       'Which one shows the beats in “remember”?|re-mem-ber|reme-mb-er|r-emem-ber',
       'Which one shows the beats in “birthday”?|birth-day|bir-thd-ay|birt-hday',
+    ], whys: [
+      'Say cos, tume. Both beats have a vowel.',
+      'Say light, ning. That keeps “igh” together.',
+      'Say sun, flow, er. Sun and flow are words.',
+      'Say re, mem, ber. Each has a vowel.',
+      'Say birth, day. Both are words you know.',
     ] },
     { id: 'fits', ask: 'Which word fits?', quiet: true, tip: 'Read the whole word, not just the start.', lines: [
       'We had cake at my __ party.|birthday|birdbath|Thursday',
@@ -53,6 +119,12 @@ export const LONGER_WORDS_Y2: BankSkill = {
       'We cooked __ for tea.|sausages|seventeen|sandals',
       'Please shut the __ when you go out.|window|winner|winter',
       'We went to the beach in the summer __.|holidays|hospital|handles',
+    ], whys: [
+      'A birthday party often has a cake.',
+      'Paper is what you draw pictures on.',
+      'Sausages are a food you cook for tea.',
+      'You shut a window. Winter is a season.',
+      'Summer holidays are time off school.',
     ] },
     { id: 'word-parts', ask: '', quiet: true, tip: 'Find the smaller words or the ending inside.', lines: [
       'Which two words make “toothbrush”?|tooth + brush|toot + brush|too + thrush',
@@ -60,6 +132,12 @@ export const LONGER_WORDS_Y2: BankSkill = {
       'Which word and ending make “jumping”?|jump + ing|jum + ping|jumpi + ng',
       'Which word and ending make “faster”?|fast + er|fas + ter|faste + r',
       'Which two words make “playground”?|play + ground|pla + yground|playg + round',
+    ], whys: [
+      'Tooth then brush keeps both the “h” and the “b”.',
+      'Rain then bow keeps both the “ai” and the “b”.',
+      'Jump is the word. The ending is “ing”.',
+      'Fast is the word. The ending is “er”.',
+      'Play and ground are both real words.',
     ] },
   ],
 };

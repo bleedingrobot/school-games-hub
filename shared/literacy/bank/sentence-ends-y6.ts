@@ -11,6 +11,13 @@ export const SENTENCE_ENDS_Y6: BankSkill = {
       '“The hens were hungry. Tama fed them wheat they were happy.” Where is a full stop missing?|after wheat|after Tama|after fed',
       '“I love the library it is quiet. I read there.” Where is a full stop missing?|after library|after love|after quiet',
       '“The lights went out. Nana lit a candle we played cards.” Where is a full stop missing?|after candle|after Nana|after lit',
+    ], whys: [
+      '“We waited on the wharf” is one full idea, and “Dad bought us chips” is another.',
+      '“Mia found a crab” is one full idea, and “it was tiny” starts a new one.',
+      '“We reached the top of the hill” ends before “the view” starts a new idea.',
+      '“Tama fed them wheat” is one full idea, and “they were happy” is another.',
+      '“I love the library” is one full idea, and “it is quiet” is another.',
+      '“Nana lit a candle” is one full idea, and “we played cards” is another.',
     ] },
     { id: 'capitals', ask: '', tip: 'Check the very first word and the word after each full stop.', lines: [
       '“we left at six. the road was icy. We drove slowly.” How many capital letters are missing?|2|1|3',
@@ -18,6 +25,12 @@ export const SENTENCE_ENDS_Y6: BankSkill = {
       '“our team won. we were thrilled. the coach clapped.” How many capital letters are missing?|3|2|4',
       '“Ana made soup. it was hot. She blew on it.” How many capital letters are missing?|1|2|3',
       '“it rained. we stayed in. Dad made scones. they were good.” How many capital letters are missing?|3|2|4',
+    ], whys: [
+      '“we” and “the” both start sentences, so two capitals are missing.',
+      '“birds” and “we” both start sentences, so two capitals are missing.',
+      '“our”, “we” and “the” each start a sentence, so three are missing.',
+      'Only “it” starts a sentence without a capital.',
+      '“it”, “we” and “they” start sentences without capitals. That makes three.',
     ] },
     { id: 'word-before', ask: '', tip: 'Say it slowly. Which word is the last one of the first idea?', lines: [
       '“Nobody spoke the door slowly opened.” Which word needs a full stop after it?|spoke|door|slowly',
@@ -25,6 +38,12 @@ export const SENTENCE_ENDS_Y6: BankSkill = {
       '“Our waka was ready we pushed off.” Which word needs a full stop after it?|ready|waka|pushed',
       '“The kettle boiled Mum made tea.” Which word needs a full stop after it?|boiled|kettle|Mum',
       '“My legs were tired I sat on a log.” Which word needs a full stop after it?|tired|legs|sat',
+    ], whys: [
+      '“Nobody spoke” is a full idea, and “the door” starts a new one.',
+      '“The whistle blew” is a full idea, and “everyone ran” is another.',
+      '“Our waka was ready” is a full idea, and “we pushed off” is another.',
+      '“The kettle boiled” is a full idea, and “Mum made tea” is another.',
+      '“My legs were tired” is a full idea, and “I sat on a log” is another.',
     ] },
     { id: 'count', ask: 'How many sentences should this be?', tip: 'Count the full ideas. Each one is its own sentence.', lines: [
       '“The sun set we lit the fire it was warm.”|3|2|4',
@@ -32,6 +51,12 @@ export const SENTENCE_ENDS_Y6: BankSkill = {
       '“The bell rang we lined up the teacher smiled we went in.”|4|3|5',
       '“My brother can swim very well for his age.”|1|2|3',
       '“The wind picked up the waves grew we rowed home.”|3|2|4',
+    ], whys: [
+      'The three ideas are the sun setting, lighting the fire and it being warm.',
+      '“Hana has a rabbit” and “its name is Moss” are two full ideas.',
+      'The bell rang, we lined up, the teacher smiled, we went in: four ideas.',
+      'It has only one full idea, about how well your brother swims.',
+      'The wind picked up, the waves grew, we rowed home: three ideas.',
     ] },
     { id: 'ask-or-tell', ask: 'Which mark goes at the end?', sound: true, tip: 'Is it asking someone for an answer, or only telling?', lines: [
       'Where did you put my boots__|?|.',
@@ -40,13 +65,26 @@ export const SENTENCE_ENDS_Y6: BankSkill = {
       'I wonder what is in the box__|.|?',
       'How many eggs did the hens lay__|?|.',
       'Dad told us how kites are made__|.|?',
+    ], whys: [
+      'It asks where the boots are and wants an answer.',
+      'It tells what we did. It is not asking you anything.',
+      'It asks if the ferry can sail and wants an answer.',
+      'It tells what I am wondering, so it is a telling sentence.',
+      'It asks for a number of eggs and wants an answer.',
+      'It tells what Dad did, even though it has the word “how”.',
     ] },
-    { id: 'which-right', ask: 'Which one is written correctly?', sound: true, tip: 'Check for two ideas, each with a capital at the start and a mark at the end.', lines: [
+    { id: 'which-right', ask: 'Which one is written correctly?', sound: true, tip: 'Read each part up to its mark. Is it a whole idea? Is the mark right for asking or telling?', lines: [
       'Look at the capitals and full stops.|We won. Everyone cheered.|We won everyone cheered.|We won. everyone cheered.',
       'Look at the capitals and full stops.|The cat sat. It purred.|The cat sat it purred.|The cat. Sat it purred.',
       'Look at the capitals and full stops.|I can’t stay. It’s late.|I can’t stay it’s late.|I can’t. Stay it’s late.',
       'Look at the capitals and full stops.|Who’s there? It is me.|Who’s there. It is me?|Who’s there it is me.',
       'Look at the capitals and full stops.|Snow fell. We made a fort.|Snow fell we made a fort.|Snow fell. we made a fort.',
+    ], whys: [
+      '“We won” and “Everyone cheered” are two ideas, each with a capital and stop.',
+      '“The cat sat” and “It purred” are two whole ideas, marked apart.',
+      '“I can’t stay” and “It’s late” are two whole ideas, marked apart.',
+      '“Who’s there” asks, and “It is me” tells, so each has the right mark.',
+      '“Snow fell” and “We made a fort” are two whole ideas, marked apart.',
     ] },
     { id: 'comma-join', ask: 'What goes in the gap?', sound: true, tip: 'Is each side a full idea on its own? A comma is too weak to split them.', lines: [
       'The tide was out__ We looked for shells.|.|,',
@@ -55,6 +93,13 @@ export const SENTENCE_ENDS_Y6: BankSkill = {
       'When the movie ended__ everyone clapped.|,|.',
       'If the tide is out__ we can look for shells.|,|.',
       'After we had eaten__ we washed the plates.|,|.',
+    ], whys: [
+      'Both sides are full ideas, so they need a full stop between them.',
+      'Both sides are full ideas, so they need a full stop between them.',
+      'Both sides are full ideas, so they need a full stop between them.',
+      '“When the movie ended” cannot stand alone, so a comma joins it on.',
+      '“If the tide is out” cannot stand alone, so a comma joins it on.',
+      '“After we had eaten” cannot stand alone, so a comma joins it on.',
     ] },
     { id: 'next-word', ask: 'Which word starts the second sentence?', tip: 'Find the end of the first full idea, then look at the very next word.', lines: [
       '“The bus stopped at the zoo we all got off.”|we|zoo|all',
@@ -62,6 +107,12 @@ export const SENTENCE_ENDS_Y6: BankSkill = {
       '“The sky turned pink it was nearly night.”|it|pink|nearly',
       '“I packed my togs today is swimming day.”|today|togs|swimming',
       '“Grandad grows beans they climb up the fence.”|they|beans|climb',
+    ], whys: [
+      'The first idea ends at “zoo”. “we all got off” is a new one.',
+      'The first idea ends at “ice cream”. “the dog was pleased” is a new one.',
+      'The first idea ends at “pink”. “it was nearly night” is a new one.',
+      'The first idea ends at “togs”. “today is swimming day” is a new one.',
+      'The first idea ends at “beans”. “they climb up the fence” is a new one.',
     ] },
   ],
 };

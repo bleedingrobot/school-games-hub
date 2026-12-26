@@ -5,26 +5,62 @@ export const CONTEXT_Y3: BankSkill = {
   id: 'context-y3',
   help: { title: 'Use the word and the sentence', steps: ['Look inside the word for a part you know.', 'Read the words around it for clues.', 'Try your meaning in the sentence. Does it make sense?'] },
   types: [
-    { id: 'in-un', ask: '', tip: 'in- and un- can mean not. Check it with the clue in the sentence.', lines: [
+    { id: 'in-un', ask: '', tip: '“in” and “un” can mean not. Check it with the clue in the sentence.', lines: [
       '“The puzzle was incomplete. One piece was lost.” What does incomplete mean?|not finished|very hard|brand new',
       '“The path was uneven, so I tripped.” What does uneven mean?|not flat|very short|made of glass',
       '“The story was untrue. He made it up.” What does untrue mean?|false|funny|long',
       '“Ben was unwilling to share, so he hid the chips.” What does unwilling mean?|not wanting to|happy to|too tired to',
       '“An insect was almost invisible on the bark.” What does invisible mean?|unable to be seen|very noisy|brightly coloured',
+    ], whys: [
+      'A piece was lost, so the puzzle could not be done.',
+      'Someone tripped, so the path had bumps in it.',
+      'The next part says he made it up, so it was not true.',
+      'Ben hid the chips because he did not want to share.',
+      'It was hard to spot on the bark, so seeing it was nearly impossible.',
+    ], clues: [
+      'My homework is incomplete. I still have two sums to do.',
+      'The uneven floor made the table wobble.',
+      'It is untrue that the moon is made of cheese.',
+      'The cat was unwilling to get in the bath.',
+      'The glass was so clean it was almost invisible.',
     ] },
-    { id: 're-pre', ask: '', tip: 're- means again. pre- means before.', lines: [
+    { id: 're-pre', ask: '', tip: '“re” means again. “pre” means before.', lines: [
       '“The first try failed, so we had to rethink the plan.” What does rethink mean?|think about again|forget about|be proud of',
       '“Preheat the oven, then put the cake in.” What does preheat mean?|heat before|cool down|heat too much',
       '“We replanted the trees after the storm.” What does replanted mean?|planted again|cut down|painted',
       '“The museum rebuilt the old canoe.” What does rebuilt mean?|built again|sold|sank',
       '“We watched a preview before the film came out.” What is a preview?|a look before|a long nap|the very end',
+    ], whys: [
+      'The first try failed, so the plan needed another think.',
+      '“pre” means before, and the oven is heated before the cake goes in.',
+      '“re” means again, and new trees went in after the storm.',
+      '“re” means again, so the museum made the canoe once more.',
+      '“pre” means before, and it was watched before the film.',
+    ], clues: [
+      'I had to rethink my answer when I saw my mistake.',
+      'Preheat the grill so it is hot when the food goes on.',
+      'Mum replanted the flower in a bigger pot.',
+      'The town rebuilt the bridge after the flood.',
+      'We saw a preview of the show a week early.',
     ] },
-    { id: 'dis-mis', ask: '', tip: 'dis- can mean not. mis- means wrongly.', lines: [
+    { id: 'dis-mis', ask: '', tip: '“dis” can mean not. “mis” means wrongly.', lines: [
       '“I misread the sign and went the wrong way.” What does misread mean?|read wrongly|read twice|read aloud',
       '“Lina disliked the soup and left it.” What does disliked mean?|did not like|loved|cooked',
       '“He misplaced his shoe and looked all day.” What does misplaced mean?|put in the wrong place|cleaned well|gave away',
       '“I misheard you. I thought you said cat!” What does misheard mean?|heard wrongly|did not listen|heard before',
       '“The dog disobeyed and ran off.” What does disobeyed mean?|did not do as told|sat still|came when called',
+    ], whys: [
+      'Going the wrong way shows the sign was not read right.',
+      'Leaving the soup shows she was not keen on it.',
+      'He looked all day, so the shoe was not where it should be.',
+      'Thinking you said cat shows the words were not heard right.',
+      'Running off is not doing what the dog was told.',
+    ], clues: [
+      'I misread the clock and got up an hour early.',
+      'I disliked the cold, so I stayed inside.',
+      'Dad misplaced his keys and searched the whole house.',
+      'She misheard “ship” as “sheep”.',
+      'The boy disobeyed and went out in the rain.',
     ] },
     { id: 'next-sentence', ask: '', tip: 'The next sentence helps you. What does it tell you?', lines: [
       '“The hut was tiny. Only one person could fit.” What does tiny mean?|very small|very old|very dark',
@@ -32,6 +68,18 @@ export const CONTEXT_Y3: BankSkill = {
       '“The rope was sturdy. It held all of us.” What does sturdy mean?|strong|wet|thin',
       '“Rua was exhausted. He fell asleep at once.” What does exhausted mean?|very tired|very angry|very hungry',
       '“The water was shallow. It only reached my ankles.” What does shallow mean?|not deep|not clean|not cold',
+    ], whys: [
+      'Only one person could fit, so there was very little room.',
+      'You can hear them all morning, so they make plenty of sound.',
+      'It held all of us without breaking.',
+      'He fell asleep at once, so he had no energy left.',
+      'It only came up to the ankles.',
+    ], clues: [
+      'The tiny ant could sit on my fingernail.',
+      'The noisy truck woke the whole street.',
+      'The sturdy table did not even wobble when I stood on it.',
+      'After the long race, I was too exhausted to stand.',
+      'The shallow pool is safe for babies to sit in.',
     ] },
     { id: 'same-sentence', ask: '', tip: 'Look at the words after because, so or and.', lines: [
       '“The track was slippery because of the mud.” What does slippery mean?|easy to slide on|easy to see|long and flat',
@@ -39,27 +87,69 @@ export const CONTEXT_Y3: BankSkill = {
       '“The bread was stale and as hard as wood.” What does stale mean?|old and dry|soft and warm|sweet and sticky',
       '“He grinned because he had won.” What does grinned mean?|smiled widely|cried a lot|sat down',
       '“We were famished, so we ate six pies.” What does famished mean?|very hungry|very full|very late',
+    ], whys: [
+      'The word because points to mud, and mud makes feet slide.',
+      'She did it so the baby would stay asleep, so it was quiet.',
+      'It was as hard as wood, so it was not fresh.',
+      'He had won, and winning makes people happy.',
+      'They ate six pies, so they really needed food.',
+    ], clues: [
+      'The wet soap was so slippery that I dropped it.',
+      'We whispered in the library so no one was bothered.',
+      'The stale biscuits had been left open for weeks.',
+      'She grinned from ear to ear at the good news.',
+      'We missed lunch, so by tea time we were famished.',
     ] },
-    { id: 'root-word', ask: '', tip: 'Find a smaller word that you know inside it.', lines: [
+    { id: 'root-word', ask: '', tip: 'Find the smaller word. What does the ending do to it? Check with the sentence.', lines: [
       '“The windowless room was dark.” What does windowless mean?|with no windows|with big windows|near a window',
       '“The breakable cups went on the top shelf.” What does breakable mean?|easy to break|hard to wash|good to drink from',
       '“The muddy boots stayed outside.” What does muddy mean?|covered in mud|made of rubber|brand new',
       '“It was a sleepless night with all that thunder.” What does sleepless mean?|with no sleep|with lots of sleep|with a nap',
       '“A leader walked at the front.” What does a leader do?|shows the way|comes last|stays home',
+    ], whys: [
+      'The word is window plus “less”, which means without. So the room was dark.',
+      'Break plus “able” means they can break, so they went up high to be safe.',
+      'Mud plus “y” means there is lots of mud on them, so they stayed outside.',
+      'Sleep plus “less” means without it, and the thunder kept people awake.',
+      'To lead is to go first and guide, and the leader was at the front.',
+    ], clues: [
+      'The windowless shed had no light at all.',
+      'Be careful, that thin glass is very breakable.',
+      'The dog left muddy paw prints on the floor.',
+      'After a sleepless night, Mum yawned all day.',
+      'The leader of our group showed us where to go.',
     ] },
-    { id: 'not-this', ask: '', tip: 'But and not show you an opposite.', lines: [
+    { id: 'not-this', ask: '', tip: 'Words like but and not show you an opposite.', lines: [
       '“Hana is timid, but her sister is brave.” What does timid mean?|shy and easily scared|loud and bold|quick and strong',
       '“The hill is steep, not flat.” What does steep mean?|going up sharply|wide and low|covered in grass',
       '“One shoe was filthy, but the other was clean.” What does filthy mean?|very dirty|very new|very small',
       '“The first box was hollow, not full.” What does hollow mean?|empty inside|heavy|locked',
       '“My soup is bland, but yours has lots of taste.” What does bland mean?|with little taste|too hot|full of salt',
+    ], whys: [
+      'Her sister is brave, and but tells you Hana is the other way.',
+      'It is not flat, so it rises quickly.',
+      'The other shoe was clean, so this one was the opposite.',
+      'It was not full, so there was nothing in it.',
+      'Yours has lots of taste, so mine does not have much.',
+    ], clues: [
+      'The timid kitten hid when visitors came.',
+      'We puffed as we climbed the steep path.',
+      'Wash those filthy hands before you eat.',
+      'The hollow log made a good home for a lizard.',
+      'The bland porridge needed something to give it flavour.',
     ] },
-    { id: 'pick-word', ask: 'Which word fits best?', tip: 'Use the clue in the sentence, then check each word’s parts.', lines: [
+    { id: 'pick-word', ask: 'Which word fits best?', tip: 'Use the clue in the sentence. Then try each word in the gap.', lines: [
       'The clue made no sense. It was __.|unclear|clearly|clearer',
       'Mum had to __ my drink bottle because it was empty again.|refill|filling|filler',
       'The toy had no batteries, so it was __.|useless|useful|user',
       'We __ the word, so our teacher fixed it.|misspelled|speller|spelling',
       'The puppy was __ and chewed every shoe.|naughty|knotted|nightly',
+    ], whys: [
+      'The clue made no sense, so it was not clear.',
+      'The bottle was empty, so it needed filling again.',
+      'With no batteries the toy can’t be used.',
+      'The teacher had to fix it, so it was spelled wrongly.',
+      'Chewing every shoe is bad behaviour.',
     ] },
   ],
 };

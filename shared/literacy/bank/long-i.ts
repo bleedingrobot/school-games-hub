@@ -4,16 +4,16 @@ const LETTERS = { ask: 'Which letters are missing?', sound: true, door: true } s
 
 export const LONG_I: BankSkill = {
   id: 'long-i',
-  help: { title: 'Three ways to spell the long i sound', steps: ['Long i says its own name, like in ice.', 'It can be igh (light), y (my) or ie (lie).'] },
+  help: { title: 'Three ways to spell the long “i” sound', steps: ['Long “i” says its own name, like in “ice”.', 'It can be “igh” as in “fight”, “y” as in “my”, or “ie” as in “lie”.'] },
   types: [
-    { id: 'ight', ...LETTERS, tip: 'Is there a t straight after the gap? Think of a word that rhymes, like light.', lines: [
+    { id: 'ight', ...LETTERS, tip: 'Is there a “t” straight after the gap? Think how “fight” is spelled.', lines: [
       'The sun is br__t today.|igh|ie|y',
       'Turn off the l__t before bed.|igh|ie|y',
       'We looked at the stars last n__t.|igh|ie|y',
       'My new shoes are too t__t.|igh|ie|y',
       'The kn__t rode a white horse.|igh|ie|y',
       'Our fl__t to Fiji left at noon.|igh|ie|y',
-    ] },
+    ], why: 'Before a “t”, long “i” is often spelled “igh”, as in “fight” and “might”.', also: { title: 'Or try this', steps: ['“fight”, “might” and “sight” belong together. They rhyme and share letters.'] } },
     { id: 'igh-long', ...LETTERS, tip: 'Look for a smaller word you know inside the long word.', lines: [
       'We are having pizza ton__t.|igh|ie|y',
       'The l__tning lit up the sky.|igh|ie|y',
@@ -21,53 +21,81 @@ export const LONG_I: BankSkill = {
       'Trucks zoomed along the h__way.|igh|ie|y',
       'Plants need sunl__t to grow.|igh|ie|y',
       'The clock struck midn__t.|igh|ie|y',
-    ] },
-    { id: 'y-short', ...LETTERS, tip: 'Is the long i sound the very last thing in a short word? Think of my and by.', lines: [
+    ], whys: [
+      '“tonight” has the word “night” inside, which uses “igh”.',
+      '“lightning” starts with “light”, so it keeps the “igh”.',
+      '“frightened” has “fright” inside, spelled with “igh”.',
+      '“highway” starts with the word “high”, which uses “igh”.',
+      '“sunlight” is “sun” and “light” joined together.',
+      '“midnight” ends with the word “night”, which uses “igh”.',
+    ], also: { title: 'Or try this', steps: ['“fighter” and “sighing” keep the spelling of “fight” and “sigh”.'] } },
+    { id: 'y-short', ...LETTERS, tip: 'Is the long “i” sound the very last thing in a short word? Think of “my” and “by”.', lines: [
       'A kererū can fl__.|y|igh|ie',
       'The sk__ is full of clouds.|y|igh|ie',
       'The baby began to cr__.|y|igh|ie',
       'Hang the towels up to dr__.|y|igh|ie',
       'Dad will fr__ the eggs.|y|igh|ie',
       'I will tr__ to climb that tree.|y|igh|ie',
-    ] },
-    { id: 'y-more', ...LETTERS, tip: 'Is the long i sound the very last thing in the word? Think of fly and sky.', lines: [
+    ], why: 'At the end of a short word, long “i” is usually spelled “y”, as in “my”.', also: { title: 'Or try this', steps: ['“why”, “shy” and “sly” are in this family too.'] } },
+    { id: 'y-more', ...LETTERS, tip: 'Is the long “i” sound the very last thing in the word? Think of “fly” and “sky”.', lines: [
       'Do you know wh__ the bus is late?|y|igh|ie',
       'The new boy is a bit sh__.|y|igh|ie',
       'The sp__ hid behind the door.|y|igh|ie',
       'The little fox was very sl__.|y|igh|ie',
       'I had to repl__ to the letter.|y|igh|ie',
       'My birthday is in Jul__.|y|igh|ie',
-    ] },
-    { id: 'ie-short', ...LETTERS, tip: 'Only a few short words end this way. Think of lie.', lines: [
+    ], why: 'At the end of a word, long “i” is often spelled “y”, as in “sky”.', also: { title: 'Or try this', steps: ['“my”, “by” and “dry” end with the same sound and letter.'] } },
+    { id: 'ie-short', ...LETTERS, tip: 'Only a few words end this way, often built on a short word. Think of “lie”.', lines: [
       'I ate a slice of apple p__.|ie|y|igh',
       'Can you t__ your shoelaces?|ie|y|igh',
       'Dad wore a blue neckt__ to the wedding.|ie|y|igh',
       'The magp__ swooped at my hat.|ie|y|igh',
       'Please unt__ the rope on the boat.|ie|y|igh',
-    ] },
-    { id: 'ie-ending', ...LETTERS, tip: 'When y words like cry and fly grow a new ending, the y changes. What does it change to?', lines: [
+    ], why: 'A few words spell long “i” at the end with “ie”, just as “lie” does.', also: { title: 'Or try this', steps: ['“lie” and “die” are a small family. A few other words join them.'] } },
+    { id: 'ie-ending', ...LETTERS, tip: 'Words like “cry” and “fly” change their “y” before adding “d” or “s”. What does it change to?', lines: [
       'The baby cr__d all night.|ie|y|igh',
       'She tr__d on a red hat.|ie|y|igh',
       'I dr__d the plates after tea.|ie|y|igh',
       'The plane fl__s over our house.|ie|y|igh',
       'We ate fish and fr__d rice.|ie|y|igh',
       'Three sp__s hid in the bush.|ie|y|igh',
-    ] },
-    { id: 'same-as', ask: '', tip: 'Say each word, then look at the letters that make the long i sound.', lines: [
+    ], whys: [
+      '“cry” changes its “y” to “ie” before adding “d”.',
+      '“try” changes its “y” to “ie” before adding “d”.',
+      '“dry” changes its “y” to “ie” before adding “d”.',
+      '“fly” changes its “y” to “ie” before adding “s”.',
+      '“fry” changes its “y” to “ie” before adding “d”.',
+      '“spy” changes its “y” to “ie” before adding “s”.',
+    ], also: { title: 'Or try this', steps: ['“reply” turns into “replies”, and “supply” turns into “supplies”.'] } },
+    { id: 'same-as', ask: '', tip: 'Find the letters that say long “i” in the first word. Look for them in each choice.', lines: [
       'Which word spells long i the same way as “light”?|fight|pie|sky',
       'Which word spells long i the same way as “my”?|why|tie|high',
       'Which word spells long i the same way as “pie”?|tie|fly|night',
       'Which word spells long i the same way as “cry”?|spy|lie|right',
       'Which word spells long i the same way as “high”?|sight|try|tie',
       'Which word spells long i the same way as “lie”?|pie|by|bright',
-    ] },
-    { id: 'meaning', ...LETTERS, ask: 'Which letters finish the word?', door: false, tip: 'Say the word out loud first, then picture how it looks in a book.', lines: [
+    ], whys: [
+      '“light” and “fight” both use “igh”.',
+      '“my” and “why” both end in “y”.',
+      '“pie” and “tie” both end in “ie”.',
+      '“cry” and “spy” both end in “y”.',
+      '“high” and “sight” both use “igh”.',
+      '“lie” and “pie” both end in “ie”.',
+    ], also: { title: 'Or try this', steps: ['Sort the words into three groups: “igh”, “y” and “ie”.'] } },
+    { id: 'meaning', ...LETTERS, ask: 'Which letters finish the word?', door: false, tip: 'Use the clue to find the word. Then try each spelling and see which one you know.', lines: [
       'Not low is h__.|igh|y|ie',
       'Not left is r__t.|igh|y|ie',
       'Not wet is dr__.|y|igh|ie',
       'Not daytime is n__ttime.|igh|y|ie',
       'To say something untrue is to tell a l__.|ie|y|igh',
       'A long breath out is a s__.|igh|y|ie',
-    ] },
+    ], whys: [
+      '“high” is the opposite of low, and it ends in “igh”.',
+      '“right” is the opposite of left, with “igh” before the “t”.',
+      '“dry” is the opposite of wet, and it is a short word ending in “y”.',
+      'It is built on the word “night”, which uses “igh”.',
+      'A “lie” is something untrue, and it ends in “ie”.',
+      'A “sigh” is a long breath out, spelled with “igh”.',
+    ], also: { title: 'Or try this', steps: ['Think of a rhyme you can spell, such as “sight” or “my”. Rhymes often share letters.'] } },
   ],
 };

@@ -11,7 +11,7 @@ export const STAND_ALONE: BankSkill = {
       'Which one can be a sentence by itself?|the bus stopped|until the bus stopped|before the bus stopped',
       'Which one can be a sentence by itself?|the kite flew high|as the kite flew high|if the kite flew high',
       'Which one can be a sentence by itself?|Dad made pancakes|because Dad made pancakes|after Dad made pancakes',
-    ] },
+    ], why: 'It is a full idea. The others start with a joining word, so they leave you waiting.' },
     { id: 'front', ask: 'Which part can stand alone?', tip: 'Try each part on its own. Which one is finished?', lines: [
       '“When the bell rang, we ran outside.”|we ran outside|When the bell rang',
       '“Because it was hot, we swam.”|we swam|Because it was hot',
@@ -19,6 +19,13 @@ export const STAND_ALONE: BankSkill = {
       '“After we had tea, Nan told a story.”|Nan told a story|After we had tea',
       '“While Tama slept, the cat crept in.”|the cat crept in|While Tama slept',
       '“Although it was small, the pup was loud.”|the pup was loud|Although it was small',
+    ], whys: [
+      '“we ran outside” is finished. “When” leaves the other part waiting.',
+      '“we swam” is finished. “Because” leaves the other part waiting.',
+      '“we can start” is finished. “If” leaves the other part waiting.',
+      '“Nan told a story” is finished. “After” leaves the other part waiting.',
+      '“the cat crept in” is finished. “While” leaves the other part waiting.',
+      '“the pup was loud” is finished. “Although” leaves the other part waiting.',
     ] },
     { id: 'back', ask: 'Which part can stand alone?', tip: 'The joining word can be in the middle. Look at both sides.', lines: [
       '“We wore coats because it was cold.”|We wore coats|because it was cold',
@@ -27,6 +34,13 @@ export const STAND_ALONE: BankSkill = {
       '“Ben washed up before he went out.”|Ben washed up|before he went out',
       '“The hens clucked while we fed them.”|The hens clucked|while we fed them',
       '“We stayed until the sun went down.”|We stayed|until the sun went down',
+    ], whys: [
+      '“We wore coats” is finished. “because” leaves the other part waiting.',
+      '“Ana waved” is finished. “when” leaves the other part waiting.',
+      '“I will help you” is finished. “if” leaves the other part waiting.',
+      '“Ben washed up” is finished. “before” leaves the other part waiting.',
+      '“The hens clucked” is finished. “while” leaves the other part waiting.',
+      '“We stayed” is finished. “until” leaves the other part waiting.',
     ] },
     { id: 'cannot', ask: 'Which part cannot stand alone?', tip: 'Look for the part that starts with a word that leaves you waiting.', lines: [
       '“Since it is sunny, we will walk.”|Since it is sunny|we will walk',
@@ -35,13 +49,26 @@ export const STAND_ALONE: BankSkill = {
       '“The frog jumped as I came near.”|as I came near|The frog jumped',
       '“Unless it rains, we will go camping.”|Unless it rains|we will go camping',
       '“Koro rested after he mowed the lawn.”|after he mowed the lawn|Koro rested',
+    ], whys: [
+      '“Since” makes you wait to hear what will happen.',
+      '“because” makes this a reason, waiting for what happened.',
+      '“When” makes you wait to hear what happened then.',
+      '“as” makes you wait to hear what else was happening.',
+      '“Unless” makes you wait to hear what will happen.',
+      '“after” leaves you waiting to hear what happened next.',
     ] },
-    { id: 'finish-end', ask: 'Which words finish the sentence?', tip: 'You need a full idea with someone or something doing or being.', lines: [
+    { id: 'finish-end', ask: 'Which words finish the sentence?', tip: 'You need a full idea with a doing or being word. Do the words make sense and feel finished?', lines: [
       '“When the rain stopped, __.”|we went outside|in the garden|and the sun',
       '“If you feel cold, __.”|put on a jumper|a warm jumper|with a jumper',
       '“Because the gate was open, __.”|the lamb got out|the little lamb|out of the gate',
       '“After the game ended, __.”|we had oranges|some oranges|and oranges',
       '“While Mum was painting, __.”|I washed the brushes|the wet brushes|with the brushes',
+    ], whys: [
+      'It says who went and where, so the idea is finished.',
+      'It tells you what to do, so the idea is finished.',
+      'It says what the lamb did, so the idea is finished.',
+      'It says what we had, so the idea is finished.',
+      'It says what I did, so the idea is finished.',
     ] },
     { id: 'finish-start', ask: 'Which words make a whole sentence?', tip: 'Put each choice in. Is there a full idea before the joining word?', lines: [
       '“__ because it was late.”|We went home|Going home|Our home',
@@ -49,14 +76,21 @@ export const STAND_ALONE: BankSkill = {
       '“__ if it snows.”|I will make a snowman|A big snowman|Making a snowman',
       '“__ before the movie began.”|Tama got popcorn|Some popcorn|With his popcorn',
       '“__ while the baby slept.”|We read quietly|Reading quietly|A quiet book',
-    ] },
-    { id: 'how-many', ask: 'How many parts can stand alone?', tip: 'Test each side of the joining word on its own.', lines: [
+    ], why: 'It has someone and what they do, so it can stand alone before the joining word.' },
+    { id: 'how-many', ask: 'How many parts can stand alone?', tip: 'Keep when, because or while with its part, but leave off and or but. Then read each part alone.', lines: [
       '“When I woke up, it was still dark.”|1|2',
       '“I woke up and it was still dark.”|2|1',
       '“The sun set, but the air stayed warm.”|2|1',
       '“Because the air was warm, we sat out.”|1|2',
       '“Mia can sing and her brother can drum.”|2|1',
       '“Mia sings while her brother drums.”|1|2',
+    ], whys: [
+      '“When I woke up” leaves you waiting. Only “it was still dark” stands alone.',
+      '“I woke up” and “it was still dark” are both full ideas.',
+      '“The sun set” and “the air stayed warm” are both full ideas.',
+      '“Because the air was warm” leaves you waiting. Only “we sat out” stands alone.',
+      '“Mia can sing” and “her brother can drum” are both full ideas.',
+      '“Mia sings” stands alone, but “while her brother drums” leaves you waiting.',
     ] },
     { id: 'starter', ask: 'Which word stops it standing alone?', tip: 'Which word, if you take it away, leaves a full sentence?', lines: [
       '“because the dog barked”|because|dog|barked',
@@ -65,6 +99,6 @@ export const STAND_ALONE: BankSkill = {
       '“after Nan made scones”|after|Nan|scones',
       '“while the kettle boiled”|while|kettle|boiled',
       '“until the whistle blew”|until|whistle|blew',
-    ] },
+    ], why: 'With this word at the front you wait for more. Take it away and the rest is a full sentence.' },
   ],
 };

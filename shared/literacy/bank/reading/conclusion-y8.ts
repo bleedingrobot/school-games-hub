@@ -21,6 +21,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'bay: What does the author suggest about Whale Bay?|The crowds have changed it|It is still quite untouched|The road there is too narrow',
       'shirt: What does the author suggest?|We waste what others make|Cotton is hard to grow|Shirts should cost even less',
       'museum: What does the author suggest?|Small can be memorable|Big museums are better value|Old saddles should be ridden',
+    ], whys: [
+      'The school has a huge new screen while a classroom roof still leaks.',
+      'Max kept looking at the new ball, but Lou kept taking photos and never opened it.',
+      'A new road, four hundred cars and a long queue show it is no longer “untouched”.',
+      'Many people worked on the shirt, yet it was worn twice and lies with many others.',
+      'The writer remembers this tiny museum but cannot say what was in bigger ones.',
     ] },
     { id: 'strongest-evidence', ask: '', tip: 'Choose the detail that does most to prove the point.', lines: [
       'ahmed: Which detail best shows that Mr Ahmed cares about his pupils?|He took the beetle seriously|His clock shows the wrong time|He gets ink on his tie',
@@ -28,6 +34,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'soup: Which detail best shows which soup people preferred?|Gran’s pot was soon empty|The app gave exact amounts|The app’s matched its picture',
       'screen: Which detail best shows what the school has neglected?|the buckets in Room 3|the dancing kiwi|the five-metre screen',
       'max: Which detail best shows what Max really wanted?|the way he kept looking|the candles on his cake|the number of photos',
+    ], whys: [
+      'Getting down on the floor to share the boy’s beetle shows care for what a pupil loves.',
+      'If the river were so clean, the swimming place would not need to be closed.',
+      'Gran’s soup was all gone, so people must have wanted to eat it.',
+      'A leaking roof that stops lessons is a serious need that has been left.',
+      'In every photo Max looks past the camera at the ball.',
     ] },
     { id: 'join-two-details', ask: '', tip: 'Put the two details side by side. What do they say together?', lines: [
       'bay: Join the queue and the photo of an “empty” beach. What do they show?|The photo misleads people|The beach is closed today|The road needs more lanes',
@@ -35,6 +47,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'shirt: Join “eleven others” and “nothing to wear”. What do they show?|The writer has plenty|The writer needs new clothes|The writer’s dad is mean',
       'plant: Join the bottled water and the closed sign. What do they hint?|The river may not be safe|The visitors were very thirsty|The swimming hole opens soon',
       'museum: Join the one small room and the last two sentences. What do they show?|Size isn’t what counts|The room needs to be bigger|The writer prefers big places',
+    ], whys: [
+      'The beach looks empty, but getting the photo meant queuing among crowds.',
+      'The clock is wrong and nobody hears the bell, so time does not seem to matter there.',
+      'With all those shirts in the drawer, there is plenty to wear.',
+      'The manager pours bottled water and the swimming hole is shut, which casts doubt on the river.',
+      'The writer remembers the little room well, but nothing from the bigger museums.',
     ] },
     { id: 'the-authors-attitude', ask: '', tip: 'Listen to the tone across the whole text.', lines: [
       'screen: How does the author feel about the new screen?|doubtful|thrilled|jealous',
@@ -42,6 +60,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'shirt: How does the writer seem to feel about buying the T-shirt?|uneasy|proud|excited',
       'soup: What does the author think of the app’s soup?|correct but dull|a complete disaster|better than Gran’s',
       'museum: How does the author feel about meeting the old man?|glad|bored|embarrassed',
+    ], whys: [
+      'The author praises the screen, then shows the leaking roof that was not fixed.',
+      'The mess is mentioned, but the story of the beetle shows a teacher who holds the class.',
+      'The writer thinks of all the work, then admits to wearing it only twice.',
+      'It looked just like the picture, yet people were only polite, not keen.',
+      'The writer only came in from the rain, but still remembers the man and the reins.',
     ] },
     { id: 'what-it-hints', ask: '', tip: 'Ask why the author bothered to tell you this.', lines: [
       'ahmed: What does the unheard bell hint?|The class was absorbed|The bell was broken|The class had gone home',
@@ -49,6 +73,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'soup: What does “everyone was very polite about it” hint?|They didn’t love it|They wanted some more|They were strangers',
       'bay: Why does the camera have to be held “quite high”?|to keep the crowd out|to catch the sunset|to get above the trees',
       'max: What does “still in its packet” hint?|Nobody played with him|Max already had a ball|Lou bought it for a friend',
+    ], whys: [
+      'The class crowded round the beetle and were too interested to notice the bell.',
+      'Moss takes time to grow, so the sign has been there for a long while.',
+      'People are often polite when they don’t want to say food is not very good.',
+      'Holding it high lets the photo miss the people and cars, so the beach looks empty.',
+      'The ball was never opened, so Max did not get to play with it.',
     ] },
     { id: 'would-they-agree', ask: '', tip: 'Test each statement against everything in the text.', lines: [
       'bay: Which statement would the author agree with?|Brochures can mislead|The brochure is fair|The bay needs a wider road',
@@ -56,6 +86,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'plant: Which statement would the author agree with?|Check claims for yourself|The river is clean at last|Bottled water is a waste',
       'soup: Which statement would the author agree with?|Good cooks trust their senses|The best cooks measure it all|Photos make food taste better',
       'museum: Which statement would the author agree with?|People bring the past to life|Handwritten labels look messy|Museums are for rainy days',
+    ], whys: [
+      'The brochure said “untouched”, but the writer found a road, cars and a queue.',
+      'The cheap price does not show all the growing, sewing and shipping behind the shirt.',
+      'The manager’s words do not match the closed sign, so it pays to look for yourself.',
+      'Gran cooks by smell, and Gran’s soup was the one that got eaten up.',
+      'The old man’s story about his mother’s saddle made the visit special.',
     ] },
     { id: 'why-put-it-there', ask: '', tip: 'Think about where the detail comes and what it sits next to.', lines: [
       'screen: Why does the author leave Room 3 until last?|so the contrast hits hard|because it is the best room|because it is the newest room',
@@ -63,6 +99,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'bay: Why does the author begin with the word “untouched”?|to set up a contrast|to praise the brochure|to show how to get there',
       'soup: Why does the author tell us that they made both soups?|to make the test seem fair|to show they were very hungry|to show the app was broken',
       'plant: Why put the bottled water right beside the manager’s words?|It makes us doubt them|It proves they are true|It shows good manners',
+    ], whys: [
+      'After the flashing screen, the buckets come as a sharp surprise.',
+      'Ending on the closed packet shows that the thing Max wanted was never given.',
+      'The claim comes first, so the crowds that follow clash with it.',
+      'Trying both lets the reader trust that the two soups were compared properly.',
+      'Bottled water beside a river claim hints that even they may not trust the water.',
     ] },
     { id: 'one-more-detail', ask: '', tip: 'Find the detail that would add weight to the author’s view.', lines: [
       'screen: Which new detail would best support the author’s view?|Room 3 asked for a new roof|The screen can also show films|The kiwi can dance to any song',
@@ -70,6 +112,12 @@ export const CONCLUSION_Y8: BankSkill = {
       'ahmed: Which new detail would best support the author’s view?|Pupils visit him at lunch|He has bought another tie|His room is by the office',
       'shirt: Which new detail would best support the author’s view?|Some shirts still have tags|The ship was bright red|The shirt fits very well',
       'museum: Which new detail would best support the author’s view?|The writer has gone back|The rain stopped at noon|The bigger ones had cafés',
+    ], whys: [
+      'It adds to the point that a needed repair was passed over.',
+      'It shows again that Max wanted the ball while Lou was busy with other things.',
+      'Children choosing to visit shows again that Mr Ahmed cares and they like him.',
+      'Unworn shirts with tags add to the idea that we get more than we use.',
+      'Going back shows the small museum really did stay with the writer.',
     ] },
   ],
 };
