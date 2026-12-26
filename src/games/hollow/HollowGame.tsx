@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BUILDINGS, CROPS, GOLDEN_PAY, MAX_LEVEL, MAX_PLOTS, PLACES, RAIN_PER_RIGHT, RIGHT_PER_DAY, TOWNSFOLK, itemName, levelOrders, levelXp, plotCost } from '../../../shared/hollow/config';
 import { advance, applyActions, cropOf, isRipe, orderCoins, ordersLeftToday, perks, placeDone, placesDone, rainLeft, recipeOf, ribbonsOf, seedCost, sellPrice, tipOf, type Action, type Farm, type Order } from '../../../shared/hollow/engine';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { useSound } from '../../sound';
@@ -346,7 +347,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       const m = r.marked!;
       if (m.correct && !m.quick) sfx('water');
       const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `🌧️ +${RAIN_PER_RIGHT} s of rain and +${m.tip} coins`) : undefined;
-      return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
+      return { ...endOf(m), correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
   // Questions keep coming in a row until the store is full (James, 18 Dec 2026 NZ: "queue 20 min of rain");
@@ -508,7 +509,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       {asking && view.question && (
         <QuestionModal
           key={questionKey}
-          question={{ ...view.question, id: view.question.slot }}
+          question={shown(view.question)}
           title="Make it rain"
           note={`A right answer: ${RAIN_PER_RIGHT} seconds of rain and +${tipOf(farm)} coins. Rain stored: ${secondsWords(rain)} of ${perks(farm).rainMax / 60} minutes. Keep answering to store more.`}
           onSubmit={onSubmit}

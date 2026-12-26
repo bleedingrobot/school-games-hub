@@ -1,11 +1,10 @@
 // Connects the toonflap (Toon Flap) handler to Supabase. Edit handler.ts (or shared/toonflap/server.ts) for the logic, then run
 // `npm run build:functions -- toonflap` to rebuild index.ts, the single file that actually gets deployed.
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { unplayed, type DashBoard, type KeptRun, type RunsToday, type Saved } from '../../../shared/toonflap/server';
 import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import type { CupBoard } from '../../../shared/toonflap/cup';
@@ -41,17 +40,7 @@ Deno.serve(
       const saved = await call<Saved | null>('toonflap_load', { player });
       return saved === 'busy' ? 'busy' : (saved ?? unplayed());
     },
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
+    maths: (player) => subjectContext(call, player),
     async runsToday(player, day) {
       const r = await call<Partial<RunsToday> | null>('toonflap_runs_today', { player, day });
       if (r === 'busy') return 'busy';

@@ -1,11 +1,10 @@
 // Connects the reel (Reel Bay) handler to Supabase. Edit handler.ts (or shared/reel/server.ts) for the logic, then run
 // `npm run build:functions -- reel` to rebuild index.ts, the single file that actually gets deployed (never commit it).
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type KeptTrip, type Saved } from '../../../shared/reel/server';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -39,17 +38,7 @@ Deno.serve(
       const saved = await call<Saved | null>('reel_load', { player });
       return saved === 'busy' ? 'busy' : (saved ?? unplayed());
     },
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
+    maths: (player) => subjectContext(call, player),
     start: (player, seed, trip) =>
       call<boolean>('reel_start', {
         player, seed, spot: trip.spot, trip_time: trip.time, gentle: trip.gentle, maths: trip.maths, first_trip: trip.firstTrip, stats: trip.stats, bites: trip.bites, questions: trip.questions,

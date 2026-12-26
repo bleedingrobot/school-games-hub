@@ -28,8 +28,9 @@
  * Exports (keep stable): handleBoostball, BoostballServices, Settings, Saved, unplayed, KeptMatch, FinishedMatch, MatchesToday, Reply,
  * LoadReply, StartReply, AnswerReply, FinishReply, ShopReply, QuitReply, GuideReply, makeMatchQuestions, makeAskQuestion.
  */
+import type { LiteracyEnd } from '../literacy/show';
 import type { FactAnswer } from '../maths/leitner';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
@@ -165,6 +166,8 @@ export interface AnswerReply {
   answer: number;
   /** Sent again: the first mark stands. */
   again?: boolean;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface FinishReply {
@@ -186,6 +189,8 @@ export interface ShopReply {
   correct?: boolean;
   answer?: number;
   bought?: boolean;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface QuitReply {
@@ -325,11 +330,11 @@ export async function handleBoostball(services: BoostballServices, player: strin
     const claimed = await services.claim(player, seed, slot, right);
     if (claimed === 'busy') return busy();
     if (!claimed) {
-      const second: AnswerReply = { correct: match.marks[String(slot)] ?? false, answer: marked.answer, again: true };
+      const second: AnswerReply = { correct: match.marks[String(slot)] ?? false, answer: marked.answer, again: true, ...endIfWrong(match.questions[slot], match.marks[String(slot)] ?? false) };
       return ok(second);
     }
     await services.recordAnswers(player, `${seed}:${slot}`, [{ key: marked.key, correct: right, ms: answerMs(ms), at: services.now(), ...(right ? {} : { given: value }) }]);
-    const reply: AnswerReply = { correct: right, answer: marked.answer };
+    const reply: AnswerReply = { correct: right, answer: marked.answer, ...endIfWrong(match.questions[slot], right) };
     return ok(reply);
   }
 
@@ -438,7 +443,7 @@ async function shop(services: BoostballServices, player: string, body: Record<st
       next = bought;
     }
     // Save first (this clears the ask), so the same question can't be answered twice; then record the answer.
-    const reply = await save(next, { correct: right, answer: marked.answer, bought: right, item: ask.item });
+    const reply = await save(next, { correct: right, answer: marked.answer, bought: right, item: ask.item, ...endIfWrong(ask.question, right) });
     if (reply.status !== 200) return reply;
     await services.recordAnswers(player, `${ask.at}:${ask.item}`, [{ key: marked.key, correct: right, ms: answerMs(ms), at: services.now(), ...(right ? {} : { given: value as number }) }]);
     return reply;

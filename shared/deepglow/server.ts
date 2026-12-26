@@ -25,9 +25,10 @@
  * Exports (keep stable): handleDeepglow, DeepglowServices, Settings, MathsContext, Saved, unplayed, KeptRun, FinishedRun,
  * RunsToday, Reply, LoadReply, StartReply, AnswerReply, FinishReply, ShopReply, GuideReply, makeRunQuestions, makeAskQuestion.
  */
+import type { LiteracyEnd } from '../literacy/show';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
-import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
@@ -177,6 +178,8 @@ export interface AnswerReply {
   answer: number;
   /** Sent again: the first mark stands. */
   again?: boolean;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface FinishReply {
@@ -200,6 +203,8 @@ export interface ShopReply {
   correct?: boolean;
   answer?: number;
   bought?: boolean;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface GuideReply {
@@ -343,12 +348,12 @@ export async function handleDeepglow(services: DeepglowServices, player: string,
     const claimed = await services.claim(player, seed, n, right);
     if (claimed === 'busy') return busy();
     if (!claimed) {
-      const second: AnswerReply = { correct: run.marks[String(n)] ?? false, answer: marked.answer, again: true };
+      const second: AnswerReply = { correct: run.marks[String(n)] ?? false, answer: marked.answer, again: true, ...endIfWrong(run.questions[n], run.marks[String(n)] ?? false) };
       return ok(second);
     }
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${seed}:${n}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value }) }]);
-    const reply: AnswerReply = { correct: right, answer: marked.answer };
+    const reply: AnswerReply = { correct: right, answer: marked.answer, ...endIfWrong(run.questions[n], right) };
     return ok(reply);
   }
 
@@ -465,7 +470,7 @@ async function shop(services: DeepglowServices, player: string, body: Record<str
       next = bought;
     }
     // Save first (this clears the ask), so the same question can't be answered twice; then record the answer.
-    const reply = await save(next, { correct: right, answer: marked.answer, bought: right, item: ask.upgrade });
+    const reply = await save(next, { correct: right, answer: marked.answer, bought: right, item: ask.upgrade, ...endIfWrong(ask.question, right) });
     if (reply.status !== 200) return reply;
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${ask.at}:${ask.upgrade}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value as number }) }]);

@@ -10,6 +10,7 @@ import { levelOf, loadoutFrom, nextLevel, PARTS, PAINTS, ORANGE, RIVAL_PAINTS, T
 import type { Progress } from '../../../shared/brawl/collection';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { FirstTimeTip } from '../../kit';
 import type { BrawlBackend, ShopReply } from './api';
 import { screenUrl } from './art';
@@ -312,7 +313,7 @@ export function Garage({ progress, backend, firstTime, shopTip, unlimited, onPro
 
       {asked && (
         <QuestionModal
-          question={{ id: asked.q.slot, parts: asked.q.parts, spoken: asked.q.spoken, prompt: asked.q.prompt, choices: asked.q.choices, choiceLabels: asked.q.choiceLabels, maxLength: asked.q.maxLength, input: asked.q.input, figure: asked.q.figure }}
+          question={shown(asked.q)}
           title={`Buy ${nameOf(asked.item)}?`}
           note={`A right answer buys it for ${priceOf(gear, asked.item) ?? ''} bolts.`}
           spot="brawl"
@@ -330,7 +331,7 @@ export function Garage({ progress, backend, firstTime, shopTip, unlimited, onPro
             }
             if (r?.progress) onProgress(r.progress);
             const answer = r?.answer ?? NaN;
-            return { correct: r?.correct === true, fact: factText(asked.q.parts, answer), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
+            return { ...(r ? endOf(r) : {}), correct: r?.correct === true, fact: factOr(asked.q, answer, factText(asked.q.parts, answer)), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
           }}
           onDone={(res) => {
             const item = asked.item;

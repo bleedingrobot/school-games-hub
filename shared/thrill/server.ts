@@ -24,9 +24,10 @@
  * Exports (keep stable): handleThrill, ThrillServices, Settings, MathsContext, Saved, unplayed, KeptGrant, GrantsToday, Reply,
  * LoadReply, GrantReply, AnswerReply, FinishReply, SaveReply, makeGrantQuestions.
  */
+import type { LiteracyEnd } from '../literacy/show';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
-import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
@@ -134,6 +135,8 @@ export interface AnswerReply {
   correct: boolean;
   answer: number;
   again?: boolean;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface FinishReply {
@@ -295,12 +298,12 @@ export async function handleThrill(services: ThrillServices, player: string, bod
     const claimed = await services.claim(player, seed, n, right);
     if (claimed === 'busy') return busy();
     if (!claimed) {
-      const second: AnswerReply = { correct: grant.marks[String(n)] ?? false, answer: marked.answer, again: true };
+      const second: AnswerReply = { correct: grant.marks[String(n)] ?? false, answer: marked.answer, again: true, ...endIfWrong(grant.questions[n], grant.marks[String(n)] ?? false) };
       return ok(second);
     }
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${seed}:${n}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value }) }]);
-    const reply: AnswerReply = { correct: right, answer: marked.answer };
+    const reply: AnswerReply = { correct: right, answer: marked.answer, ...endIfWrong(grant.questions[n], right) };
     return ok(reply);
   }
 

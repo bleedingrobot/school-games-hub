@@ -16,7 +16,8 @@ import { botMask } from '../../../shared/brawl/bot';
 import { encodeInputs, newFight, resolveSuper, stepFight, type FightEvent, type FightState } from '../../../shared/brawl/engine';
 import { rivalByN } from '../../../shared/brawl/rivals';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { FirstTimeTip } from '../../kit';
 import { useSound } from '../../sound';
 import type { BrawlBackend, FinishReply, StartReply } from './api';
@@ -33,8 +34,6 @@ import { SHORT, SUE } from './words';
 
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 const MAX_STEPS_A_FRAME = 5;
-
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -669,7 +668,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
               // Not marked: it counts as not right (the server's replay sees no mark either).
               r = { correct: false, answer: NaN };
             }
-            return { correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: 'Super!' } : {}) };
+            return { ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: 'Super!' } : {}) };
           }}
           onDone={(res) => {
             resolveRef.current(res.correct);

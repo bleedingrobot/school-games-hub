@@ -11,8 +11,8 @@ import { encodeFlaps, newRun, presentsGot, stepRun, type RunState, type StepEven
 import { BOSS_HITS } from '../../../shared/toonflap/config';
 import { buildCourse, isBoss, levelById, LEVELS, pickupOf, type Course } from '../../../shared/toonflap/levels';
 import type { Progress } from '../../../shared/toonflap/collection';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
-import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { playSound } from '../sounds';
 import { useSound } from '../../sound';
 import type { FinishReply, Picks, StartReply, ToonFlapBackend } from './backend';
@@ -37,8 +37,6 @@ export function advance(course: Course, state: RunState, flapQueued: boolean, fl
 }
 
 const cap = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
-
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -134,7 +132,7 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
   const pick = pickupOf(def);
   const flyerId = picks.flyer;
   const shiny = isShiny(progress, FLYERS.find((f) => f.id === flyerId) ?? FLYERS[0]);
-  const labels = useMemo(() => (start.maths ? start.signs.map((s) => s.labels) : null), [start]);
+  const labels = useMemo(() => (start.maths ? start.signs.map((s) => s.names ?? s.labels) : null), [start]);
 
   const say = (text: string) => {
     talkRef.current(text);
@@ -506,7 +504,7 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
             note="Right answer: 3 seconds off. The clock is stopped."
             onSubmit={async (value, ms): Promise<MarkedAnswer> => {
               const r = await backend.answer(start.seed, q.slot, value, ms);
-              return { correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: '3 seconds off!' } : {}) };
+              return { ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: '3 seconds off!' } : {}) };
             }}
             onDone={(res) => {
               if (res.correct) g.rightChecks++;

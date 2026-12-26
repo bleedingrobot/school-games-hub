@@ -1,11 +1,10 @@
 // Connects the hearthlight (Hearthlight solo) handler to Supabase. Edit handler.ts (or shared/hearthlight/server.ts) for the
 // logic; the publish builds index.ts (the single file that gets deployed) from this file.
 import { turnDay } from '../../../shared/unlimited';
-import { parseFocus } from '../../../shared/maths/focus';
-import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptLantern, Tallies } from '../../../shared/hearthlight/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
+import { openForSubject, subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -30,18 +29,8 @@ Deno.serve(
     },
     loadSave: (player) => call<string | null>('hearthlight_load_save', { player }),
     tallies: (player) => call<Tallies | null>('hearthlight_get_tallies', { player }),
-    async maths(player) {
-      const context = await call<{ facts: FactStats[]; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (context === 'busy' || !context) return 'busy';
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
-    },
-    openLantern: (player) => call<KeptLantern | null>('hearthlight_open_lantern', { player }),
+    maths: (player) => subjectContext(call, player),
+    openLantern: (player) => openForSubject<KeptLantern>(call, player, 'hearthlight_open_lantern'),
     startLantern: (player, seed, questions) => call<boolean>('hearthlight_start', { player, seed, questions }),
     claim: (player, seed, slot, right, activity) => call<Claimed | null>('hearthlight_claim', { player, seed, slot, right_answer: right, activity }),
     saveText: (player, save) => call<boolean>('hearthlight_save', { player, save }),

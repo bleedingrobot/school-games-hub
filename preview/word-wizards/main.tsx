@@ -6,8 +6,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Route, Routes } from 'react-router';
 import { AuthContext, type AuthState } from '../../src/auth/AuthContext';
-import LiteracyPage from '../../src/literacy/LiteracyPage';
 import { SubjectHome } from '../../src/literacy/SubjectHome';
+import { literacyRoutes } from '../../src/literacy/WordGamePage';
 import { SoundProvider } from '../../src/sound';
 import '../../src/styles.css';
 
@@ -28,8 +28,8 @@ createRoot(document.getElementById('root') as HTMLElement).render(
         <HashRouter>
           <main data-hub-theme="tidy" style={{ minHeight: '100vh', padding: 20 }}>
             <Routes>
-              <Route index element={<SubjectHome maths={<p>The maths home page.</p>} />} />
-              <Route path="literacy/*" element={<LiteracyPage />} />
+              <Route index element={<SubjectHome><p>The home page. <a href="#/word-wizards">Word Wizards</a></p></SubjectHome>} />
+              {literacyRoutes()}
             </Routes>
           </main>
         </HashRouter>

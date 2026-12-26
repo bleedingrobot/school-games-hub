@@ -10,6 +10,7 @@ import { buildDashCourse, dashWalls, earnFeather, newDash, stepDash, type DashSt
 import { encodeFlaps, type StepEvent } from '../../../shared/toonflap/engine';
 import { FLYERS, shiny as isShiny, type Progress } from '../../../shared/toonflap/collection';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { playSound } from '../sounds';
 import { useSound } from '../../sound';
 import type { DashFinishReply, Picks, StartReply, ToonFlapBackend } from './backend';
@@ -320,12 +321,12 @@ export function DashScreen({ backend, start, progress, picks, today, onFinished,
       {q && (
         <div data-noflap>
           <QuestionModal
-            question={{ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure }}
+            question={shown(q)}
             title="Check!"
             note="Right answer: a spare feather. The dash is paused."
             onSubmit={async (value, ms): Promise<MarkedAnswer> => {
               const r = await backend.answer(start.seed, q.slot, value, ms);
-              return { correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: 'A spare feather!' } : {}) };
+              return { ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: 'A spare feather!' } : {}) };
             }}
             onDone={(res) => {
               if (res.correct) earnFeather(g.dash);

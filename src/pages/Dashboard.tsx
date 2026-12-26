@@ -42,6 +42,8 @@ import { hasNews, WhatsNew } from '../news/WhatsNew';
 import { SpellingCard } from '../spelling/SpellingCard';
 import { ClassLiveCard } from '../teacher/ClassLiveCard';
 import { rememberedClass } from '../teacher/TeacherClass';
+import { asksLiteracy, WORD_GAMES } from '../literacy/games';
+import { useSubject } from '../literacy/subject';
 import { useOnlineNow } from '../data/onlineNow';
 
 // The teacher pages and older tests still find these here.
@@ -50,6 +52,7 @@ export { cardRecentGame, friendRecentGame, powerRecentGame, spaceRecentGame, whe
 // The maths box brings the whole maths ladder with it, so it loads on its own.
 const MathsFocusCard = lazy(() => import('../components/MathsFocusCard'));
 const MathsPathCard = lazy(() => import('../components/MathsPathCard'));
+const LiteracyLadder = lazy(() => import('../literacy/LiteracyLadder').then((m) => ({ default: m.LiteracyLadder })));
 const SetLessonCard = lazy(() => import('../components/SetLessonCard'));
 
 /**
@@ -193,8 +196,8 @@ interface Tile {
   /** For the A to Z order of All games. */
   name: string;
   group: DashboardGroup | undefined;
-  /** Where the side menu lists it: a game type, or Training (Training and Century Club). */
-  kind: GameKind | 'training' | undefined;
+  /** Where the side menu lists it: a game type, Training (Training and Century Club), or the word games. */
+  kind: GameKind | 'training' | 'words' | undefined;
   card: ReactNode;
   /** The same game as a small tile, for the compact page. */
   mini: ReactNode;
@@ -285,7 +288,10 @@ function DashboardPage() {
   const nonMathsOpen = useNonMathsGamesOpen();
   // What this device showed last time, so the page starts from the same cards and doesn't jump (dashboard plan D5).
   const [remembered] = useState(() => readRememberedCards(meId));
-  const { games: shownGames, on: switchesOn } = useShownGames(nonMathsOpen, remembered?.on, !pupil);
+  const { games: classGames, on: switchesOn } = useShownGames(nonMathsOpen, remembered?.on, !pupil);
+  // One home page for both subjects: Literacy only changes which games show (and what they ask) and which ladder is below them.
+  const literacy = useSubject() === 'literacy';
+  const shownGames = literacy ? classGames.filter((g) => g.group === 'no-maths' || asksLiteracy(g.id)) : classGames;
   // The daily Foundational games' "next part" chips: one request, only when one of them is showing.
   // Teachers get them too, for their own goes, so they see what the class sees (James, 5 Nov 2026).
   const nextParts = useNextParts(meId, shownGames.some((g) => g.nextPart));
@@ -375,7 +381,7 @@ function DashboardPage() {
     }));
   // Quick looks is a training activity, but it sits with the foundational games (James, 4 Nov 2026), straight after Robin's
   // counting: seeing small numbers at a glance comes next (James, 10 Nov 2026).
-  if (trainingOn())
+  if (trainingOn() && !literacy)
     placeAfter(tiles, {
       id: 'quick-looks',
       name: 'Quick looks',
@@ -397,7 +403,7 @@ function DashboardPage() {
       mini: <CompactTile key="quick-looks" id="quick-looks" name="Quick looks" to="/training?quick=1" colours={['#4f9e45', '#8fcdf0']} />,
     });
   // Training's card, in the same look as the games (dashboard plan D1). It has its own section, but can be pinned like a game.
-  const trainingTile: Tile | null = trainingOn()
+  const trainingTile: Tile | null = trainingOn() && !literacy
     ? {
         id: 'training',
         name: 'Multiplication and division training',
@@ -421,7 +427,7 @@ function DashboardPage() {
   if (trainingTile) tiles.push(trainingTile);
   // Century Club's card, next to Training's (James, 3 Dec 2026: "just a card like a normal game"), while it is on for the class.
   const centuryTile: Tile | null =
-    centuryOn() && myCentury
+    centuryOn() && !literacy && myCentury
       ? {
           id: 'century',
           name: 'Century Club',
@@ -443,6 +449,19 @@ function DashboardPage() {
         }
       : null;
   if (centuryTile) tiles.push(centuryTile);
+  if (literacy) {
+    const spelling = { id: 'spelling', name: 'Weekly spelling', tagline: 'Set a week of words, open the test and see how it went', to: '/teacher/spelling', colours: ['#0f766e', '#4338ca'] as [string, string] };
+    // Pupils have their own spelling card (SpellingCard), once their class has it.
+    for (const { id, name, tagline, colours, to } of [...WORD_GAMES.map((g) => ({ ...g, to: `/${g.id}` })), ...(pupil ? [] : [spelling])])
+      tiles.push({
+        id,
+        name,
+        group: undefined,
+        kind: 'words',
+        card: <ActivityCard key={id} id={id} name={name} tagline={tagline} to={to} colours={colours} pinned={isPinned(id)} onPinChange={() => togglePinned(id)} />,
+        mini: <CompactTile key={id} id={id} name={name} to={to} colours={colours} />,
+      });
+  }
   // In the order they were pinned (a pinned game the class can't see right now just waits).
   const pinnedTiles = layout.pinned.flatMap((id) => tiles.filter((t) => t.id === id));
   // My games: every pinned game, then the pupil's most played, up to MY_GAMES_SHOWN. A pupil with neither sees their class's most
@@ -462,6 +481,7 @@ function DashboardPage() {
     { id: 'mine', emoji: '⭐', title: !MY_GAMES_ON ? 'Pinned' : popular ? 'Popular in your class' : 'My games', tiles: topTiles },
     // New: the brand-new games (src/data/newGames.ts), newest first; gone by itself once their tags run out (James, 22 Dec 2026).
     { id: 'new', emoji: '✨', title: 'New', tiles: tiles.filter((t) => isNewGame(t.id)).sort((a, b) => (NEW_GAMES[b.id] ?? '').localeCompare(NEW_GAMES[a.id] ?? '') || a.name.localeCompare(b.name)) },
+    { id: 'words', emoji: '📚', title: 'Word games', tiles: tiles.filter((t) => t.kind === 'words') },
     ...GAME_KINDS.map((k) => ({ id: k.kind, emoji: k.emoji, title: k.title, tiles: tiles.filter((t) => t.kind === k.kind) })),
     { id: 'training', emoji: '🎯', title: 'Training', tiles: tiles.filter((t) => t.kind === 'training') },
     { id: 'all', emoji: '🎮', title: 'All games', tiles: [...tiles].sort((a, b) => a.name.localeCompare(b.name)) },
@@ -475,7 +495,7 @@ function DashboardPage() {
   const found = looking
     ? [...tiles]
         // "new" also finds the brand-new games (James, 21 Dec 2026), and "2p" the two-player ones (23 Dec 2026).
-        .filter((t) => (asksForTwoPlayer(looking) && isTwoPlayer(t.id)) || plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? ''} ${isNewGame(t.id) ? 'new' : ''}`).includes(looking))
+        .filter((t) => (asksForTwoPlayer(looking) && isTwoPlayer(t.id)) || plain(`${t.name} ${GAME_KINDS.find((k) => k.kind === t.kind)?.title ?? (t.kind === 'words' ? 'Word games' : '')} ${isNewGame(t.id) ? 'new' : ''}`).includes(looking))
         .sort((a, b) => a.name.localeCompare(b.name))
     : null;
   // What sits above the games on a wide screen and under them on a phone.
@@ -513,9 +533,11 @@ function DashboardPage() {
       <SeasonNote note={answer?.seasonNote} />
       <ClassWarpCard homePage={cardsFrom} answer={answer} />
       {pupil && answer?.spelling && <SpellingCard />}
-      <Suspense fallback={null}>
-        <SetLessonCard homePage={cardsFrom} />
-      </Suspense>
+      {!literacy && (
+        <Suspense fallback={null}>
+          <SetLessonCard homePage={cardsFrom} />
+        </Suspense>
+      )}
     </>
   );
   return (
@@ -783,7 +805,7 @@ function DashboardPage() {
 
           {/* Teachers get the focus box too, so the games they play can stick to the maths they pick (James, 18 Dec 2026). */}
           <Suspense fallback={null}>
-            <MathsFocusCard homePage={cardsFrom} path={pupil ? <MathsPathCard homePage={cardsFrom} folded /> : undefined} />
+            {literacy ? <LiteracyLadder /> : <MathsFocusCard homePage={cardsFrom} path={pupil ? <MathsPathCard homePage={cardsFrom} folded /> : undefined} />}
           </Suspense>
 
           <section className="panel" aria-labelledby="achievements-title">

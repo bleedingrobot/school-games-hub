@@ -61,7 +61,7 @@ function Shell({ city, battle, onHome, children }: { city: number; battle?: numb
         {onHome ? (
           <button type="button" className="mm-chip" onClick={onHome}><span aria-hidden="true">←</span> <span className="mm-chip__label">Base</span></button>
         ) : (
-          <Link className="mm-chip" to="/literacy"><span aria-hidden="true">⌂</span> Hub</Link>
+          <Link className="mm-chip" to="/"><span aria-hidden="true">⌂</span> Hub</Link>
         )}
         {battle !== undefined && <p className="mm-where">{CITIES[city]}<span className="mm-where__more">, monster {battle + 1}{battle < MONSTERS.length ? ` of ${MONSTERS.length}` : ''}</span></p>}
         <span className="mm-top__right"><PhoneFullScreenButton className="mm-chip" /><MuteButton /></span>

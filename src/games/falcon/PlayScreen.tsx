@@ -18,7 +18,8 @@ import { GEAR } from '../../../shared/falcon/gear';
 import { courseFor, RUSH_BOSSES } from '../../../shared/falcon/modes';
 import { buildCourse, WAVES, type Course } from '../../../shared/falcon/waves';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { playSound, type GameSound } from '../sounds';
 import { laserHum, sfx, type FalconSfx } from './sfx';
@@ -34,8 +35,6 @@ const STEP_MS = 1000 / STEPS_PER_SECOND;
 const MAX_STEPS_A_FRAME = 5;
 /** How far above a finger the plane sits (field units), so a hand never covers it. */
 export const FINGER_OFFSET = 1.6;
-
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -824,7 +823,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
             g.crateRight[question.index] = r.correct;
             const prize = g.state.pendingCrate?.prize;
             return {
-              correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+              ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
               ...(r.correct && prize ? { reward: PRIZE_LINE[prize] } : {}),
             };
           }}

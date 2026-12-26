@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNo
 import { GRANT_QUESTIONS } from '../../../shared/thrill/config';
 import { NEXT_STEPS, nextStep, type Progress } from '../../../shared/thrill/progress';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { MusicButton } from '../GameMusic';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { gated, pollEvery } from '../../lib/calls';
@@ -316,7 +317,7 @@ export function ThrillGame({ backend, onServer = false, gameUrl }: { backend: Th
       {grant && q && (
         <QuestionModal
           key={`${grant.reply.seed}:${grant.slot}`}
-          question={{ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure }}
+          question={shown(q)}
           title={`Park grant: question ${grant.slot + 1} of ${GRANT_QUESTIONS}`}
           note={`${grant.right} right so far. Each right answer gives park money.`}
           spot="thrill"
@@ -325,7 +326,7 @@ export function ThrillGame({ backend, onServer = false, gameUrl }: { backend: Th
           onSubmit={async (value, ms): Promise<MarkedAnswer> => {
             try {
               const r = await backend.answer(grant.reply.seed, q.slot, value, ms);
-              return { correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: '+ park money!' } : {}) };
+              return { ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: '+ park money!' } : {}) };
             } catch {
               return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 };
             }

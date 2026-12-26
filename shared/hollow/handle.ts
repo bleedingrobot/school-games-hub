@@ -8,9 +8,10 @@
  *
  * Questions come from the pupil's maths focus, made and kept on the server (way A); only what to show is sent.
  */
+import { otherSubject } from '../literacy/visit';
 import type { FactAnswer } from '../maths/leitner';
 import { focusKey } from '../maths/focus';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
 import { PLACES, POINTS, QUESTION_BATCH, RIGHT_PER_DAY, TOO_QUICK_MS } from './config';
@@ -121,7 +122,8 @@ async function newBatch(services: HollowServices, player: string, known?: MathsC
 async function freshBatch(services: HollowServices, player: string, had: Batch | null, slot: number): Promise<Batch | null | 'keep'> {
   const context = await services.maths(player);
   if (!context) return had && slot < had.list.length ? 'keep' : null;
-  if (had && slot < had.list.length && had.focus === focusKey(context.focus)) return 'keep';
+  // Only a literacy focus makes its own pack (shared/literacy): a batch of the other subject is left.
+  if (had && slot < had.list.length && had.focus === focusKey(context.focus) && !otherSubject(had.list, !!context.focus?.makePack)) return 'keep';
   return newBatch(services, player, context);
 }
 
@@ -220,7 +222,7 @@ export async function handleHollow(services: HollowServices, player: string, bod
     const batchSeed = had.batch?.seed;
     const r = await saveAndView(next, {
       done: applied.done,
-      ...(marked ? { marked: { correct: marked.correct, answer: marked.answer, quick: marked.quick, tip: marked.tip } } : {}),
+      ...(marked ? { marked: { correct: marked.correct, answer: marked.answer, quick: marked.quick, tip: marked.tip, ...endIfWrong(had.batch?.list[had.slot], marked.correct) } } : {}),
     });
     if (r === 'moved') return moved();
     if (r.status !== 200) return r;

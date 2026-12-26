@@ -1,39 +1,59 @@
 /**
- * What the hub's own address (`/`) shows. Someone with literacy open picks Maths or Literacy once per visit, and can swap
- * with the bar at the top of either home page. Everyone else gets the maths home page exactly as before (switch.ts).
+ * What the hub's own address (`/`) shows: the one home page, for both subjects (docs/plans/literacy-in-hub/PLAN.md). Someone with
+ * literacy open picks Maths or Literacy once per visit and can swap with the bar at the top; the pick only changes what the games
+ * ask and which games show (`useSubject`). Everyone else gets the home page exactly as before (switch.ts).
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
-import { readSubject, saveSubject, type Subject } from './subject';
+import { saveSubject, usePickedSubject, type Subject } from './subject';
 import { literacyOpenTo } from './switch';
 import { useSubjectSaved } from './useSubjectSaved';
 import './literacy.css';
 
 const SUBJECTS: { id: Subject; name: string; emoji: string; line: string }[] = [
   { id: 'maths', name: 'Maths', emoji: '🧮', line: 'Number games, quests and training' },
-  { id: 'literacy', name: 'Literacy', emoji: '📖', line: 'Spelling and word games' },
+  { id: 'literacy', name: 'Literacy', emoji: '📖', line: 'Spelling, reading and word games' },
 ];
 
-export function SubjectHome({ maths }: { maths: ReactNode }) {
+export function SubjectHome({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
-  const navigate = useNavigate();
-  const [subject, setSubject] = useState(() => (profile ? readSubject(profile.id) : null));
+  const subject = usePickedSubject();
+  const [swapped, setSwapped] = useState(false);
   const open = !!profile && literacyOpenTo(profile.role);
-  useSubjectSaved(open && subject === 'maths' ? 'maths' : null);
-  if (!open) return maths;
-  if (subject === 'literacy') return <Navigate to="/literacy" replace />;
+  const { saved, failed, retry } = useSubjectSaved(open ? subject : null);
+  if (!open) return children;
 
-  const pick = (next: Subject) => {
-    saveSubject(profile.id, next);
-    if (next === 'literacy') void navigate('/literacy');
-    else setSubject(next);
-  };
+  const pick = (next: Subject) => saveSubject(profile.id, next);
   if (subject === null) return <SubjectPicker onPick={pick} />;
+  // The games wait until the server knows the subject, or they would ask the other one.
+  const wait = !saved && (swapped || subject === 'literacy');
   return (
     <>
-      <SubjectBar now="maths" onPick={pick} />
-      {maths}
+      <div className="lit-bar" role="group" aria-label="Subject">
+        {SUBJECTS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className="lit-bar__pick"
+            aria-pressed={s.id === subject}
+            onClick={() => {
+              if (s.id === subject) return;
+              setSwapped(true);
+              pick(s.id);
+            }}
+          >
+            <span aria-hidden="true">{s.emoji}</span> {s.name}
+          </button>
+        ))}
+      </div>
+      {failed && (
+        <p role="alert">
+          We couldn’t switch the games to {subject}. <button type="button" className="button" onClick={retry}>Try again</button>
+        </p>
+      )}
+      <div inert={wait} className={wait ? 'lit-home is-waiting' : 'lit-home'}>
+        {children}
+      </div>
     </>
   );
 }
@@ -55,19 +75,6 @@ function SubjectPicker({ onPick }: { onPick: (subject: Subject) => void }) {
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** Maths or Literacy, at the top of both home pages. */
-export function SubjectBar({ now, onPick }: { now: Subject; onPick: (subject: Subject) => void }) {
-  return (
-    <div className="lit-bar" role="group" aria-label="Subject">
-      {SUBJECTS.map((s) => (
-        <button key={s.id} type="button" className="lit-bar__pick" aria-pressed={s.id === now} onClick={() => s.id !== now && onPick(s.id)}>
-          <span aria-hidden="true">{s.emoji}</span> {s.name}
-        </button>
-      ))}
     </div>
   );
 }

@@ -17,7 +17,8 @@ import {
 import { buildCourse, floorById, FLOORS, type Course } from '../../../shared/deepglow/floors';
 import { HEROES, type SkillKind } from '../../../shared/deepglow/heroes';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { FirstTimeTip } from '../../kit';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
@@ -35,8 +36,6 @@ import { COMBAT, PIP, SHORT, SKILL_WORDS } from './words';
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 const MAX_STEPS_A_FRAME = 4;
 const S = (seconds: number) => Math.round(seconds * STEPS_PER_SECOND);
-
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -1097,7 +1096,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
               r = { correct: false, answer: NaN };
             }
             const reward = question.kind === 'chest' ? 'Treasure!' : question.kind === 'door' ? SHORT.doorOpen : SHORT.bossHit;
-            return { correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward } : {}) };
+            return { ...endOf(r), correct: r.correct, fact: factText(q.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward } : {}) };
           }}
           onDone={(res) => {
             if (!res.correct && question.kind === 'chest') {

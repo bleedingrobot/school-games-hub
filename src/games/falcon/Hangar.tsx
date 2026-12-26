@@ -11,6 +11,7 @@ import { farIslandsOpen, paintsWon, type Progress } from '../../../shared/falcon
 import { waveByN } from '../../../shared/falcon/waves';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { FirstTimeTip } from '../../kit';
 import type { FalconBackend, ShopReply } from './api';
 import { screenUrl } from './art';
@@ -308,7 +309,7 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
 
       {asked && (
         <QuestionModal
-          question={{ id: asked.q.slot, parts: asked.q.parts, spoken: asked.q.spoken, prompt: asked.q.prompt, choices: asked.q.choices, choiceLabels: asked.q.choiceLabels, maxLength: asked.q.maxLength, input: asked.q.input, figure: asked.q.figure }}
+          question={shown(asked.q)}
           title={`Buy ${gearById(asked.item)?.name ?? 'it'}?`}
           note={`A right answer buys it for ${priceOf(gear, asked.item) ?? ''} stars.`}
           spot="falcon"
@@ -326,7 +327,7 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
             }
             if (r?.progress) onProgress(r.progress);
             const answer = r?.answer ?? NaN;
-            return { correct: r?.correct === true, fact: factText(asked.q.parts, answer), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
+            return { ...(r ? endOf(r) : {}), correct: r?.correct === true, fact: factOr(asked.q, answer, factText(asked.q.parts, answer)), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
           }}
           onDone={(res) => {
             const item = asked.item;

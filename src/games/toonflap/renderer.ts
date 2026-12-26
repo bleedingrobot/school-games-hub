@@ -63,7 +63,7 @@ export interface SceneOpts {
   particles: TrailParticle[];
   pose: FlyerPose;
   /** Labels for each answer wall (bottom to top), or null for arrows (maths off). */
-  labels: Array<number[]> | null;
+  labels: Array<readonly (number | string)[]> | null;
   ghostPath: boolean;
   /** Draw this world instead of the course's own (Sky Dash Christmas uses Christmas Coast, 11). */
   world?: number;
@@ -3358,7 +3358,7 @@ function tile(c: Ctx, img: HTMLImageElement, v: View, off: number) {
 }
 
 /** The numbers (or arrows) in an answer wall's gaps. */
-function drawGapMarks(p: P, wall: Wall, labels: number[] | null, t: number) {
+function drawGapMarks(p: P, wall: Wall, labels: readonly (number | string)[] | null, t: number) {
   const { c, v } = p;
   const gaps = wallGaps(wall, t, p.st);
   const x = sx(v, wall.x);

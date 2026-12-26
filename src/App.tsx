@@ -22,6 +22,7 @@ import { activitiesOn } from './activities/switch';
 import { trainingOn } from './training/switch';
 import { centuryOn } from './century/switch';
 import { SubjectHome } from './literacy/SubjectHome';
+import { literacyRoutes } from './literacy/WordGamePage';
 import { GameGate } from './training/TrainFirst';
 import { NonMathsGate } from './components/NonMathsGate';
 
@@ -85,8 +86,6 @@ const TeacherShell = lazy(() => import('./teacher/TeacherShell').then((m) => ({ 
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 // Century Club (docs/plans/ladder-100/PLAN.md) loads only when someone opens it.
 const CenturyPage = lazy(() => import('./century/CenturyPage'));
-// Literacy (src/literacy/switch.ts: teachers only for now) loads only when someone picks it.
-const LiteracyPage = lazy(() => import('./literacy/LiteracyPage'));
 // The maths focus screen brings the whole maths ladder with it, so it loads only when a teacher opens it.
 const SetFocus = lazy(() => import('./pages/SetFocus'));
 // The skill map does too (it colours cells with the same maths the games use).
@@ -183,8 +182,9 @@ export function AppRoutes() {
       <Route path="/station/:code" element={<Suspense fallback={null}><StationPage /></Suspense>} />
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
-          <Route index element={<SubjectHome maths={<Dashboard />} />} />
-          <Route path="literacy/*" element={<Suspense fallback={loading}><LiteracyPage /></Suspense>} />
+          <Route index element={<SubjectHome><Dashboard /></SubjectHome>} />
+          {/* The word games (src/literacy/switch.ts: teachers only for now), and the old /literacy addresses. */}
+          {literacyRoutes()}
           {/* Weekly spelling (docs/plans/spelling-tests/PLAN.md): the database only gives a student words once their class is open. */}
           <Route path="spelling" element={<Suspense fallback={loading}><SpellingPage /></Suspense>} />
           {GAMES.map((game) => (

@@ -24,10 +24,11 @@
  *
  * Nothing that counts comes from the browser: not the time, the gaps flown through, the checks, or the potions held.
  */
+import { literacyFact } from '../literacy/show';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
 import { readyLevel } from '../maths/selector';
-import { markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, markQuestion, publicQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question, SkillPack } from '../maths/skillPack';
 import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
@@ -193,6 +194,8 @@ export interface GapSign {
   parts: string[];
   spoken: string;
   labels: number[];
+  /** A literacy sign: what each gap says. */
+  names?: string[];
 }
 
 export interface StartReply extends TurnsLeft {
@@ -224,7 +227,7 @@ export interface FinishReply {
   medal: Medal;
   unlocks: Unlocks;
   progress: Progress;
-  signs: Array<{ parts: string[]; answer: number; right: number; picked: number | null }>;
+  signs: Array<{ parts: string[]; answer: number; right: number; picked: number | null; /** A literacy sign's finished word. */ text?: string }>;
   /** Presents grabbed and on the course (levels with presents only). */
   presents?: { got: number; of: number };
 }
@@ -263,6 +266,11 @@ export function makeRunQuestions(context: MathsContext, course: Course, random: 
     out.push({ ...q, id: out.length });
   }
   for (let g = 0; g < plan.gaps; g++) {
+    // Literacy: a short word with a gap on the sign, a few letters on each gap (every wall with a sign has the same number).
+    if (pack.doorQuestion) {
+      out.push({ ...pack.doorQuestion(course.walls[course.signs[g].wall].gaps.length), id: out.length });
+      continue;
+    }
     let q: Question | null = null;
     for (let tries = 0; tries < 12 && !fitsSign(q); tries++) q = tries < 6 ? confidence(pack, context.settings) : pickSpaceQuestion(pack, context.settings);
     if (!fitsSign(q)) q = new TimesTables().nextQuestion({ level: 1, multipleChoice: false });
@@ -366,7 +374,7 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
       signs: settings.maths
         ? course.signs.map((_, i) => {
           const q = questions[plan.checks + i];
-          return { slot: plan.checks + i, parts: q?.parts ?? [], spoken: q?.spoken ?? '', labels: labels[i] };
+          return { slot: plan.checks + i, parts: q?.parts ?? [], spoken: q?.spoken ?? '', labels: labels[i], ...(q?.literacy ? { names: labels[i].map((l) => q.choiceLabels?.[l] ?? '') } : {}) };
         })
         : [],
       readTime: settings.readTime,
@@ -391,10 +399,10 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const claimed = await services.claim(player, seed, n, right);
     if (claimed === 'busy') return busy();
     // Asked again (a retry): the first mark stands and nothing is recorded twice.
-    if (!claimed) return { status: 200, body: { correct: run.marks[String(n)] ?? false, answer: marked.answer, again: true } };
+    if (!claimed) return { status: 200, body: { correct: run.marks[String(n)] ?? false, answer: marked.answer, again: true, ...endIfWrong(run.questions[n], run.marks[String(n)] ?? false) } };
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${seed}:${n}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value }) }]);
-    return { status: 200, body: { correct: right, answer: marked.answer } };
+    return { status: 200, body: { correct: right, answer: marked.answer, ...endIfWrong(run.questions[n], right) } };
   }
 
   // An answer gap flown through (World 2, 17 Dec 2026): says at once if it was the right one, so Brick Town's wall can burst
@@ -565,12 +573,13 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
       medal,
       unlocks: added.unlocks,
       progress: added.progress,
-      signs: course.signs.map((_, i) => ({
-        parts: run.questions[plan.checks + i]?.parts ?? [],
-        answer: run.questions[plan.checks + i]?.answer ?? NaN,
-        right: right[i],
-        picked: replay.state.picks[i],
-      })),
+      signs: course.signs.map((_, i) => {
+        const q = run.questions[plan.checks + i];
+        return {
+          parts: q?.parts ?? [], answer: q?.answer ?? NaN, right: right[i], picked: replay.state.picks[i],
+          ...(q?.literacy ? { text: literacyFact(q.parts[0], q.choiceLabels?.[q.answer] ?? '') } : {}),
+        };
+      }),
       ...(course.presents.length ? { presents: { got: gifts, of: course.presents.length } } : {}),
     };
     return { status: 200, body: reply as unknown as Record<string, unknown> };

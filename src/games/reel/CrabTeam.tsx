@@ -13,6 +13,7 @@ import {
 } from '../../../shared/reel/team';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import type { PublicProgress, ReelBackend, ShopReply } from './api';
 import { artUrl } from './art';
 import { BeatRace } from './BeatRace';
@@ -287,7 +288,7 @@ export function CrabTeam({ progress, backend, today, mathsOn, talk, watch, onPro
 
       {asked && (
         <QuestionModal
-          question={{ id: asked.q.slot, parts: asked.q.parts, spoken: asked.q.spoken, prompt: asked.q.prompt, choices: asked.q.choices, choiceLabels: asked.q.choiceLabels, maxLength: asked.q.maxLength, input: asked.q.input, figure: asked.q.figure }}
+          question={shown(asked.q)}
           title={asked.title} note={asked.note} spot="reel" closeLabel="Not now"
           onClose={() => setAsked(null)}
           onSubmit={async (value, ms): Promise<MarkedAnswer> => {
@@ -299,7 +300,7 @@ export function CrabTeam({ progress, backend, today, mathsOn, talk, watch, onPro
             }
             after.current = r;
             const answer = r?.answer ?? NaN;
-            return { correct: r?.correct === true, fact: factText(asked.q.parts, answer), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: asked.item.startsWith('race') ? 'You start with a treat!' : 'Done!' } : {}) };
+            return { ...(r ? endOf(r) : {}), correct: r?.correct === true, fact: factText(asked.q.parts, answer), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: asked.item.startsWith('race') ? 'You start with a treat!' : 'Done!' } : {}) };
           }}
           onDone={() => {
             const { item } = asked;
