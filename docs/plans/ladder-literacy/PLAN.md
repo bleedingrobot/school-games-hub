@@ -167,3 +167,30 @@ All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neo
 - Rules: never timed; a type is secure after three right in a row; a skill ticks at 70% of its types; an answer after Help me
   doesn't count; Hear it reads the finished sentence and never the letters to pick; Neon Jump's doors show only a short word.
 - Not yet: teacher screens, ladder cheers for literacy, pupils.
+
+## 6. Parts of speech: proposed, NOT built (27 Dec 2026 NZ)
+
+**Build nothing until James has picked.** 14 skills that teach the names. Picks page: https://claude.ai/artifact/RdqdXkgAC9UcgQ7MJZsvs5
+(slug `c78012a0-47f4-4751-a957-7f756ab99e3c`, collection `picks`). Source: `/mnt/project-files/parts-of-speech/`.
+
+The curriculum has no list of parts of speech; the names turn up inside other lines. It explains nouns and verbs in passing (pp. 47, 56),
+what an adverb is (Year 6, p. 69) and predicate nouns and adjectives (Year 8, p. 81). It never names prepositions, or common and
+proper nouns, so those years are Claude's suggestion. "taught" = the curriculum teaches it, "used" = its words are there but
+pupils aren't asked to name them, "extra" = not asked for by name.
+
+| id | Skill | Year | Page | Curriculum | Example questions → answers |
+|---|---|---|---|---|---|
+| `naming-doing` | Naming words and doing words | 1 | 56 | taught | “The dog barks.” Which word is the naming word? barks / dog / The → **dog**<br>“Mia jumps.” Which word is the doing word? jumps / Mia → **jumps**<br>The __ is asleep. Which naming word fits? cat / jumped / sang → **cat** |
+| `nouns-verbs` | Nouns and verbs | 2 | 47 | used | What is a noun? a doing word / a joining word / a naming word → **a naming word**<br>“The bird sang loudly.” Which word is a noun? bird / loudly / sang → **bird**<br>“The girl kicked the ball.” Which word is a verb? ball / girl / kicked → **kicked** |
+| `adjectives` | Adjectives | 2 | 56 | used | “I patted the soft kitten.” Which word is an adjective? kitten / patted / soft → **soft**<br>“The soup was hot.” Which word is an adjective? hot / soup / was → **hot**<br>“The spider has long legs.” Which noun does “long” describe? legs / spider → **legs** |
+| `being-verbs` | Verbs that aren’t actions: is, are, have | 3 | 56 | used | “Koro is happy.” Which word is the verb? happy / is / Koro → **is**<br>“The clouds were grey.” Which word is the verb? clouds / grey / were → **were**<br>“We have two cats.” Which word is the verb? cats / have / two → **have** |
+| `proper-nouns` | Common and proper nouns | 3 | 56 | used | Which word is a proper noun? city / river / Wellington → **Wellington**<br>“My friend Sione has a dog.” Which word is a proper noun? dog / friend / Sione → **Sione**<br>Which noun always needs a capital letter? monday / morning / week → **monday** |
+| `adverbs` | Adverbs that tell how | 3 | 56 | used | “Leo quietly shut the door.” Which word is an adverb? door / quietly / shut → **quietly**<br>“The kererū flew slowly.” Which verb does “slowly” tell us about? flew / kererū → **flew**<br>She sang __. Which adverb fits? beautiful / beautifully / beauty → **beautifully** |
+| `conjunctions` | Conjunctions | 3 | 56 | used | What does a conjunction do? describes a thing / joins words or ideas / names a thing → **joins words or ideas**<br>“I ran, but I missed the bus.” Which word is a conjunction? but / missed / ran → **but**<br>“We went home because it rained.” Which word is a conjunction? because / home / rained → **because** |
+| `pronouns` | Pronouns | 4 | 51 | extra | “Hana was cold, so she went inside.” Which word is a pronoun? cold / Hana / she → **she**<br>Ben and Ari are late. __ missed the bus. Which pronoun fits? He / Them / They → **They**<br>Dad gave the book to Mia and __. Which pronoun fits? I / me → **me** |
+| `prepositions` | Prepositions | 4 | 69 | extra | “The cat hid under the bed.” Which word is a preposition? bed / hid / under → **under**<br>We have netball __ Monday. Which preposition fits? at / in / on → **on**<br>“The keys fell behind the couch.” What does “behind” tell you? when they fell / where they fell / who dropped them → **where they fell** |
+| `word-type-endings` | Endings that change the word type | 5 | 67 | taught | “teach” is a verb. Which word is a noun? taught / teacher / teaches → **teacher**<br>“danger” is a noun. Which word is an adjective? dangerous / dangerously / dangers → **dangerous**<br>“careful” is an adjective. Which word is an adverb? carefully / careless / cares → **carefully** |
+| `one-word-two-jobs` | One word, two jobs | 5 | 67 | extra | “We went for a walk.” What is “walk” here? a noun / a verb → **a noun**<br>“I water the plants.” What is “water” here? a noun / a verb → **a verb**<br>Which one uses “light” as an adjective? My bag is light. / Please light the fire. / Turn on the light. → **My bag is light.** |
+| `adverbs-y6` | Adverbs: how, when, where and how much | 6 | 69 | taught | “Yesterday, we swam slowly.” Which adverb tells you when? slowly / Yesterday → **Yesterday**<br>“The very old ferry left late.” Which adverb tells you how old? ferry / late / very → **very**<br>“Ari ran fast.” What is “fast” here? a verb / an adjective / an adverb → **an adverb** |
+| `parts-of-speech` | Name the part of speech | 6 | 69 | extra | “They crept past the guard.” What part of speech is “They”? a noun / a pronoun / a verb → **a pronoun**<br>“The shy tuatara hid under a log.” Which word is a preposition? hid / shy / under → **under**<br>“Nan baked bread, and we ate it.” What part of speech is “and”? a conjunction / a preposition / an adverb → **a conjunction** |
+| `after-is` | Nouns and adjectives after “is” | 8 | 81 | taught | “Tama became captain.” Which word is the linking verb? became / captain / Tama → **became**<br>“The water looks cold.” What is “cold” here? a linking verb / a predicate adjective / a predicate noun → **a predicate adjective**<br>“My aunty is a pilot.” What is “pilot” here? a linking verb / a predicate adjective / a predicate noun → **a predicate noun** |
