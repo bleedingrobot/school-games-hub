@@ -50,6 +50,7 @@ const BUDGET: Record<string, number> = {
   'src/teacher': 29, // 25, plus 1 for the question feedback tweak list (26 Nov 2026), plus 1 for the Help me panel (26 Nov 2026), plus 1 for the basic facts check panel (15 Nov 2026), plus 1 for the Year 7-8 Taught switches (25 Nov 2026)
   'src/data': 21, // +1 for the junior games' one class call (30 Nov 2026)
   'src/App': 6,
+  'src/literacy': 23, // 8, plus 5 for each of the three word games there (docs/plans/word-games/PLAN.md, 26 Dec 2026)
   'site parts': 8,
   'src/kit': 4,
   'src/auth': 4,
