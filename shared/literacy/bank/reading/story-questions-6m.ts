@@ -57,7 +57,7 @@ export const STORY_QUESTIONS_6M: BankSkill = {
       'The cat cried and held up its paw.',
       'Mei smiled when she saw the eggs.',
     ] },
-    { id: 'who', ask: '', tip: 'Listen for clues about the place and what happens.', lines: [
+    { id: 'who', ask: '', tip: 'Listen for what this person does.', lines: [
       'candles: Who is having a birthday?|Ruby|Nana|Dad',
       'paw: Who is Doctor Kim?|a vet|a teacher|a cook',
       'bell: Who is Mr Lee?|a teacher|a farmer|a bus driver',

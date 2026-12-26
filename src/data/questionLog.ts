@@ -68,7 +68,7 @@ export async function sendNotes(player: string): Promise<number> {
     for (;;) {
       const batch = queuedNotes(player).slice(0, BATCH);
       if (!batch.length) break;
-      const items = batch.map((n) => ({ game: n.game, spot: n.spot, skipped: n.skipped, ms: n.ms, at: n.at }));
+      const items = batch.map((n) => ({ game: n.game, spot: n.spot, skipped: n.skipped, ms: n.ms, at: n.at, ...(n.literacy && { literacy: true }) }));
       const { error } = await supabase.rpc('log_questions', { items });
       if (error) break;
       // Notes added while sending stay; only the ones sent go.

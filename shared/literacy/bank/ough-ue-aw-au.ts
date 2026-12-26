@@ -14,7 +14,7 @@ export const OUGH_UE_AW_AU: BankSkill = {
       'She ran fast, even th__ she was tired.|ough|ow|oa',
       'I like beans. I don’t like peas, th__.|ough|ow|oa',
     ], why: 'This word uses “ough” to make the sound at the end of go.', also: { title: 'Or try this', steps: ['The letters “gh” are silent here, just as they are in high and sigh.'] } },
-    { id: 'ought', ...LETTERS, tip: 'The gap sounds like the word or, with a “t” after it. Think how you spell fought.', lines: [
+    { id: 'ought', ...LETTERS, tip: 'There is no “r” in this word. Think how you spell fought.', lines: [
       'Mum b__t me a new kite.|ough|aw|or',
       'I th__t of a good idea.|ough|aw|or',
       'Sione br__t a cake to share.|ough|aw|or',
@@ -36,7 +36,7 @@ export const OUGH_UE_AW_AU: BankSkill = {
       'We played tag on the l__n.|aw|au|ough',
       'Nana wrapped a warm sh__l around her.|aw|au|ough',
     ], why: 'Before this last letter, the word spells the sound of or with “aw”, like dawn.', also: { title: 'Or try this', steps: ['Words like dawn, fawn and prawn share one spelling.'] } },
-    { id: 'au', ...LETTERS, tip: 'The gap sounds like the word or. Think how you spell haunted.', lines: [
+    { id: 'au', ...LETTERS, tip: 'Say the word slowly. Think how you spell haunted.', lines: [
       'We kick up the leaves in __tumn.|au|aw|or',
       '__gust is a cold month in New Zealand.|Au|Aw|Or',
       'I put tomato s__ce on my pie.|au|aw|or',

@@ -31,7 +31,7 @@ export const END_MARKS: BankSkill = {
       'There is an exclamation mark, then a full stop.',
       'Sentences end after “Run”, “in” and “go”.',
     ] },
-    { id: 'feeling', ask: '', tip: 'The exclamation mark shows a big feeling.', lines: [
+    { id: 'feeling', ask: '', tip: 'Say it the way the person would. How do they feel?', lines: [
       '“We won the cup!” What does the ! show?|a big feeling|a question|a list',
       '“Help! I am stuck!” What does the ! show?|a big feeling|a pause|a name',
       '“What a huge whale!” What does the ! show?|surprise|a question|the start',

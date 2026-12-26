@@ -68,7 +68,7 @@ export const TWO_POSTS: BankSkill = {
       'The sign says “from 1 September to 31 March”.',
       'The news says families can give views “until Friday”.',
     ] },
-    { id: 'loaded-words', ask: 'Which words do this job?', tip: 'Pick the words that push a feeling and do more than tell a fact.', lines: [
+    { id: 'loaded-words', ask: '', tip: 'Pick the words that push a feeling and do more than tell a fact.', lines: [
       'pool: In the post, which word makes the council sound like thieves?|stealing|forever|Monday',
       'park: Which words in the post make the trees sound like old friends?|gentle giants|those pines|next week',
       'ice: Which word in the blog praises the team?|amazing|sold|block',

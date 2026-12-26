@@ -19,7 +19,7 @@ export const FIX_MEANING: BankSkill = {
     { id: 'what-is-odd', ask: '', tip: 'Picture it in your head. What cannot happen?', lines: [
       'tia: What does not make sense?|tying her laces|having bare feet|that it is Tia',
       'ice: What does not make sense?|an ice block being hot|eating on a step|Leo having an ice block',
-      'night: What does not make sense?|the sun shining then|Mia having a hat|it being night',
+      'night: What does not make sense?|the sun shining then|Mia having a hat|that it is Mia',
       'swim: What does not make sense?|swimming in sand|wearing goggles|putting on togs',
       'kite: What does not make sense?|a kite up with no wind|a kite having a string|Ben having a kite',
     ], whys: [

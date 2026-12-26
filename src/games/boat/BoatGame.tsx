@@ -544,7 +544,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
         <div className="pb-cover pb-cover--soft">
           <div className="pb-card pb-dead" role="dialog" aria-modal="true" aria-labelledby="pb-dead-title">
             <h2 id="pb-dead-title" className="pb-dead__words">Soaked through!</h2>
-            <p>Answer a question to bail out the water and keep sailing.</p>
+            <p>Answer a maths question to bail out the water and keep sailing.</p>
             
             <div className="pb-card__btns">
               <button type="button" className="pb-hbtn" onClick={() => river.current?.endSail()}>{sailing.level ? 'Stop this voyage' : 'End the sail'}</button>
@@ -569,7 +569,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
             <p className="pb-done__note pb-done__note--quiet">Pearls buy flags and wakes in the Boat Shed.</p>
             {screen.bonus === 'ready' && (
               <button type="button" className="double-offer" onClick={() => void bonusAsk()} autoFocus>
-                <span>✨ Double my pearls!<small>Answer a question</small></span>
+                <span>✨ Double my pearls!<small>Answer a maths question</small></span>
               </button>
             )}
             <div className="pb-card__btns">
@@ -608,7 +608,7 @@ export function BoatGame({ backend, trial = false }: { backend: BoatBackend; tri
             {screen.tomorrow && <p className="pb-done__note">⛵ Voyage {screen.level.n + 1} opens tomorrow.</p>}
             {screen.bonus === 'ready' && (
               <button type="button" className="double-offer" onClick={() => void bonusAsk()} autoFocus>
-                <span>🏮 Double my lanterns!<small>Answer a question</small></span>
+                <span>🏮 Double my lanterns!<small>Answer a maths question</small></span>
               </button>
             )}
             <div className="pb-card__btns">

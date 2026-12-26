@@ -13,6 +13,7 @@ import { TRAINING_CONFIG } from '../../shared/training/config';
 import { clockTime } from '../../shared/training/gate';
 import { usePlacementGate } from '../data/placementGate';
 import { useTrainingGate } from '../data/trainingGate';
+import { useSubject } from '../literacy/subject';
 import { PlacementFirstScreen } from './PlacementFirst';
 import { trainingOn } from './switch';
 import './gate.css';
@@ -57,20 +58,22 @@ const hoursText = () => `${TRAINING_CONFIG.gate.gamesOpenHours} hours`;
 
 /**
  * Shows the page only if the games are open for this student: the maths warm-up done (in a class whose games pick the maths),
- * then Training before games.
+ * then Training before games. The warm-up finds a maths place, so a game that asks literacy (`bothSubjects`) doesn't wait for it
+ * while Literacy is picked.
  */
-export function GameGate({ children, whileClosed }: { children: ReactNode; whileClosed?: ReactNode }) {
+export function GameGate({ children, whileClosed, bothSubjects = false }: { children: ReactNode; whileClosed?: ReactNode; bothSubjects?: boolean }) {
   const gate = useTrainingGate({ live: false });
   const placement = usePlacementGate();
+  const literacy = useSubject() === 'literacy' && bothSubjects;
   const location = useLocation();
-  if (!placement.ready) {
+  if (!placement.ready && !literacy) {
     return (
       <p className="loading" role="status">
         Loading…
       </p>
     );
   }
-  if (placement.needed)
+  if (placement.ready && placement.needed && !literacy)
     return (
       <>
         <PlacementFirstScreen back={location.pathname + location.search} />

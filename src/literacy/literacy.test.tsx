@@ -11,7 +11,7 @@ import { rightParts, sessionSteps, withSecondGo } from './word-wizards/rules';
 import { WORDS } from './word-wizards/words';
 import { literacyRoutes } from './WordGamePage';
 
-vi.mock('../data/literacy', () => ({ saveMySubject: vi.fn(async () => undefined) }));
+vi.mock('../data/literacy', () => ({ saveMySubject: vi.fn(async () => undefined), fetchLiteracyOpen: vi.fn(async () => false) }));
 vi.mock('../speech', () => ({ speak: vi.fn(), stopSpeaking: vi.fn(), canReadAloud: () => true }));
 
 /** Stands in for the one home page. */
@@ -36,10 +36,10 @@ function open(role: 'student' | 'teacher', path = '/') {
 
 beforeEach(() => sessionStorage.clear());
 
-it('gives pupils the maths home page as before, from every address, while literacy is off', () => {
+it('gives pupils the maths home page as before, from every address, while literacy is off', async () => {
   for (const path of ['/', '/literacy', '/literacy/word-wizards', '/word-battle']) {
     open('student', path);
-    expect(screen.getByRole('heading', { name: 'Home for maths' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Home for maths' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup();
   }

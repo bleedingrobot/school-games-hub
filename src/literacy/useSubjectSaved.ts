@@ -3,8 +3,8 @@ import { saveMySubject } from '../data/literacy';
 import type { Subject } from './subject';
 
 /**
- * Tells the server which subject this home page is for, so the games opened from it ask the right questions. `saved` is false
- * until it knows: the literacy page holds its games back until then, as they would ask maths.
+ * Tells the server which subject this page is for, so its games ask the right questions. `saved` is false until it knows. Coming
+ * back to a page says it again, as another tab or device may have picked the other subject meanwhile.
  */
 export function useSubjectSaved(subject: Subject | null): { saved: boolean; failed: boolean; retry: () => void } {
   const [state, setState] = useState<'saving' | 'saved' | 'failed'>('saving');
@@ -21,5 +21,13 @@ export function useSubjectSaved(subject: Subject | null): { saved: boolean; fail
       live = false;
     };
   }, [subject, tries]);
+  useEffect(() => {
+    if (!subject) return;
+    const again = () => {
+      if (document.visibilityState === 'visible') void saveMySubject(subject).catch(() => {});
+    };
+    document.addEventListener('visibilitychange', again);
+    return () => document.removeEventListener('visibilitychange', again);
+  }, [subject]);
   return { saved: state === 'saved', failed: state === 'failed', retry: useCallback(() => setTries((n) => n + 1), []) };
 }

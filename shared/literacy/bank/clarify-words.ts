@@ -44,7 +44,7 @@ export const CLARIFY_WORDS: BankSkill = {
       '“lots of space” is the opposite of “crowded”.',
       '“dash along” is the opposite of “move slowly”.',
     ] },
-    { id: 'meaning', ask: 'What does the word or phrase mean?', tip: 'Think where you have read it. Look for a smaller word inside, then try each meaning.', lines: [
+    { id: 'meaning', ask: '', tip: 'Think where you have read it. Look for a smaller word inside, then try each meaning.', lines: [
       'What does “consequently” mean?|as a result|at the same time|most of all',
       'What does “in contrast” mean?|on the other hand|in the same way|as well as that',
       'What does “especially” mean?|most of all|after that|in spite of it',

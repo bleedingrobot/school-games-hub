@@ -5,7 +5,7 @@ export const VOWEL_TEAMS: BankSkill = {
   id: 'vowel-teams',
   help: { title: 'Listen to the middle', steps: ['Say the first word and hold its vowel sound.', 'Say each choice.', 'Tap the one with the same sound. The letters may be different.'] },
   types: [
-    { id: 'long-a', ask: '', quiet: true, tip: '“ai” and “ay” often say long “a”. So can “a”, letter, “e”.', lines: [
+    { id: 'long-a', ask: '', quiet: true, tip: '“ai” and “ay” often say long “a”. So can “a” with an “e” on the end, as in gate.', lines: [
       'Which word has the same vowel sound as “rain”?|day|ran|car',
       'Which word has the same vowel sound as “play”?|snail|plan|ball',
       'Which word has the same vowel sound as “cake”?|wait|cat|walk',
@@ -31,7 +31,7 @@ export const VOWEL_TEAMS: BankSkill = {
       '“ey” in key sounds like “ie” in field.',
       '“ea” in dream sounds like “ee” in week.',
     ], also: { title: 'Words that belong together', steps: ['Tree, feet and seed share “ee”.', 'Sea, read and team share “ea”.'] } },
-    { id: 'long-i', ask: '', quiet: true, tip: '“igh”, “ie” and “y” often say long “i”. So can “i”, letter, “e”.', lines: [
+    { id: 'long-i', ask: '', quiet: true, tip: '“igh”, “ie” and “y” often say long “i”. So can “i” with an “e” on the end, as in time.', lines: [
       'Which word has the same vowel sound as “night”?|pie|knit|eight',
       'Which word has the same vowel sound as “fly”?|bike|flea|play',
       'Which word has the same vowel sound as “kite”?|high|kit|key',

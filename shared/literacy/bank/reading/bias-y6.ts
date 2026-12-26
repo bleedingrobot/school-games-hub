@@ -108,7 +108,7 @@ export const BIAS_Y6: BankSkill = {
       'It lists only good things about puppies and says there is no reason against.',
     ] },
     { id: 'how-tell', ask: '', tip: 'Fair writing gives more than one side. Unfair writing leaves things out or says things facts don’t back up.', lines: [
-      'uniform: How can you tell that this text is trying to be fair?|the words “some” and “others”|It begins with a question.|It mentions saving time.',
+      'uniform: How can you tell that this text is trying to be fair?|It says “some” and “others”.|It begins with a question.|It mentions saving time.',
       'wind: How can you tell that this text is trying to be fair?|It gives hopes and worries.|It says when the meeting is.|It names the hill.',
       'bay: How can you tell that this text is one-sided?|It has only good points.|It names the camp.|It talks about families.',
       'cats: Which part is most unfair to cat owners?|saying that they don’t care|asking them to shut a door|saying that cats hunt at night',

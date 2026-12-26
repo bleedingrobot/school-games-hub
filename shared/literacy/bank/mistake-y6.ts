@@ -106,7 +106,7 @@ export const MISTAKE_Y6: BankSkill = {
     { id: 'little-words', ...TAP, tip: 'Try: “a” or “an”? Two “no” words? Say “could’ve” in full. Do the small words match?', lines: [
       '“I would of come if I had known.”|of|I would|come|if I had known',
       '“She ate a orange after the game.”|a|She ate|orange|after the game',
-      '“We don’t have no milk left.”|no|We|don’t have|milk left',
+      '“We don’t have no milk left.”|no|We|milk|left',
       '“Those is the ones I picked up.”|is|Those|the ones|I picked up',
       '“Sione put them books on the shelf.”|them|Sione put|books|on the shelf',
     ], whys: [

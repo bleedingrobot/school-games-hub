@@ -83,7 +83,7 @@ export const COMBINE_Y6: BankSkill = {
       'Mist, then “slowly”, then the waka: we see it little by little.',
       'The last word stands out most, so it shows how much sleep was wanted.',
     ] },
-    { id: 'action-first', ask: 'Which one opens with an action to hook the reader?', tip: 'Look for a first word that shows someone moving or doing.', lines: [
+    { id: 'action-first', ask: 'Which one starts with an action word?', tip: 'Look for a first word that shows someone moving or doing.', lines: [
       'Mei and the ball|Leaping high, Mei caught it.|Mei leapt high to catch it.|High up, Mei caught it.',
       'Tama and the bus|Waving wildly, Tama ran.|Tama ran and waved wildly.|At the stop, Tama waved.',
       'A dog at the beach|Shaking itself, the dog stood.|The dog stood and shook.|The wet dog stood there.',

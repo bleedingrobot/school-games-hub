@@ -96,7 +96,7 @@ export const PARTS_Y2: BankSkill = {
       'Take “re” off the front. A whole word is left.',
       'Take “est” off the end. A whole word is left.',
     ] },
-    { id: 'in-sentence', ask: '', tip: 'Find the word part and think what it adds. “un” can undo.', lines: [
+    { id: 'in-sentence', ask: '', tip: 'Find the word part and think what it adds.', lines: [
       '“Nana will reheat the soup.” What will Nana do?|heat it again|make it cold|eat it all',
       '“Tom unpacked his bag.” What did Tom do?|took things out|put things in|lost his bag',
       '“The dancer bowed.” What does a dancer do?|dances|paints|sits',

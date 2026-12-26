@@ -3,7 +3,7 @@ import type { BankSkill } from './bank';
 
 export const LONG_O_OO: BankSkill = {
   id: 'long-o-oo',
-  help: { title: 'Long “o” and “oo”: “oe”, “ew” and “ue”', steps: ['“oe” can say long “o”, like in “foe”.', '“ew” and “ue” can say “oo”, like in “dew” and “cue”.', 'Try each pair and see which word looks right.'] },
+  help: { title: 'Long “o” and “oo”: “oe”, “ew” and “ue”', steps: ['“oe” can say long “o”, like in “foe”.', '“ew” and “ue” can say “oo”, like in “grew” and “blue”.', 'Try each pair and see which word looks right.'] },
   types: [
     { id: 'oe', ask: 'Which letters are missing?', sound: true, tip: '“oa” usually has a letter after it, and “ow” is common at the end. A few words differ.', lines: [
       'I stubbed my t__.|oe|ow|oa',

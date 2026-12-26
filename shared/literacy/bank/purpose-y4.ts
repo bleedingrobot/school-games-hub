@@ -2,7 +2,7 @@ import type { BankSkill } from './bank';
 
 export const PURPOSE_Y4: BankSkill = {
   id: 'purpose-y4',
-  help: { title: 'Who is it for, and why?', steps: ['To persuade: it tries to get you to want or believe something.', 'To teach: it gives facts.', 'To tell a story: something happens to someone.'] },
+  help: { title: 'Who is it for, and why?', steps: ['To persuade: it tries to get you to want or believe something.', 'To teach: it gives facts, or steps for how to do something.', 'To tell a story: something happens to someone.'] },
   types: [
     { id: 'persuade', ask: 'What is the writer trying to do?', tip: 'Is the writer asking you to do or believe something?', lines: [
       '“Come to our gala! You will love it!”|persuade you|teach you facts|tell a story',

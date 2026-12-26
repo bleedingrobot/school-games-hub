@@ -183,7 +183,7 @@ export function AppRoutes() {
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route index element={<SubjectHome><Dashboard /></SubjectHome>} />
-          {/* The word games (src/literacy/switch.ts: teachers only for now), and the old /literacy addresses. */}
+          {/* The word games (src/literacy/subject.ts says who sees them), and the old /literacy addresses. */}
           {literacyRoutes()}
           {/* Weekly spelling (docs/plans/spelling-tests/PLAN.md): the database only gives a student words once their class is open. */}
           <Route path="spelling" element={<Suspense fallback={loading}><SpellingPage /></Suspense>} />

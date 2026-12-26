@@ -23,7 +23,7 @@ export const EXTRA_DETAIL: BankSkill = {
       '“Rex, my puppy, chews socks.” Which words tell you what Rex is?|my puppy|chews socks',
       '“Rangitoto, a volcano, is near Auckland.” Which words tell you what Rangitoto is?|a volcano|near Auckland',
       '“The tūī, a noisy bird, sang all morning.” Which words tell you what a tūī is?|a noisy bird|all morning',
-      '“We rode Bluey, our old van, to the lake.” Which words tell you what Bluey is?|our old van|to the lake',
+      '“We drove Bluey, our old van, to the lake.” Which words tell you what Bluey is?|our old van|to the lake',
       '“Taupō, our largest lake, is very deep.” Which words tell you what Taupō is?|our largest lake|very deep',
       '“Pip, a tiny mouse, hid in the shed.” Which words tell you what Pip is?|a tiny mouse|in the shed',
     ], whys: [

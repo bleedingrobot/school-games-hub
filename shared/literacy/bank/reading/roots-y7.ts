@@ -43,7 +43,7 @@ export const ROOTS_Y7: BankSkill = {
       'She loves creatures, so she wants to study zoology.',
       'A psychology book explains why people feel afraid.',
     ] },
-    { id: 'port-rupt', ask: '', tip: 'Find the root. Then think what the other part adds. A beginning can mean more than one thing.', lines: [
+    { id: 'port-rupt', ask: '', tip: 'Find the root. Then think what the other part adds.', lines: [
       'Port means carry. What does “import” mean?|carry into a country|carry on your back|send away',
       'Rupt means break. Which word means “break in while someone is talking”?|interrupt|import|inspect',
       'Dict means say. What does “predict” mean?|say before it happens|say again|say the opposite',

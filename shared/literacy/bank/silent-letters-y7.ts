@@ -61,7 +61,7 @@ export const SILENT_LETTERS_Y7: BankSkill = {
       'A cupboard was once a board for cups, so cup is still inside.',
       'Raspberry starts with the word rasp, though the “p” is quiet.',
     ], also: { title: 'Or try this', steps: ['In bomb the last letter is quiet, but you hear it in bombard.'] } },
-    { id: 'l-and-t', ask: 'Which letter is missing?', sound: true, door: true, tip: 'Think of words like half, folk and thistle. They hide a letter in the same way.', lines: [
+    { id: 'l-and-t', ask: 'Which letter is missing?', sound: true, door: true, tip: 'This letter is quiet. Is the word like half, or like thistle?', lines: [
       'We had smoked sa__mon for tea.|l|w|u',
       'Mix the egg yo__k into the flour.|l|w|u',
       'The cow licked her new ca__f.|l|r|u',

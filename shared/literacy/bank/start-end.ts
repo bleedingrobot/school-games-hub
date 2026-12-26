@@ -21,7 +21,7 @@ export const START_END: BankSkill = {
       '“Mia lives near the beach” What goes at the end?|.|?|,',
       '“The ducks swam in a line” What goes at the end?|.|?|,',
     ], why: 'It tells you something and asks nothing, so it ends with a full stop.' },
-    { id: 'excited', ask: '', sound: true, tip: 'A shout or a big feeling, like joy or surprise, ends with an exclamation mark. Say it out loud.', lines: [
+    { id: 'excited', ask: '', sound: true, tip: 'Say it out loud. Is it telling, asking or a big feeling?', lines: [
       '“Hooray, we won” What goes at the end?|!|?|,',
       '“What a huge wave” What goes at the end?|!|?|,',
       '“Wow, that was amazing” What goes at the end?|!|?|,',

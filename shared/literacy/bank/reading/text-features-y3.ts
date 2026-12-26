@@ -17,7 +17,7 @@ export const TEXT_FEATURES_Y3: BankSkill = {
     contents: 'Contents ¶ What is a volcano? 2 ¶ Volcanoes in New Zealand 5 ¶ Staying safe 9 ¶ What the hard words mean 12',
   },
   types: [
-    { id: 'name-it', ask: '', tip: 'A greeting says hello. A heading names a part. Look for days or page numbers.', lines: [
+    { id: 'name-it', ask: '', tip: 'Look at that part again. What job does it do?', lines: [
       'sticks: What do we call the part under “You will need”?|a list|a poem|a letter',
       'ball: What do we call the words “Dear Room 5”?|the greeting|the heading|the ending',
       'weka: What do we call the words “What they eat”?|a heading|a greeting|a step',

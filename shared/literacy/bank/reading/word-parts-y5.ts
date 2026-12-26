@@ -101,7 +101,7 @@ export const WORD_PARTS_Y5: BankSkill = {
       'We thanked the hosts for their __.|hospitality|hospital|hostility',
       'He spoke with great __ about whales.|enthusiasm|entrance|environment',
       'The two teams were in fierce __.|competition|composition|completion',
-      'The judge made a fair __.|decision|division|description',
+      'The judge made a fair __.|decision|direction|description',
     ], whys: [
       'A storm breaks and wrecks things, and this word means wrecking.',
       'Hosts welcome and look after guests, so guests thank them for that.',

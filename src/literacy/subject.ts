@@ -2,8 +2,9 @@
  * The subject picked after signing in, kept for this visit only (this browser tab) and for this person only. The games' server
  * is told separately (useSubjectSaved.ts).
  */
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { fetchLiteracyOpen } from '../data/literacy';
 
 export type Subject = 'maths' | 'literacy';
 
@@ -56,8 +57,10 @@ function readOpen(me: string): boolean {
 
 /** The home page's answer says whether this student's class has literacy open; the device remembers it for the next visit. */
 export function noteLiteracyOpen(me: string, open: boolean): void {
-  if (readOpen(me) === open) return;
+  const same = readOpen(me) === open;
+  if (same && openNow.has(me)) return;
   openNow.set(me, open);
+  if (same) return void watchers.forEach((changed) => changed());
   try {
     if (open) localStorage.setItem(OPEN_KEY + me, '1');
     else localStorage.removeItem(OPEN_KEY + me);
@@ -76,6 +79,25 @@ export function useLiteracyOpen(): boolean {
   const me = profile?.id;
   const student = useSyncExternalStore(watch, () => !!me && readOpen(me));
   return !!me && (profile.role === 'teacher' || student);
+}
+
+/**
+ * Do we know yet whether literacy is open to this person? The home page's answer says so. A page opened straight from a link
+ * (a QR code, a bookmark, a reload) asks once instead; without an answer, what the device remembers stands.
+ */
+export function useLiteracyKnown(): boolean {
+  const { profile } = useAuth();
+  const me = profile?.id;
+  const teacher = profile?.role === 'teacher';
+  const known = useSyncExternalStore(watch, () => !me || teacher || openNow.has(me));
+  useEffect(() => {
+    if (!me || known) return;
+    fetchLiteracyOpen().then(
+      (open) => openNow.has(me) || noteLiteracyOpen(me, open),
+      () => openNow.has(me) || noteLiteracyOpen(me, readOpen(me)),
+    );
+  }, [me, known]);
+  return known;
 }
 
 /** The subject any page is for: maths unless this person may use literacy and picked it. */

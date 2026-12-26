@@ -81,7 +81,7 @@ export const PREFIX_Y5: BankSkill = {
       'You pay before you go, and “pre” means before.',
       'The sandwiches were made before the picnic, and “pre” means before.',
     ] },
-    { id: 'means', ask: '', tip: 'Think of a word you know with this beginning, like submarine.', lines: [
+    { id: 'means', ask: '', tip: 'Think of a word you know with this beginning. What does that word mean?', lines: [
       'What does the beginning semi- mean?|half|under|many',
       'What does the beginning sub- mean?|under|half|before',
       'What does the beginning mis- mean?|wrongly|before|half',

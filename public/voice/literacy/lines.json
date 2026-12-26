@@ -3856,10 +3856,6 @@
   "text": "A greeting is the hello at the start of a letter. A diary tells about your days."
  },
  {
-  "slug": "a-greeting-says-hello-a-heading-names-a-part-look-for-days-or-page-numbers",
-  "text": "A greeting says hello. A heading names a part. Look for days or page numbers."
- },
- {
   "slug": "a-grey-blanket",
   "text": "a grey blanket."
  },
@@ -4396,12 +4392,12 @@
   "text": "A I."
  },
  {
-  "slug": "a-i-and-a-y-can-say-long-a-so-can-a-letter-e",
-  "text": "“A I” and “A Y” can say long “A”. So can “A”, letter, “E”."
+  "slug": "a-i-and-a-y-can-say-long-a-so-can-a-with-an-e-on-the-end-as-in-gate",
+  "text": "“A I” and “A Y” can say long “A”. So can “A” with an “E” on the end, as in gate."
  },
  {
-  "slug": "a-i-and-a-y-often-say-long-a-so-can-a-letter-e",
-  "text": "“A I” and “A Y” often say long “A”. So can “A”, letter, “E”."
+  "slug": "a-i-and-a-y-often-say-long-a-so-can-a-with-an-e-on-the-end-as-in-gate",
+  "text": "“A I” and “A Y” often say long “A”. So can “A” with an “E” on the end, as in gate."
  },
  {
   "slug": "a-i-g-h",
@@ -8398,10 +8394,6 @@
  {
   "slug": "a-short-walk-is-easy-so-the-writer-is-saying-you-can-use-the-bin",
   "text": "A short walk is easy, so the writer is saying you can use the bin."
- },
- {
-  "slug": "a-shout-or-a-big-feeling-like-joy-or-surprise-ends-with-an-exclamation-mark-say-it-out-loud",
-  "text": "A shout or a big feeling, like joy or surprise, ends with an exclamation mark. Say it out loud."
  },
  {
   "slug": "a-shout-to-buy-now",
@@ -28060,8 +28052,8 @@
   "text": "Dad bought chips."
  },
  {
-  "slug": "dad-bought-one-eggs-at-the-market",
-  "text": "“Dad bought one eggs at the market.”"
+  "slug": "dad-bought-six-egg-at-the-market",
+  "text": "“Dad bought six egg at the market.”"
  },
  {
   "slug": "dad-called-hop-in",
@@ -30380,10 +30372,6 @@
   "text": "“Don’t drop litter! Put it in the bin and help our beach.”"
  },
  {
-  "slug": "don-t-have",
-  "text": "don’t have."
- },
- {
   "slug": "don-t-judge-a-book-by-its-blank",
   "text": "“Don’t judge a book by its blank.”"
  },
@@ -31292,8 +31280,8 @@
   "text": "E W."
  },
  {
-  "slug": "e-w-and-u-e-can-say-o-o-like-in-dew-and-cue",
-  "text": "“E W” and “U E” can say “O O”, like in “dew” and “cue”."
+  "slug": "e-w-and-u-e-can-say-o-o-like-in-grew-and-blue",
+  "text": "“E W” and “U E” can say “O O”, like in “grew” and “blue”."
  },
  {
   "slug": "e-w-in-chew-sounds-like-u-in-flute",
@@ -31318,10 +31306,6 @@
  {
   "slug": "each",
   "text": "Each."
- },
- {
-  "slug": "each-answer-ends-with-a-quiet-letter",
-  "text": "Each answer ends with a quiet letter."
  },
  {
   "slug": "each-beat-ends-with-a-vowel-and-n-g-stays-together-ra-nga-ti-ra",
@@ -31414,10 +31398,6 @@
  {
   "slug": "each-line-names-a-part-and-ends-with-where-it-starts",
   "text": "Each line names a part and ends with where it starts."
- },
- {
-  "slug": "each-line-says-something-is-not-there-at-all-which-ending-means-that",
-  "text": "Each line says something is not there at all. Which ending means that?"
  },
  {
   "slug": "each-mark-has-a-job",
@@ -31594,10 +31574,6 @@
  {
   "slug": "each-word-begins-with-the-sound-at-the-start-of-sun",
   "text": "Each word begins with the sound at the start of sun."
- },
- {
-  "slug": "each-word-grew-from-an-older-word-could-a-quiet-letter-be-hiding-after-the-m-sound",
-  "text": "Each word grew from an older word. Could a quiet letter be hiding after the M sound?"
  },
  {
   "slug": "each-word-has-a-number-in-it-think-how-you-write-the-number-after-seven",
@@ -34036,6 +34012,10 @@
   "text": "Find that part and look at the clues near it. What would make that happen?"
  },
  {
+  "slug": "find-that-part-and-read-on-what-does-it-say-next",
+  "text": "Find that part and read on. What does it say next?"
+ },
+ {
   "slug": "find-that-part-listen-for-words-like-in-at-and-under",
   "text": "Find that part. Listen for words like in, at and under."
  },
@@ -34408,8 +34388,8 @@
   "text": "Find the right joining word for a person, thing or owner. A comma alone is not enough."
  },
  {
-  "slug": "find-the-root-then-think-what-the-other-part-adds-a-beginning-can-mean-more-than-one-thing",
-  "text": "Find the root. Then think what the other part adds. A beginning can mean more than one thing."
+  "slug": "find-the-root-then-think-what-the-other-part-adds",
+  "text": "Find the root. Then think what the other part adds."
  },
  {
   "slug": "find-the-sense-the-question-names-then-test-each-sentence",
@@ -34532,8 +34512,8 @@
   "text": "Find the word inside, then think about the letter before its “Y”."
  },
  {
-  "slug": "find-the-word-part-and-think-what-it-adds-un-can-undo",
-  "text": "Find the word part and think what it adds. “un” can undo."
+  "slug": "find-the-word-part-and-think-what-it-adds",
+  "text": "Find the word part and think what it adds."
  },
  {
   "slug": "find-the-word-someone-else-might-not-agree-with",
@@ -35358,10 +35338,6 @@
  {
   "slug": "floating-is-the-opposite-of-sinking",
   "text": "Floating is the opposite of sinking."
- },
- {
-  "slug": "flog",
-  "text": "flog."
  },
  {
   "slug": "flood",
@@ -36522,6 +36498,10 @@
  {
   "slug": "from-worried-to-proud",
   "text": "from worried to proud."
+ },
+ {
+  "slug": "frost",
+  "text": "frost."
  },
  {
   "slug": "frost-and-ice-are-cold-and-the-sun-makes-it-gleam",
@@ -46508,8 +46488,8 @@
   "text": "I G H."
  },
  {
-  "slug": "i-g-h-i-e-and-y-often-say-long-i-so-can-i-letter-e",
-  "text": "“I G H”, “I E” and “Y” often say long “i”. So can “i”, letter, “E”."
+  "slug": "i-g-h-i-e-and-y-often-say-long-i-so-can-i-with-an-e-on-the-end-as-in-time",
+  "text": "“I G H”, “I E” and “Y” often say long “i”. So can “i” with an “E” on the end, as in time."
  },
  {
   "slug": "i-g-h-in-high-sounds-like-i-in-kite",
@@ -50052,8 +50032,8 @@
   "text": "In a playscript, each line of talk begins with who says it."
  },
  {
-  "slug": "in-a-pond-algae-is-a-producer-that-small-creatures-eat",
-  "text": "In a pond, algae is a producer that small creatures eat."
+  "slug": "in-a-pond-algae-are-producers-that-small-creatures-eat",
+  "text": "In a pond, algae are producers that small creatures eat."
  },
  {
   "slug": "in-a-pot",
@@ -52424,6 +52404,10 @@
   "text": "Is something going wrong, has it been sorted out, or is this only naming the story?"
  },
  {
+  "slug": "is-something-not-there-at-all-which-ending-means-that",
+  "text": "Is something not there at all? Which ending means that?"
+ },
+ {
   "slug": "is-swimming",
   "text": "is swimming."
  },
@@ -53046,10 +53030,6 @@
  {
   "slug": "it-begins-with-sharp-edges-and-ends-as-smooth-as-a-lolly",
   "text": "It begins with sharp edges and ends as smooth as a lolly."
- },
- {
-  "slug": "it-being-night",
-  "text": "it being night."
  },
  {
   "slug": "it-belongs-to-everyone",
@@ -57082,6 +57062,10 @@
  {
   "slug": "it-says-please-use-the-wooden-path",
   "text": "It says Please use the wooden path."
+ },
+ {
+  "slug": "it-says-some-and-others",
+  "text": "It says “some” and “others”."
  },
  {
   "slug": "it-says-something-good-about-the-owners-that-the-writer-had-blamed",
@@ -63808,10 +63792,6 @@
   "text": "Listen for an R sound, then work out what comes before it."
  },
  {
-  "slug": "listen-for-clues-about-the-place-and-what-happens",
-  "text": "Listen for clues about the place and what happens."
- },
- {
   "slug": "listen-for-clues-the-sky-the-weather-what-people-do",
   "text": "Listen for clues: the sky, the weather, what people do."
  },
@@ -63894,6 +63874,10 @@
  {
   "slug": "listen-for-what-they-did",
   "text": "Listen for what they did."
+ },
+ {
+  "slug": "listen-for-what-this-person-does",
+  "text": "Listen for what this person does."
  },
  {
   "slug": "listen-for-who-says-what-they-think-or-feel",
@@ -64602,6 +64586,10 @@
  {
   "slug": "look-at-that-blank-shouted-kahu",
   "text": "“Look at that blank” shouted Kahu."
+ },
+ {
+  "slug": "look-at-that-part-again-what-job-does-it-do",
+  "text": "Look at that part again. What job does it do?"
  },
  {
   "slug": "look-at-that-rainbow",
@@ -68454,10 +68442,6 @@
  {
   "slug": "milk-is-blank",
   "text": "Milk is blank."
- },
- {
-  "slug": "milk-left",
-  "text": "milk left."
  },
  {
   "slug": "milk-the-cows",
@@ -72560,10 +72544,6 @@
   "text": "No ducks are there."
  },
  {
-  "slug": "no-f-is-written-two-groups-of-four-can-say-f-and-one-is-for-ha-ha-words-is-this-one-of-those",
-  "text": "No F is written. Two groups of four can say F, and one is for ha ha words. Is this one of those?"
- },
- {
   "slug": "no-faces-could-be-seen-so-it-was-not-clear",
   "text": "No faces could be seen, so it was not clear."
  },
@@ -73660,12 +73640,12 @@
   "text": "O O."
  },
  {
-  "slug": "o-o-e-w-and-u-e-can-sound-as-in-food-so-can-u-in-rude",
-  "text": "“O O”, “E W” and “U E” can sound as in food. So can “U” in rude."
+  "slug": "o-o-e-w-and-u-e-can-sound-alike-so-can-u-in-rude",
+  "text": "“O O”, “E W” and “U E” can sound alike. So can “U” in rude."
  },
  {
-  "slug": "o-o-e-w-u-e-and-u-letter-e-can-sound-alike",
-  "text": "“O O”, “E W”, “U E” and “U”, letter, “E” can sound alike."
+  "slug": "o-o-e-w-and-u-e-can-sound-as-in-food-so-can-u-in-rude",
+  "text": "“O O”, “E W” and “U E” can sound as in food. So can “U” in rude."
  },
  {
   "slug": "o-o-in-boot-sounds-like-u-e-in-glue",
@@ -75646,10 +75626,6 @@
  {
   "slug": "only-one-vowel-sounds-like-o",
   "text": "Only one vowel sounds like O."
- },
- {
-  "slug": "only-one-was-bought-so-it-should-be-egg",
-  "text": "Only one was bought, so it should be “egg”."
  },
  {
   "slug": "only-one-word-has-a-long-a-say-each-one",
@@ -82664,8 +82640,8 @@
   "text": "Read the words around it. What idea or feeling is there, even if nobody spells it out?"
  },
  {
-  "slug": "read-the-words-at-the-top-which-one-word-means-that",
-  "text": "Read the words at the top. Which one word means that?"
+  "slug": "read-the-words-at-the-top-which-one-means-the-same",
+  "text": "Read the words at the top. Which one means the same?"
  },
  {
   "slug": "read-the-words-being-said-would-that-voice-be-loud-soft-happy-cross-or-tired",
@@ -85724,6 +85700,10 @@
   "text": "Say “It is” with each word. What does it tell you?"
  },
  {
+  "slug": "say-it-out-loud-is-it-telling-asking-or-a-big-feeling",
+  "text": "Say it out loud. Is it telling, asking or a big feeling?"
+ },
+ {
   "slug": "say-it-slowly-and-clap",
   "text": "Say it slowly and clap."
  },
@@ -85754,6 +85734,10 @@
  {
   "slug": "say-it-slowly-which-word-is-the-last-one-of-the-first-idea",
   "text": "Say it slowly. Which word is the last one of the first idea?"
+ },
+ {
+  "slug": "say-it-the-way-the-person-would-how-do-they-feel",
+  "text": "Say it the way the person would. How do they feel?"
  },
  {
   "slug": "say-it-the-way-you-do-when-talking-not-sounding-out-which-letter-has-no-sound",
@@ -85924,8 +85908,8 @@
   "text": "Say the name. Where have you seen that letter?"
  },
  {
-  "slug": "say-the-name-you-heard-is-it-in-your-name",
-  "text": "Say the name you heard. Is it in your name?"
+  "slug": "say-the-name-you-heard-look-at-each-letter-slowly",
+  "text": "Say the name you heard. Look at each letter slowly."
  },
  {
   "slug": "say-the-name-you-heard-some-look-alike-so-go-slowly",
@@ -85946,6 +85930,10 @@
  {
   "slug": "say-the-opposite",
   "text": "say the opposite."
+ },
+ {
+  "slug": "say-the-party-was-great",
+  "text": "say the party was great."
  },
  {
   "slug": "say-the-point-in-the-question-in-text-a-find-what-happens-or-is-said-that-fits-it",
@@ -86006,6 +85994,10 @@
  {
   "slug": "say-the-thing-check-every-sound-start-middle-and-end",
   "text": "Say the thing. Check every sound: start, middle and end."
+ },
+ {
+  "slug": "say-the-thing-does-its-vowel-say-its-name",
+  "text": "Say the thing. Does its vowel say its name?"
  },
  {
   "slug": "say-the-thing-find-the-word-with-those-sounds",
@@ -86132,6 +86124,10 @@
   "text": "Say the word slowly, the way you usually hear it. Listen to the part you are asked about."
  },
  {
+  "slug": "say-the-word-slowly-think-how-you-spell-haunted",
+  "text": "Say the word slowly. Think how you spell haunted."
+ },
+ {
   "slug": "say-the-word-slowly-what-comes-last",
   "text": "Say the word slowly. What comes last?"
  },
@@ -86206,6 +86202,10 @@
  {
   "slug": "say-the-word-you-hear",
   "text": "Say the word you hear."
+ },
+ {
+  "slug": "say-the-word-you-hear-an-m-sound-could-a-quiet-letter-be-hiding-after-it",
+  "text": "Say the word. You hear an M sound. Could a quiet letter be hiding after it?"
  },
  {
   "slug": "say-the-word-you-hear-then-each-word-listen-to-the-vowel-sound",
@@ -90468,6 +90468,10 @@
   "text": "“Six of our seven parks” is a fact that can be counted and checked."
  },
  {
+  "slug": "six-of-them-means-more-than-one-so-it-should-be-eggs",
+  "text": "Six of them means more than one, so it should be “eggs”."
+ },
+ {
   "slug": "six-older-shops-have-closed",
   "text": "Six older shops have closed."
  },
@@ -94408,8 +94412,8 @@
   "text": "“stopped to look”."
  },
  {
-  "slug": "stopping-ends-in-ing-the-bus-is-still-there",
-  "text": "Stopping ends in “ing”. The bus is still there."
+  "slug": "stopping-ends-in-ing-so-it-s-not-done-yet",
+  "text": "Stopping ends in “ing”, so it’s not done yet."
  },
  {
   "slug": "stopping-floods-comes-first-saving-paper-next-and-a-logo-last",
@@ -96832,10 +96836,6 @@
   "text": "tell again."
  },
  {
-  "slug": "tell-him-about-the-party",
-  "text": "tell him about the party."
- },
- {
   "slug": "tell-me-about-your-trip",
   "text": "Tell me about your trip."
  },
@@ -97626,6 +97626,10 @@
  {
   "slug": "that-it-is-for-sale",
   "text": "that it is for sale."
+ },
+ {
+  "slug": "that-it-is-mia",
+  "text": "that it is Mia."
  },
  {
   "slug": "that-it-is-tia",
@@ -100152,8 +100156,8 @@
   "text": "The bus is stopping at our gate."
  },
  {
-  "slug": "the-bus-is-stopping-has-the-bus-gone-past",
-  "text": "“The bus is stopping.” Has the bus gone past?"
+  "slug": "the-bus-is-stopping-has-the-bus-stopped-yet",
+  "text": "“The bus is stopping.” Has the bus stopped yet?"
  },
  {
   "slug": "the-bus-is-very-late",
@@ -102868,10 +102872,6 @@
   "text": "The exclamation mark makes it louder and stronger."
  },
  {
-  "slug": "the-exclamation-mark-shows-a-big-feeling",
-  "text": "The exclamation mark shows a big feeling."
- },
- {
   "slug": "the-exclamation-mark-shows-the-bigger-feeling",
   "text": "The exclamation mark shows the bigger feeling."
  },
@@ -103884,6 +103884,10 @@
   "text": "The gap comes after “C”. Which ending usually follows it in words you know?"
  },
  {
+  "slug": "the-gap-has-a-silent-g-h-think-of-ought-as-in-you-ought-to-go",
+  "text": "The gap has a silent “G H”. Think of ought, as in you ought to go."
+ },
+ {
   "slug": "the-gap-helps-the-reader-see-that-the-time-has-moved-on-to-night",
   "text": "The gap helps the reader see that the time has moved on to night."
  },
@@ -103902,14 +103906,6 @@
  {
   "slug": "the-gap-needs-a-word-for-the-reason-the-study-was-done",
   "text": "The gap needs a word for the reason the study was done."
- },
- {
-  "slug": "the-gap-says-or-it-starts-like-the-first-sound-in-august-and-has-a-silent-g-h",
-  "text": "The gap says or. It starts like the first sound in August, and has a silent “G H”."
- },
- {
-  "slug": "the-gap-says-or-then-t-think-of-ought-as-in-you-ought-to-go",
-  "text": "The gap says or, then T. Think of ought, as in you ought to go."
  },
  {
   "slug": "the-gap-sounds-like-the-end-of-bee-think-how-you-spell-the-middle-of-chief",
@@ -103936,12 +103932,8 @@
   "text": "The gap sounds like the end of half, but has no “F” in it. Picture the word for a ha ha sound."
  },
  {
-  "slug": "the-gap-sounds-like-the-word-or-think-how-you-spell-haunted",
-  "text": "The gap sounds like the word or. Think how you spell haunted."
- },
- {
-  "slug": "the-gap-sounds-like-the-word-or-with-a-t-after-it-think-how-you-spell-fought",
-  "text": "The gap sounds like the word or, with a “T” after it. Think how you spell fought."
+  "slug": "the-gap-starts-like-august-and-has-a-silent-g-h",
+  "text": "The gap starts like August, and has a silent “G H”."
  },
  {
   "slug": "the-gap-tells-how-he-left-it-he-did-not-remember-it",
@@ -115032,10 +115024,6 @@
   "text": "The words show there is none of something, and “less” means without."
  },
  {
-  "slug": "the-words-some-and-others",
-  "text": "the words “some” and “others”."
- },
- {
   "slug": "the-words-start-over-tell-you-to-go-to-the-beginning",
   "text": "The words “start over” tell you to go to the beginning."
  },
@@ -115924,6 +115912,10 @@
   "text": "There is no one to talk to."
  },
  {
+  "slug": "there-is-no-r-in-this-word-think-how-you-spell-fought",
+  "text": "There is no “R” in this word. Think how you spell fought."
+ },
+ {
   "slug": "there-is-no-room-for-more-the-net-is-full",
   "text": "There is no room for more. The net is full."
  },
@@ -116242,10 +116234,6 @@
  {
   "slug": "these-vines-yield-grapes",
   "text": "These vines yield grapes."
- },
- {
-  "slug": "these-words-are-about-how-heavy-something-is",
-  "text": "These words are about how heavy something is."
  },
  {
   "slug": "these-words-are-outside-the-speech-marks",
@@ -118032,8 +118020,8 @@
   "text": "Think of a word you know that starts the same way."
  },
  {
-  "slug": "think-of-a-word-you-know-with-this-beginning-like-submarine",
-  "text": "Think of a word you know with this beginning, like submarine."
+  "slug": "think-of-a-word-you-know-with-this-beginning-what-does-that-word-mean",
+  "text": "Think of a word you know with this beginning. What does that word mean?"
  },
  {
   "slug": "think-of-an-ant-or-a-grain-of-rice",
@@ -118226,10 +118214,6 @@
  {
   "slug": "think-of-words-like-ankle-and-maple-these-words-belong-with-them",
   "text": "Think of words like “ankle” and “maple”. These words belong with them."
- },
- {
-  "slug": "think-of-words-like-half-folk-and-thistle-they-hide-a-letter-in-the-same-way",
-  "text": "Think of words like half, folk and thistle. They hide a letter in the same way."
  },
  {
   "slug": "think-of-words-with-quiet-letters-like-reign-and-hour-which-letter-fits-this-one",
@@ -118764,6 +118748,10 @@
   "text": "This letter is quiet. A related word, or a word inside, often gives it away."
  },
  {
+  "slug": "this-letter-is-quiet-is-the-word-like-half-or-like-thistle",
+  "text": "This letter is quiet. Is the word like half, or like thistle?"
+ },
+ {
   "slug": "this-line-is-said-at-the-start-in-the-middle-and-near-the-end",
   "text": "This line is said at the start, in the middle and near the end."
  },
@@ -118994,6 +118982,10 @@
  {
   "slug": "this-word-has-a-w-before-the-l-like-shawl",
   "text": "This word has “A W” before the “L”, like shawl."
+ },
+ {
+  "slug": "this-word-is-about-how-heavy-something-is",
+  "text": "This word is about how heavy something is."
  },
  {
   "slug": "this-word-is-built-on-the-number-after-seven-so-it-keeps-that-number-s-spelling-e-i-g-h",
@@ -122892,8 +122884,8 @@
   "text": "to teach a game."
  },
  {
-  "slug": "to-teach-it-gives-facts",
-  "text": "To teach: it gives facts."
+  "slug": "to-teach-it-gives-facts-or-steps-for-how-to-do-something",
+  "text": "To teach: it gives facts, or steps for how to do something."
  },
  {
   "slug": "to-teach-people-a-game",
@@ -128840,6 +128832,10 @@
   "text": "We drove blank a tunnel."
  },
  {
+  "slug": "we-drove-bluey-our-old-van-to-the-lake-which-words-tell-you-what-bluey-is",
+  "text": "“We drove Bluey, our old van, to the lake.” Which words tell you what Bluey is?"
+ },
+ {
   "slug": "we-drove-out-into-the-country",
   "text": "We drove out into the country."
  },
@@ -130110,10 +130106,6 @@
  {
   "slug": "we-ride-our-bikes-on-the-road",
   "text": "We ride our bikes on the road."
- },
- {
-  "slug": "we-rode-bluey-our-old-van-to-the-lake-which-words-tell-you-what-bluey-is",
-  "text": "“We rode Bluey, our old van, to the lake.” Which words tell you what Bluey is?"
  },
  {
   "slug": "we-rowed-our-little-boat-and-hoped-that-it-would-blank",
@@ -133760,10 +133752,6 @@
   "text": "What does the word “Meanwhile” do?"
  },
  {
-  "slug": "what-does-the-word-or-phrase-mean",
-  "text": "What does the word or phrase mean?"
- },
- {
   "slug": "what-does-the-word-so-signal-at-the-start-of-paragraph-three",
   "text": "What does the word “So” signal at the start of paragraph three?"
  },
@@ -135048,10 +135036,6 @@
   "text": "What job do the clock times do?"
  },
  {
-  "slug": "what-job-do-the-linking-words-do",
-  "text": "What job do the linking words do?"
- },
- {
   "slug": "what-job-do-the-short-lines-such-as-dangers-do",
   "text": "What job do the short lines such as “Dangers” do?"
  },
@@ -135240,8 +135224,8 @@
   "text": "What might Eru do when he gets there?"
  },
  {
-  "slug": "what-might-eru-use-when-he-gets-out",
-  "text": "What might Eru use when he gets out?"
+  "slug": "what-might-eru-use-after-his-swim",
+  "text": "What might Eru use after his swim?"
  },
  {
   "slug": "what-might-happen-next",
@@ -136034,10 +136018,6 @@
  {
   "slug": "what-would-give-you-a-fairer-idea-of-this-cafe",
   "text": "What would give you a fairer idea of this café?"
- },
- {
-  "slug": "what-would-go-wrong-if-nobody-did-this",
-  "text": "What would go wrong if nobody did this?"
  },
  {
   "slug": "what-would-help-it-do-its-job-better",
@@ -138472,6 +138452,10 @@
   "text": "Which mark fits best at the end?"
  },
  {
+  "slug": "which-mark-fits-in-the-gap",
+  "text": "Which mark fits in the gap?"
+ },
+ {
   "slug": "which-mark-fits-the-gap",
   "text": "Which mark fits the gap?"
  },
@@ -138494,10 +138478,6 @@
  {
   "slug": "which-mark-splits-up-the-things-in-a-list",
   "text": "Which mark splits up the things in a list?"
- },
- {
-  "slug": "which-marks-fit-in-the-gap",
-  "text": "Which marks fit in the gap?"
  },
  {
   "slug": "which-marks-go-around-spoken-words",
@@ -139308,6 +139288,10 @@
   "text": "Which one means the web of one spider?"
  },
  {
+  "slug": "which-one-means-this",
+  "text": "Which one means this?"
+ },
+ {
   "slug": "which-one-means-you-could-hardly-lift-your-arms-or-stand-up",
   "text": "Which one means you could hardly lift your arms or stand up?"
  },
@@ -139342,10 +139326,6 @@
  {
   "slug": "which-one-needs-fixing",
   "text": "Which one needs fixing?"
- },
- {
-  "slug": "which-one-opens-with-an-action-to-hook-the-reader",
-  "text": "Which one opens with an action to hook the reader?"
  },
  {
   "slug": "which-one-paints-a-picture-by-comparing",
@@ -139690,6 +139670,10 @@
  {
   "slug": "which-one-starts-every-word-the-same-way",
   "text": "Which one starts every word the same way?"
+ },
+ {
+  "slug": "which-one-starts-with-an-action-word",
+  "text": "Which one starts with an action word?"
  },
  {
   "slug": "which-one-states-an-idea-and-backs-it-up",
@@ -143318,14 +143302,6 @@
  {
   "slug": "which-words-do-not-help-to-show-that-uncle-rob-has-no-fish",
   "text": "Which words do not help to show that Uncle Rob has no fish?"
- },
- {
-  "slug": "which-words-do-that-job",
-  "text": "Which words do that job?"
- },
- {
-  "slug": "which-words-do-this-job",
-  "text": "Which words do this job?"
  },
  {
   "slug": "which-words-finish-the-sentence",
@@ -149554,6 +149530,10 @@
  {
   "slug": "you-hear-a-word-which-is-its-second-beat",
   "text": "You hear a word. Which is its second beat?"
+ },
+ {
+  "slug": "you-hear-an-f-but-no-f-is-written-a-u-g-h-is-in-the-ha-ha-word-is-this-that-word",
+  "text": "You hear an F, but no F is written. “A U G H” is in the ha ha word. Is this that word?"
  },
  {
   "slug": "you-hear-an-s-sound-look-at-the-letter-after-the-gap",
