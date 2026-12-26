@@ -8,7 +8,7 @@ import { newStats, type FactAnswer, type FactStats } from '../maths/leitner';
 import { newMemory, pickFromPools, scheduleRepeat, type Pools, type SessionMemory } from '../maths/selector';
 import type { AnswerResult, Question, QuestionContext, SkillPack } from '../maths/skillPack';
 import { BANK } from './bank';
-import { readLine, type BankSkill, type BankType } from './bank/bank';
+import { readLine, readText, type BankSkill, type BankType } from './bank/bank';
 import { fillGap, GAP, isLiteracyKey, literacyFact } from './show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId } from './skills';
 
@@ -36,7 +36,8 @@ export function literacyQuestion(key: string, line: number, random: () => number
   const found = FOUND.get(key);
   if (!found) throw new Error(`literacy: no question type "${key}"`);
   const { skill, type } = found;
-  const { text, right, wrong } = readLine(type.lines[line]);
+  const { text: whole, right, wrong } = readLine(type.lines[line]);
+  const { passage, question: text } = readText(skill, whole);
   const labels = shuffled([right, ...wrong], random);
   const heard = fillGap(text, type.sound && !type.quiet ? right : 'blank') ?? text;
   return {
@@ -51,6 +52,7 @@ export function literacyQuestion(key: string, line: number, random: () => number
     choices: labels.map((_, i) => i),
     choiceLabels: labels,
     literacy: {
+      ...(passage ? { passage } : {}),
       say: [heard, ...(type.ask ? [type.ask] : []), ...(type.sound || type.quiet ? [] : labels.map((l) => (/[.?!]$/.test(l) ? l : `${l}.`)))],
       help: { title: skill.help.title, steps: [...skill.help.steps, type.tip] },
     },

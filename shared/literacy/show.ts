@@ -12,6 +12,8 @@ export const isLiteracyKey = (key: string | undefined): boolean => !!key && LITE
 export const literacySkillOf = (key: string): string | null => LITERACY_KEY.exec(key)?.[1] ?? null;
 
 export interface LiteracyShow {
+  /** A short text to read first, a line or paragraph each; the question is then about it. */
+  passage?: string[];
   /** What Hear it says, line by line. */
   say: string[];
   /** Its Help me card: how to work it out, never the answer. */

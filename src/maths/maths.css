@@ -240,6 +240,26 @@
   text-align: center;
   text-wrap: balance;
 }
+/* A short text to read, above the question about it. */
+.question__passage {
+  margin: 6px 0 10px;
+  padding: 10px 14px;
+  border-left: 5px solid #f5b800;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  font-size: 1.08rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.question__passage p {
+  margin: 0;
+}
+.question__passage p + p {
+  margin-top: 0.35em;
+}
+.question__sentence[data-about-text] {
+  font-size: 1.25rem;
+}
 .question__gapword {
   white-space: nowrap;
 }
@@ -456,6 +476,10 @@
   font-weight: 800;
   letter-spacing: -0.01em;
   padding: 6px 6px 6px 30px;
+}
+/* The very longest sentences (28 to 30 letters) still stay on one line at 360px. */
+.question__choices--tight .question__choice {
+  font-size: 0.95rem;
 }
 /* A long word or number list gets the whole row, so it fits a phone (ladder phone check, 5 Dec 2026). */
 .question__choices--one {

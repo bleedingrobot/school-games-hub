@@ -9,7 +9,7 @@ import { markQuestion, otherSubject, publicQuestion, seededRandom } from '../mat
 import { isFocusKey } from '../maths/focus';
 import type { FactStats } from '../maths/leitner';
 import { BANK } from './bank';
-import { readLine } from './bank/bank';
+import { readLine, readText } from './bank/bank';
 import { keyOf, literacyFocus, literacyQuestion } from './pack';
 import { GAP, isLiteracyKey } from './show';
 import readingIds from '../report/reading-item-ids.json';
@@ -33,7 +33,11 @@ it('has a full, well-formed set of questions for every skill on the literacy lad
       if (!isLiteracyKey(keyOf(id, type.id))) wrongs.push(`${id}/${type.id}: bad id`);
       if (type.lines.length < 5) wrongs.push(`${id}/${type.id}: only ${type.lines.length} questions`);
       for (const line of type.lines) {
-        const { text, right, wrong } = readLine(line);
+        const { text: whole, right, wrong } = readLine(line);
+        const { passage, question: text } = readText(skill, whole);
+        // A short text fits a phone with its question; both limits are in docs/plans/ladder-reading/PLAN.md.
+        if (skill.texts && !passage) wrongs.push(`${id}/${type.id}: ${line} (no such text)`);
+        if (passage && passage.join(' ').length > 420) wrongs.push(`${id}/${type.id}: ${line} (its text is too long)`);
         const at = `${id}/${type.id}: ${line}`;
         const labels = [right, ...wrong];
         if (labels.length < 2 || labels.length > 4 || labels.some((l) => !l) || new Set(labels).size !== labels.length) wrongs.push(`${at} (choices)`);
@@ -69,7 +73,7 @@ it('marks every question, sends no answer or record to the browser, and never re
 it('climbs every ladder from its first skill, moves on when it ticks, and mixes in review and the next one', () => {
   const skills = (facts: FactStats[], seed: string) => {
     const counts: Record<string, number> = {};
-    for (let i = 0; i < 40; i++) for (const q of makeVisitQuestions(context(facts), seededRandom(`${seed}${i}`))) counts[q.skill] = (counts[q.skill] ?? 0) + 1;
+    for (let i = 0; i < 120; i++) for (const q of makeVisitQuestions(context(facts), seededRandom(`${seed}${i}`))) counts[q.skill] = (counts[q.skill] ?? 0) + 1;
     return counts;
   };
   const ladders = LITERACY_LADDERS.map((l) => LITERACY_SKILLS.filter((s) => ladderOf(s) === l.id).map((s) => s.id)).filter((l) => l.length);
