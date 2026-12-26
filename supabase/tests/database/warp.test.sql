@@ -4,7 +4,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(85);
+select plan(99);
 
 select setval(pg_get_serial_sequence('public.schools', 'id'), 1);
 insert into public.schools (name) values ('Other School');
@@ -113,6 +113,34 @@ select is(public.warp_join(pg_temp.code('Tui')) ->> 'status', 'joined', 'typing 
 select pg_temp.reset();
 select is((select group_id from public.class_group_members where student_id = pg_temp.uid(104)), pg_temp.klass('Tui'), 'swaps the group');
 select is((select count(*)::int from public.class_group_members where student_id = pg_temp.uid(104)), 1, '(one group a class)');
+
+-- ---- Literacy groups sit beside maths groups ----
+select pg_temp.as(201);
+insert into pg_temp.made values ('LitKea', public.teacher_create_group(pg_temp.klass('A'), 'Kea', 'literacy'));
+insert into pg_temp.made values ('LitTui', public.teacher_create_group(pg_temp.klass('A'), 'Tui', 'literacy'));
+select throws_ok(format('select public.teacher_create_group(%L, %L, %L)', pg_temp.klass('A'), 'Kea', 'literacy'), '22023', null, 'one literacy group of a name');
+select throws_ok(format('select public.teacher_create_group(%L, %L, %L)', pg_temp.klass('A'), 'Moa', 'art'), '22023', null, 'only maths or literacy');
+select throws_ok(format('select public.teacher_rename_group(%L, %L)', pg_temp.klass('LitKea'), 'Tui'), '22023', null, 'nor by renaming');
+select pg_temp.as(104);
+select is(public.warp_join(pg_temp.code('LitTui')) ->> 'status', 'joined', 'a literacy group''s code');
+select is(public.my_class() ->> 'groupName', 'Tui', '...leaves the maths group alone');
+select is(public.my_class() ->> 'literacyGroupName', null, '...and is not shown while literacy is closed to the class');
+select pg_temp.as(201);
+select lives_ok(format('select public.teacher_set_group_member(%L, %L, true)', pg_temp.klass('LitKea'), pg_temp.uid(104)), 'the teacher changes their literacy group');
+select is((select m ->> 'group' || '/' || (m ->> 'literacyGroup') from jsonb_array_elements(public.teacher_class_detail(pg_temp.klass('A')) -> 'members') m
+           where m ->> 'id' = pg_temp.uid(104)::text), 'Tui/Kea', 'the class page shows one group of each');
+select pg_temp.reset();
+select is((select count(*)::int from public.class_group_members where student_id = pg_temp.uid(104)), 2, '(one maths, one literacy)');
+select pg_temp.as(201);
+select throws_ok(format('select public.teacher_set_maths_focus(%L, %L, array[%L]::uuid[], array[%L], false, %L)', pg_temp.klass('A'), 'group', pg_temp.klass('LitKea'), 'times-2', 'week'),
+  '22023', null, 'a maths focus is not for a literacy group');
+select lives_ok(format('select public.teacher_set_maths_focus(%L, %L, array[%L]::uuid[], array[%L], false, %L)', pg_temp.klass('A'), 'group', pg_temp.klass('LitKea'), 'lit-sentence-kinds', 'week'),
+  'a literacy focus is');
+select pg_temp.reset();
+select is(public.literacy_focus_of(pg_temp.uid(104)) ->> 'source', 'teacher-group', '...and its students get it');
+select is(public.maths_focus_of(pg_temp.uid(104)) ->> 'source', 'auto', '...with their maths as it was');
+select pg_temp.as(201);
+select lives_ok(format('select public.teacher_set_group_member(%L, %L, false)', pg_temp.klass('LitKea'), pg_temp.uid(104)), 'out of the literacy group again');
 select pg_temp.as(104);
 select is(public.warp_preview(pg_temp.code('Tui')) ->> 'leaving', null, 'and does not ask about leaving, as they stay in the same class');
 select pg_temp.as(201);

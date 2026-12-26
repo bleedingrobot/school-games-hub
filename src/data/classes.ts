@@ -4,6 +4,7 @@
  * name back after typing a code that works.
  */
 import { normaliseCode } from '../../shared/gameCode';
+import type { Subject } from '../literacy/subject';
 import { supabase } from '../lib/supabase';
 import { FriendlyError } from './profile';
 
@@ -32,13 +33,18 @@ export interface ClassMember {
   avatar: unknown;
   hidden: boolean;
   joinedAt: string;
+  /** Their maths group. */
   group: string | null;
   groupId?: string | null;
+  literacyGroup?: string | null;
+  literacyGroupId?: string | null;
 }
 
 export interface ClassGroup {
   id: string;
   name: string;
+  /** Missing means maths. */
+  subject?: Subject;
   warpCode: string;
   warpMode: WarpMode;
   members: number;
@@ -56,6 +62,14 @@ export interface ClassDetail {
   groups: ClassGroup[];
   teachers: { id: string; name: string; realName: string | null }[];
 }
+
+/** The class's groups for one subject. */
+export const groupsFor = (detail: Pick<ClassDetail, 'groups'>, subject: Subject): ClassGroup[] =>
+  detail.groups.filter((g) => (g.subject ?? 'maths') === subject);
+
+/** A student's group for one subject: they can be in one of each. */
+export const groupOf = (m: ClassMember, subject: Subject): { id: string | null; name: string | null } =>
+  subject === 'maths' ? { id: m.groupId ?? null, name: m.group } : { id: m.literacyGroupId ?? null, name: m.literacyGroup ?? null };
 
 export interface UnassignedStudent {
   id: string;
@@ -137,8 +151,8 @@ export async function updateClass(id: string, name: string, year: number, level:
   if (error) fail(error, 'We couldn’t rename that class.');
 }
 
-export async function createGroup(classId: string, name: string): Promise<string> {
-  const { data, error } = await supabase.rpc('teacher_create_group', { target: classId, group_name: name });
+export async function createGroup(classId: string, name: string, subject: Subject): Promise<string> {
+  const { data, error } = await supabase.rpc('teacher_create_group', { target: classId, group_name: name, group_subject: subject });
   if (error || !data) fail(error ?? {}, 'We couldn’t make that group.');
   return data as string;
 }
@@ -153,7 +167,7 @@ export async function deleteGroup(groupId: string): Promise<void> {
   if (error) fail(error, 'We couldn’t delete that group.');
 }
 
-/** Puts a student in a group of their class (leaving the group they were in), or takes them out of it. */
+/** Puts a student in a group of their class (leaving the group of that subject they were in), or takes them out of it. */
 export async function setGroupMember(groupId: string, student: string, member: boolean): Promise<void> {
   const { error } = await supabase.rpc('teacher_set_group_member', { target: groupId, student, member });
   if (error) fail(error, 'We couldn’t change that group.');
@@ -258,6 +272,8 @@ export type WarpResult =
 export interface MyClass {
   className: string | null;
   groupName: string | null;
+  /** Only when literacy is open to me. */
+  literacyGroupName?: string | null;
   waitingFor: string | null;
 }
 
@@ -292,7 +308,7 @@ export async function fetchMyClass(): Promise<MyClass> {
 /** What my_class() said (null for someone outside a school). */
 export function myClassFrom(data: unknown): MyClass {
   const row = (data ?? {}) as Partial<MyClass>;
-  return { className: row.className ?? null, groupName: row.groupName ?? null, waitingFor: row.waitingFor ?? null };
+  return { className: row.className ?? null, groupName: row.groupName ?? null, literacyGroupName: row.literacyGroupName ?? null, waitingFor: row.waitingFor ?? null };
 }
 
 export async function cancelWarpRequest(): Promise<void> {

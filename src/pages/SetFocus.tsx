@@ -8,6 +8,8 @@ import { useSearchParams } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import {
   fetchClassDetail,
+  groupOf,
+  groupsFor,
   type ClassDetail,
   type ClassSummary,
 } from "../data/classes";
@@ -385,6 +387,7 @@ function NewFocus({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
+  const groups = groupsFor(detail, subject);
   const targets =
     scope === "group"
       ? group
@@ -403,7 +406,7 @@ function NewFocus({
   function who(): string {
     if (scope === "class") return "the whole class";
     if (scope === "group")
-      return `the ${detail.groups.find((g) => g.id === group)?.name ?? ""} group`;
+      return `the ${groups.find((g) => g.id === group)?.name ?? ""} group`;
     return `${students.size} student${students.size === 1 ? "" : "s"}`;
   }
 
@@ -459,11 +462,11 @@ function NewFocus({
                 name="focus-scope"
                 checked={scope === "group"}
                 onChange={() => setScope("group")}
-                disabled={detail.groups.length === 0}
+                disabled={groups.length === 0}
               />{" "}
               A group
-              {detail.groups.length === 0 &&
-                " (make a group on Class set-up first)"}
+              {groups.length === 0 &&
+                ` (make a ${subject} group on Class set-up first)`}
             </label>
             <label>
               <input
@@ -481,7 +484,7 @@ function NewFocus({
               <span>Group</span>
               <select value={group} onChange={(e) => setGroup(e.target.value)}>
                 <option value="">Pick a group…</option>
-                {detail.groups.map((g) => (
+                {groups.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name} ({g.members})
                   </option>
@@ -505,7 +508,7 @@ function NewFocus({
                       }}
                     />{" "}
                     {m.name}
-                    {m.group && <span className="tag">{m.group}</span>}
+                    {groupOf(m, subject).name && <span className="tag">{groupOf(m, subject).name}</span>}
                   </label>
                 </li>
               ))}

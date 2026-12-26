@@ -30,12 +30,14 @@ const PEOPLE: [string, string, string | null][] = [
 const GROUP_OF: Record<string, string> = { s1: 'g1', s2: 'g1', s3: 'g1', s4: 'g1', s5: 'g2', s6: 'g2', s7: 'g2', s8: 'g2' };
 const avatar = (n: number) => ({ kind: ['cat', 'dog', 'fox', 'owl'][n % 4], bg: ['#9b6bff', '#ff9b6b', '#6bd6ff', '#6bff9b'][n % 4] });
 const GROUPS = [
-  { id: 'g1', name: 'Kea', warpCode: 'TQ7HX', warpMode: 'ask', members: 4 },
-  { id: 'g2', name: 'Tūī', warpCode: 'DW3NR', warpMode: 'ask', members: 4 },
+  { id: 'g1', name: 'Kea', warpCode: 'TQ7HX', warpMode: 'ask', members: 4, subject: 'maths' },
+  { id: 'g2', name: 'Tūī', warpCode: 'DW3NR', warpMode: 'ask', members: 4, subject: 'maths' },
+  { id: 'g3', name: 'Kea', warpCode: 'MJ6PX', warpMode: 'off', members: 2, subject: 'literacy' },
 ];
 const members = PEOPLE.map(([id, name, real], i) => ({
   id, name, realName: real, avatar: avatar(i), hidden: false, joinedAt: ago(60 * 24 * (40 - i)),
   group: GROUP_OF[id] ? (GROUP_OF[id] === 'g1' ? 'Kea' : 'Tūī') : null, groupId: GROUP_OF[id] ?? null,
+  literacyGroup: i > 7 ? 'Kea' : null, literacyGroupId: i > 7 ? 'g3' : null,
 }));
 const AUTO = { source: 'auto', skills: [], onlyThese: false, endsAt: null, canChoose: true, own: null, ladder: { on: true, placed: 'done', placement: 'facts-10', furthest: null } };
 const classDetail = {

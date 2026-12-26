@@ -127,7 +127,8 @@ export function ClassWarp() {
     }
   }
 
-  const where = mine?.className ? `${mine.className}${mine.groupName ? `, ${mine.groupName}` : ''}` : null;
+  const groups = [mine?.groupName, mine?.literacyGroupName && `${mine.literacyGroupName} (literacy)`].filter(Boolean);
+  const where = mine?.className ? [mine.className, ...groups].join(', ') : null;
 
   return (
     <div className="warp">

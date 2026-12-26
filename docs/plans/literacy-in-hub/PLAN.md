@@ -35,6 +35,13 @@ One of everything. Only each student's literacy level and results stay apart fro
 
 7. **Century Club** asks literacy too, in the same daily 100 (docs/plans/ladder-100/PLAN.md, "Literacy").
 
+## Groups
+
+Class set-up makes maths groups and literacy groups (27 Dec 2026): the same tables, codes and screens, with `class_groups.subject`. A student is in
+at most one group of each subject, and both subjects may use the same name. A focus is only for a group of its own subject; videos are for maths
+groups. Screens ask `groupsFor` and `groupOf` (`src/data/classes.ts`). `group` in `teacher_class_detail` and `groupName` in `my_class` are the maths
+one; a student sees their literacy group's name only once literacy is open to them.
+
 ## Try a game with literacy questions
 
 `PREVIEW=<id> PREVIEW_LITERACY=1 npx vite --config vite.game-preview.config.ts`
