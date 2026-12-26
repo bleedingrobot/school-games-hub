@@ -198,6 +198,7 @@ const base = fakeSupabase().supabase;
 const session = { user: { id: 'me' }, access_token: 'preview' };
 type Listener = (event: string, s: unknown) => void;
 
+const wordSaves = new Map<string, { stash: unknown; version: number; won: number }>();
 export const supabase = {
   ...base,
   rpc: (name: string, args?: Record<string, unknown>) => {
@@ -302,6 +303,17 @@ export const supabase = {
       const had = PUPIL === 'new' ? { achievements: 0, games: 0, trophies: 0 } : { achievements: 20, games: 6, trophies: 2 };
       const owned = AVATAR_ITEMS.filter((i) => 'n' in i.need && had[i.need.by] >= i.need.n).map(itemKey);
       return Promise.resolve({ data: { all: PUPIL === 'teacher', owned, fresh: owned.slice(-3), ...had }, error: null });
+    }
+    // The word games' saves, for as long as the page is open. A finished go wins one achievement.
+    if (name === 'my_word_game') return Promise.resolve({ data: wordSaves.get(String(args?.game)) ?? null, error: null });
+    if (name === 'save_word_game') {
+      const game = String(args?.game);
+      const old = wordSaves.get(game) ?? { version: 0, won: 0 };
+      if (args?.finished && !old.won)
+        unseenAchievements = [{ id: `${game}-first`, game, name: 'First go', emoji: '⭐', how: 'Finish your first go.', tier: 1, earnedAt: new Date().toISOString() }];
+      const next = { stash: args?.stash, version: old.version + 1, won: old.won || args?.finished ? 1 : 0 };
+      wordSaves.set(game, next);
+      return Promise.resolve({ data: { saved: true, version: next.version, won: next.won, counted: true }, error: null });
     }
     if (name === 'my_new_achievements') return Promise.resolve({ data: unseenAchievements, error: null });
     if (name === 'mark_my_achievements_seen') {

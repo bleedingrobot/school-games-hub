@@ -1,0 +1,208 @@
+{
+ "_from": "docs/bite-trophies-art/config.json. The four word games' trophies in bronze, silver and gold (style epic), and two home cards (style card). One try each, then weak ones repainted (picks.json).",
+ "game": "word-games",
+ "filename_prefix": "word-games/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "epic",
+ "seed_by": "name+style",
+ "styles": {
+  "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. ",
+  "card": "Bright flat storybook landscape painting for a children's game, clean rounded shapes, rich cheerful colours, soft light, no text. "
+ },
+ "inbox": "~/word-games-inbox/trophies",
+ "picks": "docs/word-games-art/picks.json",
+ "art_dir": "src",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "word-battle-trophy-bronze",
+   "prompt": "Close-up of a trophy: one big royal crown standing upright, with a round smiling monster mouth full of blunt teeth on the front of the crown and small round jewels on its points, on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-battle-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-battle-trophy-silver",
+   "prompt": "Close-up of a trophy: one big royal crown standing upright, with two simple round dark eyes and a friendly smiling monster mouth with a row of blunt square teeth on the front of the crown and small round jewels on its points, on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, smooth plain polished surfaces, no markings, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-battle-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-battle-trophy-gold",
+   "prompt": "Close-up of a trophy: one big royal crown standing upright, with a round smiling monster mouth full of blunt teeth on the front of the crown and small round jewels on its points, on a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-battle-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-factory-trophy-bronze",
+   "prompt": "Close-up of a trophy: one big chunky gear wheel standing upright like a coin, a solid flat disc with no holes and no spokes, with one raised five-pointed star in its centre, on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, smooth plain polished surfaces, no markings, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-factory-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-factory-trophy-silver",
+   "prompt": "Close-up of a trophy: one big chunky gear wheel standing upright like a coin, with a small round star shape in its centre, on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, smooth plain polished surfaces, no markings, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-factory-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-factory-trophy-gold",
+   "prompt": "Close-up of a trophy: one big chunky gear wheel standing upright like a coin, with a small round star shape in its centre, on a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-factory-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "mega-mech-trophy-bronze",
+   "prompt": "Close-up of a trophy: one big rounded shield standing upright, with a chunky robot fist in front of it and three small towers along the top edge, on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "mega-mech-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "mega-mech-trophy-silver",
+   "prompt": "Close-up of a trophy: one big rounded shield standing upright, with three small round castle towers with battlements standing in a row along its top edge, and a small chunky clenched robot fist, no arm, in the middle of the shield, four thick fingers in one row and a thumb, the fist all plain silver metal, on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, smooth plain polished surfaces, no markings, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "mega-mech-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "mega-mech-trophy-gold",
+   "prompt": "Close-up of a trophy: one big rounded shield standing upright, with three small round castle towers with battlements standing in a row along its top edge, and a small chunky clenched robot fist, no arm, in the middle of the shield, four thick fingers in one row and a thumb, the fist all plain gold metal, on a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "mega-mech-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-wizards-trophy-bronze",
+   "prompt": "Close-up of a trophy: one big eight-pointed star rising behind a small cosy cottage with a pointed roof, on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-wizards-trophy-bronze",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-wizards-trophy-silver",
+   "prompt": "Close-up of a trophy: one big eight-pointed star rising behind a small cosy cottage with a pointed roof, on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, smooth plain polished surfaces, no markings, all cast from the same metal, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-wizards-trophy-silver",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "word-wizards-trophy-gold",
+   "prompt": "Close-up of a trophy: one big eight-pointed star rising behind a small cosy cottage with a pointed roof, on a round stepped trophy stand with a plain smooth base, no writing, the cottage walls, roof, door and windows all cast in the same plain gold metal with no paint and no other colours, made of shining gold metal, smooth polished surfaces, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "style": "epic",
+   "folder": "avatar/art/trophies",
+   "file": "word-wizards-trophy-gold",
+   "max": 512,
+   "small": 160
+  },
+  {
+   "name": "home-word-wizards",
+   "prompt": "A wide valley of little cosy cottages split into night and morning. The left half is deep night: dark indigo sky full of stars, cottages asleep with dark blue unlit windows. The right half is golden sunrise: warm glowing sky, cottages with bright glowing gold windows. In the middle, on a hill close to us, a big round friendly owl in a purple star-covered wizard hat holds up a glowing wand, trails of sparkles drifting down to the houses. Wide landscape, calm sky at the top. No people, no text, no letters, no signs.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "card",
+   "file": "word-wizards"
+  },
+  {
+   "name": "home-spelling",
+   "prompt": "A cheerful buzzing bumblebee wearing a small teal scarf flying over a sunny meadow, carrying a big yellow pencil, a giant open blank notebook lying in the grass like a hill, flowers and round clouds, teal and purple hills far behind. Wide landscape, calm sky at the top. No people, no text, no letters, no signs, blank pages.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "card",
+   "style": "card",
+   "file": "spelling"
+  }
+ ]
+}
