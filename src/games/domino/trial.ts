@@ -2,6 +2,7 @@
  * Domino Topple without the school's server: the shared server rules (shared/domino/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/domino/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleDomino } from '../../../shared/domino/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/domino/memoryServices';
 import { fromServer, type DominoBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: DominoBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleDomino(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleDomino, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

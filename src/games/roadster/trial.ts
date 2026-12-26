@@ -2,6 +2,7 @@
  * Roadster Flip without the school's server: the shared server rules (shared/roadster/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/roadster/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleRoadster } from '../../../shared/roadster/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/roadster/memoryServices';
 import { fromServer, type RoadsterBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: RoadsterBack
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleRoadster(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleRoadster, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

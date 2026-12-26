@@ -11,7 +11,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_STASH_BYTES, MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, isActivity, type Activity } from '../../../shared/hockey/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -31,11 +32,6 @@ const SAVE_EVERY_MS = 20_000;
 
 /** The parts of the save that change only when a match ends: a change to one is saved straight away. */
 const MATCH_KEYS = ['atelier-ah-record', 'atelier-ah-tour'];
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -245,7 +241,7 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r),
         ...(r.correct ? { reward: rewardLine(a.activity) } : {}),
       };
     } catch (e) {
@@ -315,6 +311,7 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
           onClose={() => finishAsk(asking, false)}
           closeLabel="Not now"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onDone={(res) => finishAsk(asking, res.correct)}
         />
       )}

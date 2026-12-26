@@ -3,6 +3,7 @@
  * and the pretend pupil is kept in this browser. With `rooms` (a room running on this computer: `npm run duo:rooms`), two
  * browsers can play each other: open the preview with ?match=1&seat=0 in one and ?match=1&seat=1 in the other.
  */
+import { withLiteracy } from '../../shared/literacy/visit';
 import { emptyData, memoryServices, type MemoryData, type MemoryOptions } from '../../shared/duo/memoryServices';
 import { handleDuo } from '../../shared/duo/server';
 import { fromServer, type DuoBackend } from './backend';
@@ -30,7 +31,7 @@ export function trialDuo(game: string, o: { storageKey?: string; rooms?: string;
   };
   const services = memoryServices({ data, changed: keep, ...(o.rooms ? { rooms: o.rooms, secret: TRIAL_SECRET } : {}), ...o.options });
   return {
-    backend: fromServer(game, (body) => handleDuo(services, me, body)),
+    backend: fromServer(game, (body) => withLiteracy(handleDuo, services, me, body)),
     data,
     restart() {
       Object.assign(data, emptyData());

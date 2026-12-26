@@ -12,7 +12,7 @@ import { openRoom, type DuoLink, type LinkHandlers } from '../../duo/link';
 import type { DuoMatchState } from '../../duo/useDuoMatch';
 import type { TableBackend } from './backend';
 
-export type Asking = Pick<DuoMatchState, 'question' | 'answer'>;
+export type Asking = Pick<DuoMatchState, 'question' | 'answer' | 'show'>;
 export interface TableState {
   view: TableView | null;
   /** When `view` came (performance.now()), for the clock. */
@@ -52,6 +52,7 @@ export function useQuestions(duo: DuoBackend, match: number | undefined, marked:
       return loading.current;
     };
     return {
+      show: duo.show,
       warm: () => void get(),
       question: async () => {
         const s = await get();
@@ -95,10 +96,10 @@ export function useHomeTable(duo: DuoBackend, opening: Opening, kept: Table | nu
     if (`${t.phase}:${t.round}` !== was && (t.phase === 'draft' || t.phase === 'over')) heard.current(t);
     setShown({ view: viewTable(t, 0), at: performance.now() });
   }, []);
-  const { question, answer, warm } = useQuestions(duo, undefined, (a) => run((t) => boostTable(t, 0, a.right)));
+  const { question, answer, show, warm } = useQuestions(duo, undefined, (a) => run((t) => boostTable(t, 0, a.right)));
   const send = useCallback((m: Record<string, unknown>) => run((t) => inputTable(t, 0, m)), [run]);
   const t = table.current;
-  return { ...shown, names: t.seats.map((s) => s.name), house: t.seats.map((s) => s.bot !== null), seat: 0, send, ask: useMemo(() => ({ question, answer }), [question, answer]), warm };
+  return { ...shown, names: t.seats.map((s) => s.name), house: t.seats.map((s) => s.bot !== null), seat: 0, send, ask: useMemo(() => ({ question, answer, show }), [question, answer, show]), warm };
 }
 
 export interface ClassTableState extends TableState {
@@ -157,13 +158,13 @@ export function useClassTable(backend: TableBackend, room: string, watch: boolea
       link.current = null;
     };
   }, [backend, room, watch]);
-  const { question, answer, warm } = useQuestions(backend.duo, TABLE_MATCH, (a) => link.current?.boost(a));
+  const { question, answer, show, warm } = useQuestions(backend.duo, TABLE_MATCH, (a) => link.current?.boost(a));
   const put = useMemo(() => ({
     send: (i: Record<string, unknown>) => link.current?.send({ i }), go: () => link.current?.send({ go: 1 }),
     sendCheer: (n: number) => link.current?.send({ ch: n }), leave: () => link.current?.close(true),
   }), []);
   return {
     state, problem, info, end, cheer, ...shown, ...put, names: info?.seats.map((s) => s[0]) ?? [], house: info?.seats.map((s) => !!s[1]) ?? [],
-    seat: info?.me.seat ?? null, ask: useMemo(() => ({ question, answer }), [question, answer]), warm,
+    seat: info?.me.seat ?? null, ask: useMemo(() => ({ question, answer, show }), [question, answer, show]), warm,
   };
 }

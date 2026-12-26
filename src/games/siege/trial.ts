@@ -2,6 +2,7 @@
  * Snowball Siege without the school's server: the shared server rules (shared/siege/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/siege/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleSiege } from '../../../shared/siege/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/siege/memoryServices';
 import { fromServer, type SiegeBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: SiegeBackend
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleSiege(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleSiege, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

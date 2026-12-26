@@ -2,6 +2,7 @@
  * Hivebound without the school's server: the shared server rules (shared/hivebound/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/hivebound/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleHivebound } from '../../../shared/hivebound/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/hivebound/memoryServices';
 import { fromServer, type HiveboundBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: HiveboundBac
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleHivebound(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleHivebound, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

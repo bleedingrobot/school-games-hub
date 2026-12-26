@@ -2,6 +2,7 @@
  * Hyperforge without the school's server: the shared server rules (shared/hyperforge/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/hyperforge/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleHyperforge } from '../../../shared/hyperforge/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/hyperforge/memoryServices';
 import { fromServer, type HyperforgeBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: HyperforgeBa
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleHyperforge(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleHyperforge, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

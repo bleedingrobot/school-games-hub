@@ -2,6 +2,7 @@
  * Iron Stride without the school's server: the shared server rules (shared/stride/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/stride/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleStride } from '../../../shared/stride/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/stride/memoryServices';
 import { fromServer, type StrideBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: StrideBacken
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleStride(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleStride, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

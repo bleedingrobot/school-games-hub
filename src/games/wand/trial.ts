@@ -2,6 +2,7 @@
  * Wand Duel without the school's server: the shared server rules (shared/wand/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/wand/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleWand } from '../../../shared/wand/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/wand/memoryServices';
 import { fromServer, type WandBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: WandBackend;
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleWand(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleWand, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

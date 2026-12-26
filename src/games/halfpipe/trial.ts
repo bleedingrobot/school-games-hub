@@ -2,6 +2,7 @@
  * Skateboard Halfpipe without the school's server: the shared server rules (shared/halfpipe/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/halfpipe/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleHalfpipe } from '../../../shared/halfpipe/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/halfpipe/memoryServices';
 import { fromServer, type HalfpipeBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: HalfpipeBack
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleHalfpipe(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleHalfpipe, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

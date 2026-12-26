@@ -9,7 +9,8 @@ import { dailySeed, lootOf, scoreOf, starsOf, type Setup, type State } from '../
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -44,10 +45,6 @@ export async function sendFinish(backend: ScoundrelBackend, go: KeptGo, wait = F
   }
 }
 
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
   if (!Number.isFinite(answer)) return '';
@@ -176,7 +173,7 @@ export function ScoundrelGame({ backend, trial = false }: { backend: ScoundrelBa
         flash(visitDone(r.points));
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
-      return { correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...(r.correct ? { reward: MOMENTS[a.activity].reward } : {}) };
+      return { correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r), ...(r.correct ? { reward: MOMENTS[a.activity].reward } : {}) };
     } catch (e) {
       // Not marked (the set moved on, or no internet): it counts as not right, and a fresh set is fetched next time.
       if (e instanceof ScoundrelError && e.code === 'ended') visit.current = null;
@@ -341,6 +338,7 @@ export function ScoundrelGame({ backend, trial = false }: { backend: ScoundrelBa
           spot="scoundrel"
           {...(asking.activity === 'upgrade' || asking.activity === 'hero' ? { onClose: () => finishAsk(false), closeLabel: 'Not now', closeIsSkip: false } : {})}
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

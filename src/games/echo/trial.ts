@@ -2,6 +2,7 @@
  * Echo Cave without the school's server: the shared server rules (shared/echo/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/echo/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleEcho } from '../../../shared/echo/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/echo/memoryServices';
 import { fromServer, type EchoBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: EchoBackend;
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleEcho(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleEcho, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

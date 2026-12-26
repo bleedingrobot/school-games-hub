@@ -3,6 +3,7 @@
  * them (`body.type`). The real school server is reached through src/data/snack.ts; the preview's trial backend (./trial.ts)
  * runs the very same rules in this browser. Nothing that counts is decided here: the server makes and marks every question.
  */
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import type { Activity } from '../../../shared/snack/config';
 import type { AnswerReply, LoadReply, Reply, RoundReply, VisitReply } from '../../../shared/snack/server';
 
@@ -13,6 +14,8 @@ export interface SnackBackend {
   /** The open visit if it has questions left, else a new one. */
   start(): Promise<VisitReply>;
   answer(seed: string, slot: number, value: number, ms: number, activity: Activity): Promise<AnswerReply>;
+  /** Show me on a literacy question: its answer and why. */
+  show(seed: string, slot: number): Promise<LiteracyEnd>;
   /** Keeps the game's own save. Returns the new version; on a clash, the version now kept (try again with it). */
   save(version: number, hole: Record<string, unknown>): Promise<{ ok: boolean; version: number }>;
   /** Counts one round (ROUNDS_A_DAY a day). Throws SnackError code 'turns' when the day's rounds are used up. */
@@ -41,6 +44,7 @@ export function fromServer(send: Send): SnackBackend {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
     start: async () => (await ask({ type: 'start' })) as unknown as VisitReply,
     answer: async (seed, slot, value, ms, activity) => (await ask({ type: 'answer', seed, slot, value, ms, activity })) as unknown as AnswerReply,
+    show: async (seed, slot) => (await ask({ type: 'show', seed, slot })) as unknown as LiteracyEnd,
     round: async () => (await ask({ type: 'round' })) as unknown as RoundReply,
     save: async (version, hole) => {
       const r = await send({ type: 'save', version, hole });

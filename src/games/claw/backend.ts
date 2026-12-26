@@ -4,6 +4,7 @@
  * (./trial.ts) runs the very same rules in this browser. Nothing that counts is decided here: the server keeps the coins
  * and the album, and makes and marks every question.
  */
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import type { Activity, ToyKey } from '../../../shared/claw/config';
 import type { AnswerReply, CatchReply, LoadReply, Reply, SpendReply, VisitReply } from '../../../shared/claw/server';
 
@@ -18,6 +19,8 @@ export interface ClawBackend {
   /** The open crate if it has questions left, else a new one. */
   start(): Promise<VisitReply>;
   answer(seed: string, slot: number, value: number, ms: number, activity: Activity): Promise<AnswerReply>;
+  /** Show me on a literacy question: its answer and why. */
+  show(seed: string, slot: number): Promise<LiteracyEnd>;
 }
 
 /** A refusal or failure, with words a child (or their teacher) can be shown. */
@@ -44,5 +47,6 @@ export function fromServer(send: Send): ClawBackend {
     caught: async (toy) => (await ask({ type: 'catch', toy })) as unknown as CatchReply,
     start: async () => (await ask({ type: 'start' })) as unknown as VisitReply,
     answer: async (seed, slot, value, ms, activity) => (await ask({ type: 'answer', seed, slot, value, ms, activity })) as unknown as AnswerReply,
+    show: async (seed, slot) => (await ask({ type: 'show', seed, slot })) as unknown as LiteracyEnd,
   };
 }

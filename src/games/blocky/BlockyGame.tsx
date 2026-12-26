@@ -21,7 +21,8 @@ import {
 } from '../../../shared/blocky/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { countRun, readRuns } from '../runsToday';
 import { speak, stopSpeaking } from '../../speech';
@@ -41,11 +42,6 @@ const ENGINE_URL = `${import.meta.env.BASE_URL}blocky/index.html`;
 const PREFIX = 'blocky-survivors.';
 /** The longest wait between saves while the game keeps changing its save. */
 const SAVE_GAP_MS = 20_000;
-
-const shown = (q: PublicQuestion): ShownQuestion => ({
-  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
-  maxLength: q.maxLength, input: q.input, figure: q.figure,
-});
 
 /** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
 export function factText(parts: readonly string[], answer: number): string {
@@ -262,7 +258,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
         if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
       }
       return {
-        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer, ...endOf(r),
         ...(r.correct ? { reward: a.activity === 'revive' ? REWARD.revive : r.quick ? 'Quick and right! Pick from 4 cards.' : 'Right! Pick from 3 cards.' } : {}),
       };
     } catch (e) {
@@ -409,6 +405,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
           note={MOMENT_LINE[asking.activity]}
           spot="blocky"
           onSubmit={(value, ms) => mark(asking, value, ms)}
+          onShowMe={() => backend.show(asking.seed, asking.question.slot)}
           onDone={(res) => finishAsk(res.correct)}
         />
       )}

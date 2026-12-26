@@ -2,6 +2,7 @@
  * Mini Golf without the school's server: the shared server rules (shared/golf/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/golf/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleGolf } from '../../../shared/golf/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/golf/memoryServices';
 import { fromServer, type GolfBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: GolfBackend;
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleGolf(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleGolf, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

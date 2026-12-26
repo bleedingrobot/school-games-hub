@@ -2,6 +2,7 @@
  * Quimbleshaw without the school's server: the shared server rules (shared/quimble/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/quimble/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handleQuimble } from '../../../shared/quimble/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/quimble/memoryServices';
 import { fromServer, type QuimbleBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: QuimbleBacke
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handleQuimble(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handleQuimble, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);

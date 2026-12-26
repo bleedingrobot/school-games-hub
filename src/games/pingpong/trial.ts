@@ -2,6 +2,7 @@
  * Hyper Ping Pong without the school's server: the shared server rules (shared/pingpong/server.ts) run in this browser, with the
  * pretend pupil kept in localStorage. Used by the preview (preview/pingpong/) so the game can be tried with no sign-in.
  */
+import { withLiteracy } from '../../../shared/literacy/visit';
 import { handlePingPong } from '../../../shared/pingpong/server';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/pingpong/memoryServices';
 import { fromServer, type PingPongBackend } from './backend';
@@ -25,7 +26,7 @@ export function trialBackend(o: { storageKey: string }): { backend: PingPongBack
   };
   const services = memoryServices({ data, changed: keep });
   return {
-    backend: fromServer(async (body) => handlePingPong(services, PLAYER, body)),
+    backend: fromServer((body) => withLiteracy(handlePingPong, services, PLAYER, body)),
     restart() {
       delete services.data.players[PLAYER];
       services.data.visits = services.data.visits.filter((v) => v.player !== PLAYER);
