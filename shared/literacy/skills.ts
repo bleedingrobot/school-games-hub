@@ -1,7 +1,6 @@
 /**
- * The literacy ladder: its skills in climbing order (Years 1 to 8; James said yes to the first 58 and to 80 more on
- * 26 Dec 2026). Its own list with
- * its own records, never mixed with the maths ladder. The questions are in bank/ (server only); `types` is how many question
+ * The literacy ladder: its skills in climbing order (Years 1 to 8; James said yes to the first 58, 80 more and
+ * five on kinds of sentence, all on 26 Dec 2026). Its own list with its own records, never mixed with the maths ladder. The questions are in bank/ (server only); `types` is how many question
  * types a skill has there, so a screen can work out progress without loading them (literacy.test.ts checks they agree).
  */
 import { READING_SKILLS } from './reading';
@@ -71,6 +70,8 @@ const WRITING_SKILLS: readonly LiteracySkill[] = [
   { id: 'ends-le', label: 'Words ending in -le', year: 4, practice: 'Y4 SPL.P8', types: 8 },
   { id: 'find-in-dictionary', label: 'Find a word in the dictionary', year: 4, practice: 'NZC English 2026 p. 72', types: 8 },
   { id: 'sentence-fragment', label: 'Sentence, fragment or run-on', year: 4, practice: 'Y4 SGP.P1', types: 8 },
+  { id: 'sentence-kinds', label: 'Statement, question, command or exclamation', year: 4, practice: 'NZC English 2026 p. 69', types: 8 },
+  { id: 'simple-compound', label: 'Simple or compound sentence', year: 4, practice: 'NZC English 2026 p. 69', types: 8 },
   { id: 'when-where-how', label: 'Words that tell when, where and how', year: 4, practice: 'Y4 SGP.P4', types: 8 },
   { id: 'combine-y4', label: 'Join sentences and move phrases', year: 4, practice: 'NZC English 2026 p. 69', types: 8 },
   { id: 'start-end', label: 'Starting and ending sentences', year: 4, practice: 'Y4 SGP.P5', types: 8 },
@@ -99,6 +100,8 @@ const WRITING_SKILLS: readonly LiteracySkill[] = [
   { id: 'homophones-y5', label: 'Trickier words that sound the same', year: 5, practice: 'Y5 SPL.P5', types: 8 },
   { id: 'y-to-i', label: 'Keep the y or change it to i', year: 5, practice: 'Y5 SPL.P6', types: 8 },
   { id: 'stand-alone', label: 'Clauses that can stand alone', year: 5, practice: 'Y5 SGP.P1', types: 8 },
+  { id: 'complex-sentences', label: 'Complex sentences', year: 5, practice: 'NZC English 2026 p. 69', types: 8 },
+  { id: 'pick-sentence-kind', label: 'Pick the right kind of sentence', year: 5, practice: 'NZC English 2026 p. 69', types: 8 },
   { id: 'extra-detail', label: 'Extra detail about a noun', year: 5, practice: 'Y5 SGP.P4', types: 8 },
   { id: 'combine-y5', label: 'Why this sentence shape?', year: 5, practice: 'NZC English 2026 p. 69', types: 8 },
   { id: 'sentence-ends-y5', label: 'Sentence punctuation in a paragraph', year: 5, practice: 'Y5 SGP.P5', types: 8 },
@@ -118,6 +121,7 @@ const WRITING_SKILLS: readonly LiteracySkill[] = [
   { id: 'apostrophes-all', label: 'Apostrophes for owners, all kinds', year: 6, practice: 'Y6 SPL.P4', types: 8 },
   { id: 'f-to-ves', label: 'Changing f to ves', year: 6, practice: 'Y6 SPL.P5', types: 8 },
   { id: 'clause-phrase', label: 'Clause or phrase', year: 6, practice: 'Y6 SGP.P1', types: 8 },
+  { id: 'sentence-types', label: 'Simple, compound or complex', year: 6, practice: 'NZC English 2026 p. 69', types: 8 },
   { id: 'describing-phrases', label: 'Describing phrases', year: 6, practice: 'Y6 SGP.P4', types: 8 },
   { id: 'combine-y6', label: 'Change the order for effect', year: 6, practice: 'NZC English 2026 p. 69', types: 8 },
   { id: 'sentence-ends-y6', label: 'Sentence punctuation in longer writing', year: 6, practice: 'Y6 SGP.P5', types: 8 },
