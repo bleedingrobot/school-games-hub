@@ -290,6 +290,7 @@
 }
 .mm-bar {
   position: relative;
+  flex: none;
   box-sizing: border-box;
   width: min(300px, 100%);
   height: 24px;
@@ -396,6 +397,12 @@
   font-weight: 700;
   line-height: 1.15;
   cursor: pointer;
+}
+.mm-delete {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  box-shadow: none;
 }
 .mm-word--bad {
   outline: 4px dashed #c81e2c;

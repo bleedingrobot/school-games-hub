@@ -187,6 +187,7 @@ function Fight({ game, sound, soundOn, onChange }: { game: Game; sound: Sound; s
               </button>
             ))
           )}
+          {laid.length > 0 && !act && <button type="button" className="mm-btn mm-delete" onClick={() => tap(laid[laid.length - 1])}><span aria-hidden="true">⌫</span> Delete</button>}
         </div>
         <p className="mm-note" role="status">
           {act?.text ? act.turn.boosts.map((b) => <span key={b} className="mm-boost">{b}!</span>) : note || (power && <><strong>{power.total}</strong> power{power.boosts.map((b) => <span key={b} className="mm-boost">{b}</span>)}</>)}

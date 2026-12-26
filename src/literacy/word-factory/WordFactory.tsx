@@ -312,7 +312,7 @@ function Shift({ shift, save, sound, onDone, onAgain, onNext, onHome }: {
   const finished = phase === 'made' || phase === 'shown';
   const pick = (k: keyof Parts, part: string) => {
     sound('tap');
-    setNote(part && k !== 'base' ? `${k === 'suffix' ? `-${part}` : `${part}-`} means: ${PART_MEANS[part]}.` : '');
+    setNote(parts[k] !== part && k !== 'base' ? `${k === 'suffix' ? `-${part}` : `${part}-`} means: ${PART_MEANS[part]}.` : '');
     setParts({ ...parts, [k]: parts[k] === part ? '' : part });
   };
   return (
@@ -342,9 +342,16 @@ function Shift({ shift, save, sound, onDone, onAgain, onNext, onHome }: {
             <p className="wf-made"><strong>{word.word}</strong></p>
           ) : (
             <div className="wf-slots">
-              {(['prefix', 'base', 'suffix'] as const).map((k) => (
-                <span key={k} className={`wf-slot wf-slot--${k}${parts[k] ? ' wf-slot--full' : ''}`}>{parts[k] ? (k === 'prefix' ? `${parts[k]}-` : k === 'suffix' ? `-${parts[k]}` : parts[k]) : <span className="sr-only">empty</span>}</span>
-              ))}
+              {(['prefix', 'base', 'suffix'] as const).map((k) => {
+                const text = k === 'prefix' ? `${parts[k]}-` : k === 'suffix' ? `-${parts[k]}` : parts[k];
+                if (!parts[k]) return <span key={k} className={`wf-slot wf-slot--${k}`}><span className="sr-only">empty</span></span>;
+                if (phase !== 'parts') return <span key={k} className={`wf-slot wf-slot--${k} wf-slot--full`}>{text}</span>;
+                return (
+                  <button key={k} type="button" className={`wf-slot wf-slot--${k} wf-slot--full`} aria-label={`Take out ${text}`} onClick={() => pick(k, parts[k])}>
+                    {text}<span className="wf-slot__x" aria-hidden="true">✕</span>
+                  </button>
+                );
+              })}
             </div>
           )}
           <p className="wf-note" role="status">

@@ -243,9 +243,9 @@
 .wb-fight {
   flex: 1 1 auto;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  /* Never smaller than what is in it: a very short screen scrolls instead of piling up. */
+  grid-template-rows: minmax(min-content, 1fr) auto;
   gap: 6px;
-  min-height: 0;
   padding: 0 max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 .wb-arena {
@@ -305,6 +305,7 @@
 }
 .wb-bar {
   position: relative;
+  flex: none;
   width: min(380px, 100%);
   height: 24px;
   overflow: hidden;
@@ -441,7 +442,18 @@
   color: var(--wb-ink);
   font-weight: 800;
 }
+.wb-wordrow {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.wb-wordrow .wb-delete {
+  flex: none;
+  padding: 0 12px;
+}
 .wb-word {
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
   width: 100%;
   min-height: 50px;
@@ -454,15 +466,10 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 1.3;
-  cursor: pointer;
+  text-align: center;
 }
 .wb-word--team {
   background: #fff0b3;
-}
-.wb-word--type {
-  display: grid;
-  place-items: center;
-  cursor: default;
 }
 .wb-word__half {
   color: #6b6485;
@@ -611,6 +618,68 @@
     font-weight: 700;
   }
 }
+/* A phone held upright: what the monster does next matters more than its tip. */
+@media (max-width: 620px) and (max-aspect-ratio: 1/1) {
+  .wb-foe .wb-tipline,
+  .wb-buttons .wb-btn > span {
+    display: none;
+  }
+  .wb-foe__stage {
+    flex-basis: 56px;
+    min-height: 56px;
+  }
+  .wb-grid {
+    --tile: clamp(44px, 6.9vh, 78px);
+  }
+  .wb-word__empty {
+    font-size: 0.92rem;
+  }
+  .wb-you .wb-badges {
+    gap: 2px;
+  }
+  .wb-you .wb-power {
+    padding: 0 2px;
+    font-size: 0.95rem;
+  }
+  .wb-you {
+    padding: 2px 8px;
+  }
+  .wb-you__pic {
+    width: 44px;
+    height: 44px;
+  }
+  .wb-buttons .wb-btn:not(.wb-btn--attack) {
+    padding: 2px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 720px) and (max-aspect-ratio: 1/1) {
+  .wb-fight,
+  .wb-foe,
+  .wb-play {
+    gap: 3px;
+  }
+  .wb-foe h1 {
+    font-size: 1.05rem;
+  }
+  .wb-foe__stage {
+    flex-basis: 42px;
+    min-height: 42px;
+  }
+  .wb-grid {
+    --tile: 44px;
+    gap: 5px;
+  }
+  .wb-word,
+  .wb-wordrow .wb-delete {
+    min-height: 44px;
+  }
+  .wb-you__pic {
+    width: 36px;
+    height: 36px;
+  }
+}
 @media (max-width: 460px) {
   .wb-top .wb-chip__label {
     position: absolute;
@@ -743,6 +812,15 @@
   .wb-offer {
     padding: 8px 12px;
     gap: 2px;
+  }
+  .wb-offer__icon {
+    font-size: 2rem;
+  }
+  .wb-pick h1 {
+    font-size: 1.8rem;
+  }
+  .wb-finish__pic {
+    height: 20vh;
   }
 }
 @media (max-height: 740px) and (min-aspect-ratio: 1/1) {

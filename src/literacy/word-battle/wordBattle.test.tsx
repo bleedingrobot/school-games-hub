@@ -67,7 +67,12 @@ it('starts a battle, takes typed words, says why a word is no good, and carries 
   fireEvent.click(await screen.findByRole('button', { name: /Carry on: Volt, fight 1/ }));
   const word = wordsNow(b, dictionary)[0];
   [...word].forEach((key) => fireEvent.keyDown(window, { key }));
-  expect(screen.getByRole('button', { name: new RegExp(`Your word: ${word}\\.`) })).toBeInTheDocument();
+  const line = document.querySelector('.wb-word')!;
+  expect(line).toHaveTextContent(new RegExp(`^${word}$`));
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(line).not.toHaveTextContent(new RegExp(`^${word}$`));
+  fireEvent.keyDown(window, { key: word.at(-1)! });
+  expect(line).toHaveTextContent(new RegExp(`^${word}$`));
   fireEvent.click(screen.getByRole('button', { name: 'Attack!' }));
   await waitFor(() => expect(JSON.parse(localStorage.getItem('sgh-word-battle-battle-made-up')!).battle.used).toEqual([word]));
   cleanup();
