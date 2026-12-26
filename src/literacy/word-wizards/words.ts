@@ -1,3 +1,5 @@
+import type { StepKind } from './rules';
+
 /** The try-out's one week of words: long i spelled igh, about Year 4. Made up for the try-out, not the school's own lists. */
 export interface SpellingWord {
   word: string;
@@ -21,7 +23,16 @@ export interface WizardSet {
   /** The last step: pick the word that fits the sentence (needs sentences only one of the words fits), or spell it into it. */
   use: 'pick' | 'spell';
   back: { to: string; label: string };
+  /** Only some of the steps, for a short daily activity. All four when left out. */
+  steps?: StepKind[];
+  /** Shown before the first word. */
+  intro?: { title: string; text: string };
+  /** Shown at the end. */
+  after?: string;
+  /** A word has been through its last step. */
   onSpelled?: (w: SpellingWord) => void;
+  /** Every word has. */
+  onDone?: () => void;
 }
 
 export const PATTERN = 'igh';

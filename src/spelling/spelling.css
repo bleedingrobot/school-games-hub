@@ -305,6 +305,88 @@
   color: #fff;
   font-weight: 700;
 }
+.sp-trouble .sp-again {
+  color: #fff;
+}
+.sp-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-day__in {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border: 2px solid #dcdaec;
+  border-radius: 14px;
+  background: #fff;
+  color: #1b1a3a;
+  font: inherit;
+  text-align: left;
+}
+button.sp-day__in {
+  border-color: #4338ca;
+  cursor: pointer;
+}
+button.sp-day__in:hover {
+  background: #f3f2ff;
+}
+.sp-day__when {
+  color: #45436a;
+  font-size: 0.9rem;
+}
+.sp-day__what {
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sp-day__mark {
+  min-height: 1.4em;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.sp-day--done .sp-day__in {
+  border-color: #86c79a;
+  background: #ecfdf1;
+}
+.sp-day--done .sp-day__mark {
+  color: #166534;
+}
+.sp-day--now .sp-day__in {
+  border-color: #b45309;
+  background: #fff3c4;
+}
+.sp-day--now .sp-day__mark {
+  color: #7c3a06;
+}
+.sp-now {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+/* On a phone the days are a list, one line each. */
+@media (max-width: 540px) {
+  .sp-days {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .sp-day__in {
+    grid-template: auto / 6.2em 1fr auto;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+  .sp-day__mark {
+    min-height: 0;
+  }
+}
 .sp :is(button, a):focus-visible,
 .sp-full :is(button, a):focus-visible {
   outline: 3px solid #b45309;

@@ -22,3 +22,15 @@ export function tileDecoys(parts: string[]): string[] {
   }
   return out;
 }
+
+/** The trickiest part of a word that can be hidden, and what to choose from: the part itself and one or two look-alikes. Null if there isn't one. */
+export function hiddenPart(parts: string[]): { at: number; wrong: string[] } | null {
+  let best: { at: number; wrong: string[] } | null = null;
+  parts.forEach((part, at) => {
+    if (part !== part.toLowerCase()) return; // a capital would give it away
+    const single = twin(part);
+    const wrong = [...new Set([...(LOOKALIKES[part] ?? []), ...(single ? [single] : [])])].filter((w) => w !== part).slice(0, 2);
+    if (wrong.length > 0 && (!best || part.length > parts[best.at].length)) best = { at, wrong };
+  });
+  return best;
+}

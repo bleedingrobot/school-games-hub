@@ -14,6 +14,28 @@ and "Only Bella" (one voice throughout; a new word waits for a recording run). T
 5. **Comebacks**: a word missed in a test is in the next one (up to 3), then once more about three weeks later. Right both times: won back.
 6. The teacher sees who has done it, what was typed and the words to teach again, can change a mark, and can let one student go again.
 
+### The daily plan
+
+James, 27 Dec 2026, by card: "Yes, but teachers choose". Each week starts with this plan, and a teacher can swap or turn off any day, any
+time until the test opens (or stop the plan for a week, which then works as above):
+
+| Day | Activity | What it is |
+|---|---|---|
+| Monday | First try | Step 2 above |
+| Tuesday | Build the words | The week's rule, then hear, build and spell |
+| Wednesday | Word Eater game | Find the letters he bit out of each word, then spell it to win it back (`WordEater.tsx`) |
+| Thursday | Words in sentences | Spell each word into its sentence, then write two sentences in their book (nothing is typed or kept) |
+| Friday | Test | It still waits for the teacher to open it |
+
+"All the steps" (step 3) is there to swap in. The first try has to come first and the test last.
+
+- A day opens on its own date (New Zealand time) and stays open. A missed day is done next, before the later ones.
+- Each activity takes six words: the ones missed in the first try, least practised first, then the rest of the list. So a student who
+  knew every word still has something each day.
+- A week isn't shown to students before its Monday, so weeks can be set ahead.
+- The teacher sees who has done which day ("Each day" in the results).
+- Weeks set before the plan existed have none; "Add a daily plan" gives them one.
+
 Rules: students never see a colour, a rank or anyone else's words. A finished test is evidence for a practice, never proof of it.
 Capitals only count in a word that needs one; macrons, apostrophes, hyphens and spaces always count.
 
@@ -21,6 +43,7 @@ Capitals only count in a word that needs one; macrons, apostrophes, hyphens and 
 
 - `shared/spelling/`: `weeks.ts` (the lists, with our own rules), `words.ts` (every word, its parts and sentence), `voice.ts` (clip names,
   which never show the word), `marks.ts` (what a slip was, American spellings, reading a pasted list), `decoys.ts` (wrong tiles).
+- `shared/spelling/days.ts` and `supabase/migrations/20261227071330_spelling_days.sql`: the daily plan. Both have its rules.
 - `src/spelling/`: the student page (`/spelling`), the test, practice, the home page card. `src/teacher/spelling/`: the teacher's tab.
 - `supabase/migrations/20261226200002_spelling_tests.sql`: the tables (nothing can be read directly) and every rule about who may do what.
   A student's browser is never sent a test's words before it is finished.
@@ -64,4 +87,5 @@ would ask to delete it: set the week again instead).
 
 ## Not yet
 
-A class trial; Years 1 to 3, 7 and 8; dictation sentences; a printed list to take home; results on the parent report.
+Achievements and trophies (planned with the word games' ones, once literacy has them: a whole week done, five whole weeks, the Word Eater
+beaten with every word right first go, ten words won back); a class trial; Years 1 to 3, 7 and 8; dictation sentences; a printed list to take home; results on the parent report.

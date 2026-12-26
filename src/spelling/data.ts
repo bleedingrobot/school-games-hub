@@ -1,4 +1,5 @@
 /** Weekly spelling tests: the database calls (migration …_spelling_tests.sql). Every call checks who is asking. */
+import type { Activity, DayPlan } from '../../shared/spelling/days';
 import type { Colour } from '../../shared/spelling/weeks';
 import { FriendlyError } from '../data/profile';
 import { supabase } from '../lib/supabase';
@@ -25,12 +26,15 @@ export interface TeacherWeek {
   week: number | null;
   items: Item[];
   firstTry: boolean;
+  /** The daily plan and the Monday it starts on, or null for a week without one. */
+  days: DayPlan | null;
+  starts: string | null;
   stage: Stage;
   createdAt: string;
   started: boolean;
   tested: number;
 }
-export type WeekDraft = Pick<TeacherWeek, 'title' | 'rule' | 'practice' | 'year' | 'week' | 'items' | 'firstTry'>;
+export type WeekDraft = Pick<TeacherWeek, 'title' | 'rule' | 'practice' | 'year' | 'week' | 'items' | 'firstTry' | 'days' | 'starts'>;
 export interface SpellingStudent {
   id: string;
   name: string;
@@ -64,11 +68,22 @@ export interface ResultGo {
 export interface StudentResult {
   student: string;
   practised: number;
+  /** The days whose activity they have done (0 is Monday). Not the first try or the test: their goes say. */
+  days: number[];
   goes: ResultGo[];
 }
 
 export interface PracticeWord extends Omit<Item, 'colours'> {
   times: number;
+  /** Missed in the first try (or there wasn't one). With a daily plan the rest of the list comes too. */
+  missed: boolean;
+}
+export interface MyDay {
+  day: number;
+  activity: Activity;
+  opens: string;
+  open: boolean;
+  done: boolean;
 }
 export interface MyWeek {
   id: number;
@@ -83,6 +98,7 @@ export interface MyWeek {
   testAgain: boolean;
   score: number | null;
   outOf: number | null;
+  days: MyDay[] | null;
   practice: PracticeWord[];
 }
 export interface MySpelling {
@@ -123,6 +139,7 @@ const SAVE = 'That didn’t save. Check the internet and try again.';
 
 export const fetchClassSpelling = (classId: string) => call<ClassSpelling>('spelling_class', { target_class: classId }, LOAD);
 export const saveWeek = (classId: string, id: number | null, details: WeekDraft) => call<number>('spelling_week_save', { target_class: classId, target: id, details }, SAVE);
+export const setDays = (week: number, days: DayPlan | null, starts: string | null) => call<void>('spelling_week_days', { target: week, new_days: days, new_starts: starts }, SAVE);
 export const setStage = (week: number, stage: Stage | 'away') => call<void>('spelling_week_stage', { target: week, new_stage: stage }, SAVE);
 export const setColour = (classId: string, students: string[], colour: Colour) => call<void>('spelling_set_colour', { target_class: classId, students, new_colour: colour }, SAVE);
 export const fetchResults = (week: number) => call<StudentResult[]>('spelling_results', { target: week }, LOAD);
@@ -142,3 +159,4 @@ export const startGo = (week: number, kind: GoKind, trying: Trying | null) => ca
 export const saveWord = (go: number, pos: number, typed: string) => call<'ok' | 'closed' | 'done' | 'not-yours'>('spelling_save', { target: go, at_pos: pos, new_typed: typed }, SAVE);
 export const finishGo = (go: number) => call<Go>('spelling_finish', { target: go }, 'We couldn’t finish that. Your words are saved. Try again.');
 export const notePractised = (week: number, word: string) => call<void>('spelling_practise', { target: week, new_word: word }, SAVE);
+export const dayDone = (week: number, day: number) => call<void>('spelling_day_done', { target: week, at_day: day }, SAVE);
