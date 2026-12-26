@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { bestVoice, speak, stopSpeaking, useReadAloud } from './speech';
+import { bestVoice, deviceWords, speak, stopSpeaking, useReadAloud } from './speech';
 
 describe('useReadAloud default', () => {
   beforeEach(() => localStorage.clear());
@@ -19,6 +19,9 @@ describe('useReadAloud default', () => {
     expect(renderHook(() => useReadAloud({ defaultOn: true })).result.current.on).toBe(false);
     localStorage.setItem('sgh-read-aloud', 'true');
     expect(renderHook(() => useReadAloud()).result.current.on).toBe(true);
+
+    // A device reads the letter A as the word "a", so its name is written out; the word "A" is left alone.
+    expect(['Which word has the long A sound?', 'Long “A” can be “A I”.', 'A cat sat.', 'Say A.'].map(deviceWords)).toEqual(['Which word has the long ay sound?', 'Long “ay” can be “ay I”.', 'A cat sat.', 'Say A.']);
 
     // When the browser blocks sound (a story that opens by itself), the clip plays on the first tap instead of going quiet.
     const plays: string[] = [];

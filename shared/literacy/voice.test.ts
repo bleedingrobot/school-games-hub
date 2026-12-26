@@ -40,6 +40,7 @@ voiceLinesSuite('literacy', allVoiceLines, { title: 'Literacy voice clips (recor
 it('says letters by name, long vowels as long, and word parts and gaps as words', () => {
   const said: [string, string, boolean?][] = [
     ['In which word does “ey” sound like long a?', 'In which word does “E Y” sound like long A?'],
+    ['Long a says its own name.', 'Long A says its own name.'],
     ['a.', 'A.', true],
     ['igh.', 'I G H.', true],
     ['It has a long tail.', 'It has a long tail.'],

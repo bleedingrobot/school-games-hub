@@ -110,6 +110,10 @@ try {
   // No voices to load.
 }
 
+/** A device reads the letter A as the word "a": "long A" came out as "long uh" (James, 27 Dec 2026). "ay" says its name. */
+export const deviceWords = (text: string): string =>
+  text.replace(/\b([Ll]ong “?)A\b/g, '$1ay').replace(/“A”/g, '“ay”').replace(/\bA(?= [B-Z]\b(?!’))|(?<=\b[B-Z] )A\b/g, 'ay');
+
 function browserVoice(text: string, finished: () => void): void {
   if (!canSpeak()) {
     finished(); // No voice at all: nothing to wait for.
@@ -117,7 +121,7 @@ function browserVoice(text: string, finished: () => void): void {
   }
   try {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(deviceWords(text));
     const voice = deviceVoice();
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? 'en-NZ';
