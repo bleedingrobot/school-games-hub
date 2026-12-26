@@ -27,6 +27,7 @@ sia sˈiːə|sina sˈiːnə|sione siːˈQnɛ|takitahi tˈʌkitˌʌhi|taku tˈʌk
 whare fˈʌɹɛ|whero fˈɛɹɔː|whānau fˈɑːnW|wētā wˈɛtə|ria ɹˈiːə|koro kˈɔːɹɔː|rua ɹˈuːʌ|aroha ˈʌɹɔːhʌ|moana mQˈɑːnə|kea kˈiːə|rangatahi ɹˌʌŋʌtˈʌhi|pounamu pˈQnʌmˌuː|marae mʌɹˈI|kai kˈI|ka kʌ|he hiː
 nana nˈanə|tamariki tˌʌmʌɹˈiki|waiata wˈIʌtʌ|tangata tˈʌŋʌtʌ|rangatira ɹˌʌŋʌtˈiːɹʌ|manuhiri mˌʌnuːhˈiɹi|kaitiaki kˌItiˈʌki|whakapapa fˌʌkʌpˈʌpʌ|whanaungatanga fˌʌnWŋʌtˈʌŋʌ|tangi tˈʌŋi|whenua fˈɛnuːʌ|waka wˈʌkʌ|noa nˈɔːʌ
 # other names
+eru ˈɛɹuː|hoo hˈuː|hotdog hˈɒtdɒɡ|jaya ʤˈIə|kaur kˈWəɹ|kim kˈɪm|leilani lAlˈɑːni|mei mˈA|sefa sˈɛfə|spilt spˈɪlt|sunhat sˈʌnhat|tāmati tˈɑːmʌti
 bruno bɹˈuːnQ|eva ˈiːvə|isla ˈIlə|kerr kˈɜɹ|lina lˈiːnə|picton pˈɪktən|rosa ɹˈQzə|santa sˈantə|venn vˈɛn|wardy wˈɔɹdi|zoe zˈQi
 # roots and word parts on their own
 anthrop ˈanθɹɒp|astro ˈastɹQ|aud ˈɔːd|biblio bˈɪbliQ|circum sˈɜːkəm|civ sˈɪv|cogn kˈɒɡn|cracy kɹˈasi|deca dˈɛkə|dict dˈɪkt|equ ˈɛkw|gon ɡˈɒn|ject ʤˈɛkt|loqu lˈɒkw|magn mˈaɡn|mis- mˈɪs|omni ˈɒmni
