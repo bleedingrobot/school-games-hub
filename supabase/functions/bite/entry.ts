@@ -5,7 +5,7 @@ import type { Claimed, KeptVisit, Saved } from '../../../shared/bite/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
-import { onLiteracy, subjectContext } from '../_shared/subject';
+import { freshVisit, onLiteracy, subjectContext } from '../_shared/subject';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
 
@@ -30,7 +30,7 @@ Deno.serve(
     load: (player) => call<Saved | null>('bite_load', { player }),
     maths: (player) => subjectContext(call, player),
     literacy: (player) => onLiteracy(call, player),
-    openVisit: (player) => call<KeptVisit | null>('bite_open_visit', { player }),
+    openVisit: async (player) => freshVisit(await call<KeptVisit | null>('bite_open_visit', { player })),
     startVisit: (player, seed, questions) => call<boolean>('bite_start', { player, seed, questions }),
     claim: (player, seed, slot, right, activity) => call<Claimed | null>('bite_claim', { player, seed, slot, right_answer: right, activity }),
     saveStash: (player, version, stash) => call<boolean>('bite_save', { player, version, stash }),

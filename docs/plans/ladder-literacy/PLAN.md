@@ -158,6 +158,8 @@ All 58 skills (26 Dec 2026; PR 1778), teachers only, in Bite, Paper Boat and Neo
   "blank happy"); `scripts/literacy_say.py` gives every word its exact sounds (British, te reo Māori by hand) and stops on a word
   it doesn't know. After changing or adding questions: `WRITE_VOICE_LINES=all npx vitest run shared/literacy/voice.test.ts`, then
   `scripts/literacy-voice.py`, which records only what is missing and listens back to each clip. Delete clips the test calls spare. A new skill may merge before its clips: the device’s voice reads it until then.
+- **A game that keeps questions with an open visit** (Paper Boat, Bite) reads them back through `freshVisit` in
+  `supabase/functions/_shared/subject.ts`, so an old visit gets today's help, reasons and recorded lines, not the ones it was made with.
 - **Adding a game**: in its `entry.ts` use `subjectContext` (and `onLiteracy` if it keeps an open set) from
   `supabase/functions/_shared/subject.ts` in place of `space_maths_context`, pass `literacy: q.literacy` on to `QuestionModal`,
   take "maths" out of its question wording, and add its card in `src/literacy/LiteracyPage.tsx`. Previews: `?literacy`.

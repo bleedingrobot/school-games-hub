@@ -4,7 +4,7 @@ import type { Claimed, KeptVisit, Saved } from '../../../shared/boat/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
-import { onLiteracy, subjectContext } from '../_shared/subject';
+import { freshVisit, onLiteracy, subjectContext } from '../_shared/subject';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
 
@@ -29,7 +29,7 @@ Deno.serve(
     load: (player) => call<Saved | null>('boat_load', { player }),
     maths: (player) => subjectContext(call, player),
     literacy: (player) => onLiteracy(call, player),
-    openVisit: (player) => call<KeptVisit | null>('boat_open_visit', { player }),
+    openVisit: async (player) => freshVisit(await call<KeptVisit | null>('boat_open_visit', { player })),
     startVisit: (player, seed, questions) => call<boolean>('boat_start', { player, seed, questions }),
     claim: (player, seed, slot, right, activity) => call<Claimed | null>('boat_claim', { player, seed, slot, right_answer: right, activity }),
     saveStash: (player, version, stash) => call<boolean>('boat_save', { player, version, stash }),

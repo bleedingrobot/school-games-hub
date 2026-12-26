@@ -42,14 +42,14 @@ const endOf = (type: BankType, line: number, text: string, right: string): Liter
 };
 const card = ({ title, steps }: BankCard, more: readonly string[] = []) => ({ title, steps: [...steps, ...more] });
 
-/** One line of the bank as a question. Its choices are numbered as shown, like every pick-one question on the hub. */
-export function literacyQuestion(key: string, line: number, random: () => number): Question {
+/** One line of the bank as a question. Its choices are numbered as shown, like every pick-one question on the hub. `order`: the choices in this order. */
+export function literacyQuestion(key: string, line: number, random: () => number, order?: readonly string[]): Question {
   const found = FOUND.get(key);
   if (!found) throw new Error(`literacy: no question type "${key}"`);
   const { skill, type } = found;
   const { text: whole, right, wrong, picture, pictures } = readLine(type.lines[line]);
   const { passage, question: text } = readText(skill, whole);
-  const labels = shuffled([right, ...wrong], random);
+  const labels = order ? [...order] : shuffled([right, ...wrong], random);
   const heard = sayWords(unmarked(type.sound && !type.quiet ? (fillGap(text, right) ?? text) : blankAloud(text)));
   const ask = type.ask ? [sayWords(type.ask)] : [];
   const more = [type.also, skill.help.also].flatMap((c) => (c ? [card(c)] : []));
@@ -77,6 +77,35 @@ export function literacyQuestion(key: string, line: number, random: () => number
     end: endOf(type, line, text, right),
     band: 'focus',
   };
+}
+
+/** What a question asks besides its choices. One to listen to shows no words: the one it says is its last line. */
+const seen = ({ parts, literacy }: Question) => JSON.stringify([parts[0] || literacy?.say.at(-1), literacy?.passage, literacy?.picture, literacy?.pictures]);
+
+/**
+ * Questions a game kept with an open visit, with today's help, reasons and read-aloud lines. An old one had help nobody had
+ * recorded, so the phone read "long a" as "long uh", and no answer to show (James, 27 Dec 2026). The question and the order of
+ * its choices stay as they were. Null when one of them is no longer in the bank as it was: the game then starts a fresh visit.
+ */
+export function refreshQuestions(questions: readonly Question[]): Question[] | null {
+  const out: Question[] = [];
+  for (const q of questions) {
+    if (!isLiteracyKey(q.factKey)) {
+      out.push(q);
+      continue;
+    }
+    const order = q.choiceLabels ?? [];
+    const right = order[q.answer];
+    const now = (FOUND.get(q.factKey)?.type.lines ?? []).flatMap((text, line) => {
+      const { right: answer, wrong } = readLine(text);
+      if (answer !== right || [answer, ...wrong].sort().join('|') !== [...order].sort().join('|')) return [];
+      const fresh = literacyQuestion(q.factKey, line, Math.random, order);
+      return seen(fresh) === seen(q) ? [fresh] : [];
+    })[0];
+    if (!now) return null;
+    out.push({ ...now, id: q.id, band: q.band });
+  }
+  return out;
 }
 
 export class LiteracyPack implements SkillPack {
