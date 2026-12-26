@@ -23,7 +23,14 @@ function Share({ part, whole }: { part: number; whole: number }) {
 
 const errorText = (error: unknown) => (error instanceof FriendlyError ? error.message : 'Something went wrong. Please try again.');
 
-export function FocusResults({ batch, startsAt, endsAt, running }: { batch: string; startsAt: string; endsAt: string; running: boolean }) {
+export function FocusResults({ batch, startsAt, endsAt, running, timed = true }: {
+  batch: string;
+  startsAt: string;
+  endsAt: string;
+  running: boolean;
+  /** False for literacy, which has no quick answers. */
+  timed?: boolean;
+}) {
   const [opened, setOpened] = useState(false);
   const [results, setResults] = useState<Results | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -90,7 +97,7 @@ export function FocusResults({ batch, startsAt, endsAt, running }: { batch: stri
                 <th scope="col">Student</th>
                 <th scope="col">Answers</th>
                 <th scope="col">Right</th>
-                <th scope="col">Quick</th>
+                {timed && <th scope="col">Quick</th>}
               </tr>
             </thead>
             <tbody>
@@ -108,9 +115,11 @@ export function FocusResults({ batch, startsAt, endsAt, running }: { batch: stri
                       <td>
                         <Share part={s.correct} whole={s.answers} />
                       </td>
-                      <td>
-                        <Share part={s.quick} whole={s.answers} />
-                      </td>
+                      {timed && (
+                        <td>
+                          <Share part={s.quick} whole={s.answers} />
+                        </td>
+                      )}
                     </>
                   )}
                 </tr>
@@ -123,15 +132,17 @@ export function FocusResults({ batch, startsAt, endsAt, running }: { batch: stri
                 <td>
                   <Share part={results.total.correct} whole={results.total.answers} />
                 </td>
-                <td>
-                  <Share part={results.total.quick} whole={results.total.answers} />
-                </td>
+                {timed && (
+                  <td>
+                    <Share part={results.total.quick} whole={results.total.answers} />
+                  </td>
+                )}
               </tr>
             </tfoot>
           </table>
           <p className="class-panel__hint">
-            Percentages are out of all their answers; the small number is the count. “Quick” is a right answer given fast enough to count as
-            known by heart. Rows in red need help.
+            Percentages are out of all their answers; the small number is the count.{' '}
+            {timed && '“Quick” is a right answer given fast enough to count as known by heart. '}Rows in red need help.
           </p>
         </>
       )}

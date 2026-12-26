@@ -117,6 +117,7 @@ export const ANSWER_KINDS: Record<string, string> = {
   money: 'Money',
   patterns: 'Patterns',
   'clan-quest': 'Clan Quest questions',
+  literacy: 'Literacy questions',
 };
 
 export const answerKind = (source: string) => ANSWER_KINDS[source] ?? source.replace(/-/g, ' ');

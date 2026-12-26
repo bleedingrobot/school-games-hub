@@ -28,9 +28,9 @@ import { FriendlyError } from "../data/profile";
 import {
   describeEnd,
   nzLocalToIso,
-  skillList,
   timeLeft,
 } from "../../shared/maths/focus";
+import { focusSkillNames, isLiteracyFocus, literacySkillOfFocus } from "../../shared/literacy/focus";
 import { LADDER } from "../../shared/maths/ladder";
 import { FocusHistory } from "../maths/FocusHistory";
 import { FocusResults } from "../maths/FocusResults";
@@ -38,6 +38,7 @@ import { endWords, whoFor } from "../maths/focusText";
 import { LengthPicker } from "../maths/LengthPicker";
 import { SkillPicker } from "../maths/SkillPicker";
 import { useTeacherClass } from "../teacher/TeacherClass";
+import { useTeacherSubject, type Subject } from "../teacher/teacherSubject";
 import "../maths/focus.css";
 import "./classes.css";
 import { pollEvery } from "../lib/calls";
@@ -72,18 +73,22 @@ export { whoFor };
 function SetFocusView() {
   const [params] = useSearchParams();
   const { current } = useTeacherClass();
+  const [subject] = useTeacherSubject();
 
   return (
     <div className="classes">
-      <h2 className="sr-only">Maths focus</h2>
+      <h2 className="sr-only">{subject === "maths" ? "Maths" : "Literacy"} focus</h2>
       <p className="teacher__classes-link">
-        Choose the maths your class gets in every game that asks maths ladder questions. With no focus,
-        each student gets what they are ready for.
+        {subject === "maths"
+          ? "Choose the maths your class gets in every game that asks maths ladder questions."
+          : "Choose the literacy your class gets in every game while they are playing literacy."}{" "}
+        With no focus, each student gets what they are ready for.
       </p>
       {current && (
         <ClassFocus
-          key={current.id}
+          key={`${current.id}:${subject}`}
           summary={current}
+          subject={subject}
           preset={{
             student: params.get("student"),
             students: (params.get("students") ?? "").split(",").filter(Boolean),
@@ -104,9 +109,11 @@ interface Preset {
 
 function ClassFocus({
   summary,
+  subject,
   preset,
 }: {
   summary: ClassSummary;
+  subject: Subject;
   preset: Preset;
 }) {
   const classId = summary.id;
@@ -118,12 +125,13 @@ function ClassFocus({
 
   const refresh = useCallback(async () => {
     try {
-      setBatches(await fetchFocuses(classId));
+      const all = await fetchFocuses(classId);
+      setBatches(all.filter((b) => isLiteracyFocus(b.skills) === (subject === "literacy")));
       setNow(new Date());
     } catch (error) {
       setStatus(errorText(error));
     }
-  }, [classId]);
+  }, [classId, subject]);
 
   useEffect(() => {
     fetchClassDetail(classId)
@@ -157,7 +165,7 @@ function ClassFocus({
 
   return (
     <>
-      <section className="panel" aria-labelledby="choose-title">
+      {subject === "maths" && <section className="panel" aria-labelledby="choose-title">
         <h2 id="choose-title" className="panel__title">
           Students choosing their own focus
         </h2>
@@ -176,7 +184,7 @@ function ClassFocus({
           focus from you is running. Off: they get your focus, or the ladder. What a
           student picked is kept, and comes back if you turn this back on.
         </p>
-      </section>
+      </section>}
 
       <section className="panel" aria-labelledby="running-title">
         <h2 id="running-title" className="panel__title">
@@ -187,7 +195,9 @@ function ClassFocus({
           <p className="panel__empty">Loading…</p>
         ) : batches.length === 0 ? (
           <p className="panel__empty">
-            None running. Students follow their own choice, or the ladder.
+            {subject === "maths"
+              ? "None running. Students follow their own choice, or the ladder."
+              : "None running. Students follow their own literacy ladders."}
           </p>
         ) : (
           <ul className="class-panel__list">
@@ -210,6 +220,7 @@ function ClassFocus({
       {detail && (
         <NewFocus
           classId={classId}
+          subject={subject}
           detail={detail}
           preset={preset}
           onSet={() => {
@@ -220,7 +231,7 @@ function ClassFocus({
         />
       )}
 
-      <FocusHistory classId={classId} detail={detail} />
+      <FocusHistory classId={classId} detail={detail} subject={subject} />
 
       <p role="status" className="teacher__classes-link">
         {status}
@@ -260,7 +271,7 @@ function Running({
   async function end() {
     try {
       await endFocus(batch.batch);
-      onDone(`Ended: ${whoFor(batch)} go back to their own choice, or the ladder.`);
+      onDone(`Ended: ${whoFor(batch)} go back to their own ${isLiteracyFocus(batch.skills) ? "ladders" : "choice, or the ladder"}.`);
     } catch (error) {
       onError(error);
     }
@@ -269,7 +280,7 @@ function Running({
   return (
     <li className="running-focus">
       <span className="running-focus__what">
-        {whoFor(batch)}: {skillList(batch.skills)}
+        {whoFor(batch)}: {focusSkillNames(batch.skills)}
         {batch.onlyThese && <span className="tag">Only these</span>}
       </span>
       <span className="running-focus__meta">
@@ -300,6 +311,7 @@ function Running({
         startsAt={batch.startsAt}
         endsAt={batch.endsAt}
         running
+        timed={!isLiteracyFocus(batch.skills)}
       />
       {extending && (
         <div className="set-focus__form">
@@ -334,12 +346,14 @@ function Running({
 
 function NewFocus({
   classId,
+  subject,
   detail,
   preset,
   onSet,
   onError,
 }: {
   classId: string;
+  subject: Subject;
   detail: ClassDetail;
   preset: Preset;
   onSet: () => void;
@@ -350,7 +364,11 @@ function NewFocus({
     .filter((m) => wanted.has(m.id))
     .map((m) => m.id);
   const presetSkill =
-    LADDER.find((l) => l.built && l.id === preset.skill)?.id ?? null;
+    subject === "maths"
+      ? (LADDER.find((l) => l.built && l.id === preset.skill)?.id ?? null)
+      : preset.skill && literacySkillOfFocus(preset.skill)
+        ? preset.skill
+        : null;
   const [scope, setScope] = useState<FocusScope>(
     presetStudents.length ? "student" : "class",
   );
@@ -405,7 +423,7 @@ function NewFocus({
         custom: customIso ?? undefined,
       });
       setDone(
-        `Focus has been set for ${who()} (${skillList(skills)}) ${endWords(length, customIso)}.`,
+        `Focus has been set for ${who()} (${focusSkillNames(skills)}) ${endWords(length, customIso)}.`,
       );
       onSet();
       setSkills([]);
@@ -501,7 +519,8 @@ function NewFocus({
             setSkills(next);
             setDone(null);
           }}
-          legend="What maths?"
+          legend={subject === "maths" ? "What maths?" : "What literacy?"}
+          subject={subject}
           teacher
         />
         <label className="classes__check">

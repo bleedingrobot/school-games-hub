@@ -3,6 +3,7 @@
  * calling `space_maths_context` and its own open set itself; `subject_context` answers with the literacy records when the player picked Literacy and
  * may use it (teachers only for now, `literacy_open_to` in the database), and with exactly the maths context otherwise.
  */
+import { parseLiteracyFocus } from '../../../shared/literacy/focus';
 import { literacyFocus, refreshQuestions } from '../../../shared/literacy/pack';
 import { otherSubject } from '../../../shared/literacy/visit';
 import { parseFocus, type MathsFocus } from '../../../shared/maths/focus';
@@ -29,7 +30,7 @@ interface Row {
 export async function subjectContext(call: Call, player: string): Promise<SubjectContext | 'busy'> {
   const context = await call<Row | null>('subject_context', { player });
   if (context === 'busy' || !context) return 'busy';
-  if (context.subject === 'literacy') return { facts: context.facts ?? [], focus: literacyFocus(), settings: {} };
+  if (context.subject === 'literacy') return { facts: context.facts ?? [], focus: literacyFocus(parseLiteracyFocus(context.focus)), settings: {} };
   const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
   return {
     facts: context.facts ?? [],

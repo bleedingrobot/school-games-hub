@@ -8,15 +8,14 @@ import { noteOpened } from '../data/homeLayout';
 import { useKeepAwake } from '../lib/keepAwake';
 import { GameGate } from '../training/TrainFirst';
 import { WORD_GAMES } from './games';
-import { saveSubject } from './subject';
-import { literacyOpenTo } from './switch';
+import { saveSubject, useLiteracyOpen } from './subject';
 
 const PAGES = WORD_GAMES.map((g) => ({ id: g.id, Play: lazy(g.load) }));
 
 function WordGamePage({ id, Play }: (typeof PAGES)[number]) {
   const { profile } = useAuth();
   const me = profile?.id;
-  const open = literacyOpenTo(profile?.role);
+  const open = useLiteracyOpen();
   useKeepAwake();
   useAutoFullScreen();
   useTouchScreen();
@@ -40,7 +39,8 @@ function WordGamePage({ id, Play }: (typeof PAGES)[number]) {
 function OldLiteracyAddress() {
   const { profile } = useAuth();
   const { pathname } = useLocation();
-  const me = profile && literacyOpenTo(profile.role) ? profile.id : null;
+  const open = useLiteracyOpen();
+  const me = open && profile ? profile.id : null;
   useEffect(() => {
     if (me) saveSubject(me, 'literacy');
   }, [me]);

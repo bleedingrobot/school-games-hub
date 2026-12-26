@@ -11,6 +11,9 @@ export const LITERACY_KEY = /^lit:([a-z0-9-]{1,40}):([a-z0-9-]{1,40})$/;
 export const isLiteracyKey = (key: string | undefined): boolean => !!key && LITERACY_KEY.test(key);
 export const literacySkillOf = (key: string): string | null => LITERACY_KEY.exec(key)?.[1] ?? null;
 
+/** A skill's id in a teacher's focus (focus.ts), so it can never be taken for a maths skill. */
+export const focusIdOf = (skill: string): string => `lit-${skill}`;
+
 export interface LiteracyShow {
   /** A short text to read first, a line or paragraph each; the question is then about it. */
   passage?: string[];

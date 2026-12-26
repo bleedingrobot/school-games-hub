@@ -43,7 +43,7 @@ import { SpellingCard } from '../spelling/SpellingCard';
 import { ClassLiveCard } from '../teacher/ClassLiveCard';
 import { rememberedClass } from '../teacher/TeacherClass';
 import { asksLiteracy, WORD_GAMES } from '../literacy/games';
-import { useSubject } from '../literacy/subject';
+import { noteLiteracyOpen, useSubject } from '../literacy/subject';
 import { useOnlineNow } from '../data/onlineNow';
 
 // The teacher pages and older tests still find these here.
@@ -144,6 +144,7 @@ function useMyGames(me: string | undefined) {
       (home) => {
         if (!current) return;
         setAnswer(home);
+        noteLiteracyOpen(me, home.literacy);
         setProgress(home.progress);
         setMoves(home.moves);
         setTopGames(home.topGames);

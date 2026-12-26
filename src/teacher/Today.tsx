@@ -26,7 +26,8 @@ import { SKIP_CHOICES, SKIP_NOTE, share } from '../pages/TeacherQuestionSkips';
 import type { SkipMode } from '../maths/questionLog';
 import { trainingOn } from '../training/switch';
 import { TRAINING_CONFIG } from '../../shared/training/config';
-import { describeEnd, nzLocalToIso, skillList, timeLeft } from '../../shared/maths/focus';
+import { focusSkillNames } from '../../shared/literacy/focus';
+import { describeEnd, nzLocalToIso, timeLeft } from '../../shared/maths/focus';
 import { PUPILS_SEE_IT, SettingChoice, SettingToggle, useSetting } from './Settings';
 import type { SettingsTarget } from './Games';
 import { useTeacherClass } from './TeacherClass';
@@ -431,7 +432,7 @@ function RunningLine({ batch, onDone, onError }: { batch: FocusBatch; onDone: (m
   return (
     <li className="running-focus">
       <span className="running-focus__what">
-        Focus ({who}): {skillList(batch.skills)}
+        Focus ({who}): {focusSkillNames(batch.skills)}
       </span>
       <span className="running-focus__meta">
         {timeLeft(batch.endsAt)} ({describeEnd(batch.endsAt)}){batch.status === 'later' && ' · starts later'}

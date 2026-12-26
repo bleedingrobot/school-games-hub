@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthState } from '../auth/AuthContext';
-import { useSubject } from './subject';
+import { literacyCheers } from './cheers';
+import { LITERACY_SKILLS } from '../../shared/literacy/skills';
+import { noteLiteracyOpen, useSubject } from './subject';
 import { SubjectHome } from './SubjectHome';
 import { SubjectWords } from './SubjectWords';
 import { rightParts, sessionSteps, withSecondGo } from './word-wizards/rules';
@@ -41,6 +43,24 @@ it('gives pupils the maths home page as before, from every address, while litera
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup();
   }
+});
+
+it('opens to a student once their class has it, and closes again', () => {
+  open('student');
+  act(() => noteLiteracyOpen('made-up-student', true));
+  fireEvent.click(screen.getByRole('button', { name: /Literacy/ }));
+  expect(screen.getByRole('heading', { name: 'Home for literacy' })).toBeInTheDocument();
+  act(() => noteLiteracyOpen('made-up-student', false));
+  expect(screen.getByRole('heading', { name: 'Home for maths' })).toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+it('cheers when a literacy skill is halfway and when it is ticked', () => {
+  const [first, next] = LITERACY_SKILLS;
+  const secure = (n: number) => Array.from({ length: n }, (_, i) => ({ key: `lit:${first.id}:t${i}`, attempts: 3, box: 2 }));
+  expect(literacyCheers(secure(1), secure(2))).toEqual([]);
+  expect(literacyCheers(secure(2), secure(3))).toMatchObject([{ kind: 'halfway', line: `You are halfway through ${first.label}.` }]);
+  expect(literacyCheers(secure(5), secure(6))).toMatchObject([{ kind: 'ticked', next: `Next up: ${next.label}.` }]);
 });
 
 it('asks a teacher once, keeps one home page for both subjects, and says literacy where a game says maths', async () => {

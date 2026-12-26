@@ -5,7 +5,7 @@ import type { FactAnswer } from '../../../shared/maths/leitner';
 import { makePlaceSyncer } from '../../../shared/maths/syncPlace';
 import { quickMsForKey, SLOW_KEYS } from '../../../shared/maths/slow';
 import { isUntimed, refreshTiming, UNTIMED_MS } from '../../../shared/maths/untimed';
-import { countForFocuses } from './focusResults';
+import { countForFocuses, countForLiteracyFocuses } from './focusResults';
 
 /** The one thing of the database client this needs, so a test can stand in for it. */
 export type RpcWithData = (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { code?: string } | null }>;
@@ -132,7 +132,10 @@ export async function recordMathsAnswers(
       if (error) {
         result.failed++;
         console.error(`${from}: record literacy failed (${error.code ?? 'unknown'})`);
-      } else result.saved += typeof data === 'number' ? data : 0;
+      } else if (typeof data === 'number' && data > 0) {
+        result.saved += data;
+        await countForLiteracyFocuses(rpc, player, literacy, from);
+      }
     } catch {
       result.failed++;
       console.error(`${from}: record literacy failed`);

@@ -17,11 +17,13 @@ import type { FactStats } from '../maths/leitner';
 import { BANK } from './bank';
 import { readLine, readText } from './bank/bank';
 import { keyOf, literacyFocus, literacyQuestion, refreshQuestions } from './pack';
-import { GAP, isLiteracyKey, LETTER_PICTURES, pictureFile } from './show';
+import { focusSkillNames, parseLiteracyFocus } from './focus';
+import { focusIdOf, GAP, isLiteracyKey, LETTER_PICTURES, pictureFile } from './show';
 import readingIds from '../report/reading-item-ids.json';
 import readingMarkers from '../report/reading-markers.json';
 import { READING_SKILLS } from './reading';
 import { withLiteracy } from './visit';
+import { recordMathsAnswers } from '../../supabase/functions/_shared/recordAnswers';
 import { openForSubject } from '../../supabase/functions/_shared/subject';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS } from './skills';
 
@@ -247,6 +249,34 @@ it('asks literacy in every game that keeps an open set, gives why only when aske
   const old = kept.map((q) => ({ ...q, end: undefined, literacy: { ...q.literacy!, say: q.parts[0] ? ['Long a.'] : q.literacy!.say, help: { title: 'Long a can be ea', steps: [] } } }));
   expect(refreshQuestions(old)).toEqual(kept);
   expect(refreshQuestions([{ ...kept[0], parts: ['A question that is gone'] }])).toBeNull();
+});
+
+it('asks a teacher’s focus first, or only that, and counts its answers for the focus', async () => {
+  const skill = LITERACY_SKILLS.at(-1)!.id;
+  const share = (onlyThese: boolean) => {
+    const pack = literacyFocus(parseLiteracyFocus({ skills: [focusIdOf(skill), 'lit-not-a-skill', 'x6'], onlyThese })).makePack!([], seededRandom('focus'));
+    const asked = Array.from({ length: 200 }, () => pack.nextQuestion({})!);
+    asked.slice(0, 5).forEach((q) => pack.recordAnswer(q, 99, 0)); // Missed ones that come back mustn't let other skills in.
+    return asked.filter((q) => q.skill === skill).length / 200;
+  };
+  expect(share(true)).toBe(1);
+  expect(share(false)).toBeGreaterThan(0.6);
+  expect(share(false)).toBeLessThan(0.85);
+  expect(parseLiteracyFocus({ skills: ['x6'] })).toBeNull();
+  expect(focusSkillNames([focusIdOf(skill)])).toBe(LITERACY_SKILLS.at(-1)!.label);
+
+  const sent: Record<string, unknown>[] = [];
+  const key = keyOf(skill, BANK.get(skill)!.types[0].id);
+  const save = (taken: number) => {
+    const rpc = async (name: string, args: Record<string, unknown>) => {
+      if (name === 'add_maths_focus_results') sent.push(args);
+      return { data: name === 'record_literacy_answers' ? taken : null, error: null };
+    };
+    return recordMathsAnswers(rpc, 'p', [{ key, correct: true, ms: 0, at: 5 }], 'once', 'test');
+  };
+  await save(1);
+  await save(0); // The same batch sent again.
+  expect(sent).toEqual([{ player: 'p', answers: [{ skills: [focusIdOf(skill)], at: 5, correct: true, quick: false }] }]);
 });
 
 it('keeps the question bank, with its answers, out of the website', () => {

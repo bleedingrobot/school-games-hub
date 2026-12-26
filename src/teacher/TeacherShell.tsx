@@ -5,7 +5,7 @@
  *   /teacher/:classId            Today
  *   /teacher/:classId/progress   Progress (every pupil's step in every Foundational game)
  *   /teacher/:classId/students   Students (the class roster; /students/:studentId is one student's page)
- *   /teacher/:classId/maths      Maths: Focus, Skill map, Skipped questions
+ *   /teacher/:classId/maths      Maths: Focus, Skill map, Skipped questions; or Literacy: Focus, Skill map (the header's subject switch)
  *   /teacher/:classId/quests     Quests (weekly class quests: start one, every pupil's days)
  *   /teacher/:classId/games      Games (the Games table; /games/:gameId is a game's settings on a narrow screen)
  *   /teacher/:classId/pulse      Pulse (the whole school's use of the hub, live: every game, counts only); an admin's is under Admin
@@ -26,6 +26,8 @@ import { classliveOn } from '../games/classlive/switch';
 import { mineFirst, rememberedClass, TeacherClassPicker, TeacherClassProvider, useTeacherClass } from './TeacherClass';
 import { useOnlineNow } from '../data/onlineNow';
 import { AdminNav } from './AdminNav';
+import { LiteracyOpen } from './literacy/LiteracyOpen';
+import { useTeacherSubject, type Subject } from './teacherSubject';
 import './teacher-shell.css';
 import './teacher-kit.css';
 
@@ -156,16 +158,44 @@ function OnlineNowFact({ classId, members }: { classId: string; members: number 
   );
 }
 
+/** Maths tab pages that literacy has too; the others are about maths only. */
+const BOTH_SUBJECTS = ['maths', 'maths/skills'];
+
+/** One switch for the whole teacher area: the same class screens, showing maths or literacy. */
+function SubjectSwitch({ classId }: { classId: string }) {
+  const [subject, setSubject] = useTeacherSubject();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const section = sectionOf(pathname);
+  const show = (next: Subject) => {
+    // A page only maths has makes way for one that both have.
+    if (next === 'literacy' && section === 'progress') navigate(pathFor(classId, 'maths/skills'));
+    else if (next === 'literacy' && section.startsWith('maths/') && !BOTH_SUBJECTS.includes(section)) navigate(pathFor(classId, 'maths'));
+    setSubject(next);
+  };
+  return (
+    <div className="teacher-subject" role="group" aria-label="Subject">
+      {(['maths', 'literacy'] as const).map((s) => (
+        <button key={s} type="button" aria-pressed={s === subject} onClick={() => show(s)}>
+          {s === 'maths' ? 'Maths' : 'Literacy'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
   const { current, classId } = useTeacherClass();
+  const [subject] = useTeacherSubject();
   const row = useOpenTabInSight();
   if (!current || !classId) return null;
   const tabs = [
     { to: pathFor(classId), label: 'Today', end: true },
     { to: pathFor(classId, 'week'), label: 'This week' },
-    { to: pathFor(classId, 'progress'), label: 'Progress' },
+    // The steps of the Foundational maths games; literacy's progress is its Skill map.
+    ...(subject === 'maths' ? [{ to: pathFor(classId, 'progress'), label: 'Progress' }] : []),
     { to: pathFor(classId, 'students'), label: 'Students' },
-    { to: pathFor(classId, 'maths'), label: 'Maths' },
+    { to: pathFor(classId, 'maths'), label: subject === 'maths' ? 'Maths' : 'Literacy' },
     { to: pathFor(classId, 'spelling'), label: 'Spelling' },
     { to: pathFor(classId, 'games'), label: 'Games' },
     { to: pathFor(classId, 'quests'), label: 'Quests' },
@@ -199,6 +229,7 @@ function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
           </span>
           <OnlineNowFact classId={classId} members={current.members} />
         </p>
+        <SubjectSwitch classId={classId} />
         <TeacherClassPicker />
       </div>
       <nav ref={row} className="teacher-tabs" aria-label="Teacher pages">
@@ -283,11 +314,36 @@ function TeacherShellWithoutClass() {
   );
 }
 
-/** The Maths tab's own tabs. */
+/** The Maths tab's own tabs (the Literacy tab's, when the teacher is looking at literacy). */
 export function TeacherMaths() {
   const { classId } = useTeacherClass();
   const row = useOpenTabInSight();
+  const [subject, setSubject] = useTeacherSubject();
+  const section = sectionOf(useLocation().pathname);
+  // A link from another page can open a page only maths has: the switch follows it.
+  const mathsOnly = !BOTH_SUBJECTS.includes(section);
+  useEffect(() => {
+    if (mathsOnly) setSubject('maths');
+  }, [mathsOnly, setSubject]);
   if (!classId) return null;
+  if (subject === 'literacy' && !mathsOnly) {
+    return (
+      <>
+        <nav ref={row} className="teacher-subtabs" aria-label="Literacy">
+          <NavLink to={pathFor(classId, 'maths')} end className="teacher-subtabs__tab">
+            Focus
+          </NavLink>
+          <NavLink to={pathFor(classId, 'maths/skills')} className="teacher-subtabs__tab">
+            Skill map
+          </NavLink>
+        </nav>
+        <LiteracyOpen />
+        <Suspense fallback={<div className="loading" role="status" data-page-loading>Loading…</div>}>
+          <Outlet />
+        </Suspense>
+      </>
+    );
+  }
   return (
     <>
       <nav ref={row} className="teacher-subtabs" aria-label="Maths">

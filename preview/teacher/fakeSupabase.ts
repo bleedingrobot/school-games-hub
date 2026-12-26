@@ -9,6 +9,7 @@ import { newStats } from '../../shared/maths/leitner';
 import { addDays } from '../../shared/quests/week';
 import { isDaily, questKind } from '../../shared/quests/kinds';
 import { busyPupil, newPupil, fakeSupabase, setWorld, homeAnswer } from '../../src/pages/homePageFake';
+import { LITERACY_SKILLS } from '../../shared/literacy/skills';
 
 const SCENE = new URLSearchParams(window.location.search).get('scene') ?? 'teacher';
 type Row = Record<string, unknown>;
@@ -81,6 +82,25 @@ const mapStudents = PEOPLE.map(([id, name, real], i) => ({
     lastSeen: Date.now() - 86_400_000 * (1 + (k % 6)), quickDays: [],
   }))),
 }));
+let literacyOpen = false;
+/** Each made-up pupil is a little further along; every third one keeps missing the skill they are on. */
+const classLiteracy = () => ({
+  open: literacyOpen,
+  mayOpen: true,
+  students: PEOPLE.map(([id, name, real], i) => {
+    const facts = i === 1 ? [] : LITERACY_SKILLS.filter((s) => ['writing', 'words', 'texts'].includes(s.ladder ?? 'writing')).slice(0, 3 + i * 4).flatMap((s, k, all) =>
+      Array.from({ length: s.types }, (_, t) => ({
+        key: `lit:${s.id}:t${t}`, attempts: 4, correct: 3, avgMs: 0, box: k < all.length - 1 || t < 2 ? 2 : 0, lastSeen: Date.now() - 3_600_000, quickDays: [],
+      })),
+    );
+    return {
+      id, name, realName: real, facts,
+      secured: facts.filter((f) => f.box > 0).slice(-12).map((f) => f.key),
+      week: facts.slice(-10).map((f) => [f.key, 2, i % 3 === 2 ? 0 : 2]),
+    };
+  }),
+});
+
 const skillMap = { class: { id: CLASS_ID, name: 'Room 12', yearLevel: 4, auto: true }, students: mapStudents };
 const people = PEOPLE.map(([id, name, real], i) => ({
   id, display_name: name, real_name: real, avatar: avatar(i), role: 'student', hidden: false, bot_games: 8 + i, friend_games: 4 + i,
@@ -286,6 +306,11 @@ const answers: Record<string, (a: Row) => unknown> = {
     return { since: ago(60 * 24 * 30), students, total: { answers: sum(0), correct: sum(1), quick: sum(2) } };
   },
   teacher_class_skill_map: () => skillMap,
+  teacher_class_literacy: () => classLiteracy(),
+  literacy_open_class: (a) => {
+    literacyOpen = a.now_open === true;
+    return null;
+  },
   teacher_maths_week: () => ({
     [PEOPLE[1][0]]: { shown: 30, skipped: 1, helped: 1, answers: [['mul:7x8', 14, 13, 126_000], ['mul:6x7', 10, 9, 90_000]] },
     [PEOPLE[2][0]]: { shown: 16, skipped: 11, helped: 0, answers: [] },

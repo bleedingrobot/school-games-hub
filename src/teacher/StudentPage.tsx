@@ -33,6 +33,7 @@ import { STAGES } from '../../shared/subitising/config';
 import { FLAG_RULES } from './foundational/config';
 import { DangerAction } from './Settings';
 import { useTeacherClass } from './TeacherClass';
+import { StudentLiteracy } from './literacy/LiteracyMap';
 import { PupilSteps } from './progress/PupilSteps';
 import { focusText, ladderText, useHideRealNames } from './Students';
 import './students.css';
@@ -208,6 +209,7 @@ function StudentDetail({ card, classId }: { card: StudentCard; classId: string }
       </section>
 
       {card.role === 'student' && <PupilSteps classId={classId} studentId={card.id} />}
+      {card.role === 'student' && <StudentLiteracy classId={classId} studentId={card.id} />}
 
       <section className="panel" aria-labelledby="games-title">
         <h2 id="games-title" className="panel__title">

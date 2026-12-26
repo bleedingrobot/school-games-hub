@@ -38,6 +38,8 @@ import SkillMapBySkill from './SkillMapBySkill';
 import { FactGrid } from './TeacherGemKeep';
 import { factName } from './factName';
 import { useTeacherClass } from '../teacher/TeacherClass';
+import { LiteracyMap } from '../teacher/literacy/LiteracyMap';
+import { useTeacherSubject } from '../teacher/teacherSubject';
 import { HideRealNamesBox, useMyHideRealNames } from '../teacher/Students';
 import './classes.css';
 import '../teacher/progress/progress.css';
@@ -64,6 +66,8 @@ export default function SkillMap() {
 /** The Maths tab's Skill map page, for the class in the teacher header (src/teacher/TeacherShell.tsx). */
 function SkillMapView() {
   const { current } = useTeacherClass();
+  const [subject] = useTeacherSubject();
+  if (subject === 'literacy') return <LiteracyMap />;
 
   return (
     <div className="classes skill-map-page">
