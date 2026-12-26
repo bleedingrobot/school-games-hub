@@ -1,0 +1,152 @@
+{
+ "game": "word-factory",
+ "filename_prefix": "word-factory/img",
+ "style": "c",
+ "styles": {
+  "c": "Bold bright children's video game character art, chunky rounded cartoon shapes, thick dark purple outlines, glossy cel shading, rich saturated colours, funny and a little bit fierce. "
+ },
+ "inbox": "~/word-games-inbox/word-factory",
+ "picks": "docs/word-factory-art/picks.json",
+ "art_dir": "src/literacy/word-factory",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "robo-chef",
+   "prompt": "A friendly silver robot chef with two bobble antennas, a white chef hat and a red bow tie, holding out a shopping bag. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "robo-chef",
+   "max": 560
+  },
+  {
+   "name": "alien",
+   "prompt": "A cheerful small green alien with two eyes on stalks, wearing a tiny space suit, waving. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "alien",
+   "max": 560
+  },
+  {
+   "name": "yeti",
+   "prompt": "A big fluffy white and pale blue yeti with a woolly orange scarf and a wide smile, holding a shopping basket. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "yeti",
+   "max": 560
+  },
+  {
+   "name": "octopus",
+   "prompt": "A bright pink octopus wearing a yellow builder hard hat, holding a spanner, a hammer and a paint brush in its tentacles. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "octopus",
+   "max": 560
+  },
+  {
+   "name": "pirate-parrot",
+   "prompt": "A bright red parrot in a pirate hat and a stripy waistcoat, one wing pointing. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "pirate-parrot",
+   "max": 560
+  },
+  {
+   "name": "wizard-frog",
+   "prompt": "A green frog in a purple wizard hat with stars and a long robe, holding a glowing wand. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "wizard-frog",
+   "max": 560
+  },
+  {
+   "name": "jam-monster",
+   "prompt": "A giant gooey strawberry jam monster with two mismatched googly eyes, a huge mouth with blunt teeth, a jam jar lid as a hat, sticky jam dripping everywhere, cheeky and fierce. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "jam-monster",
+   "max": 560
+  },
+  {
+   "name": "wing-0",
+   "prompt": "Inside the loading dock of a colourful toy-like factory, big blue walls, stacked wooden crates at both sides, a conveyor belt far at the back. Empty background scenery for a children's video game, the middle open, calm and uncluttered, a plain clear floor across the bottom, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "wing-0"
+  },
+  {
+   "name": "wing-1",
+   "prompt": "Inside the stamping room of a colourful toy-like factory, warm orange brick walls, giant brass gears and pistons at both sides, puffs of steam. Empty background scenery for a children's video game, the middle open, calm and uncluttered, a plain clear floor across the bottom, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "wing-1"
+  },
+  {
+   "name": "wing-2",
+   "prompt": "Inside the paint shop of a colourful toy-like factory, purple walls, giant paint tins and rainbow paint pipes at both sides, splashes of paint. Empty background scenery for a children's video game, the middle open, calm and uncluttered, a plain clear floor across the bottom, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "wing-2"
+  },
+  {
+   "name": "wing-3",
+   "prompt": "Inside a rocket lab in a colourful toy-like factory, dark blue walls, a shiny red rocket at one side, glowing computers with round lights at the other side. Empty background scenery for a children's video game, the middle open, calm and uncluttered, a plain clear floor across the bottom, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "wing-3"
+  },
+  {
+   "name": "card",
+   "prompt": "A giant gooey red jam monster with googly eyes and a jar lid hat bursting out of a big shiny factory machine with brass gears, a friendly silver robot chef and a pink octopus in a yellow hard hat pulling levers to fight it, blank golden blocks flying off a conveyor belt, exciting funny action, calm wall at the top. Wide landscape picture for a game title card, no letters, no words.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "card",
+   "file": "word-factory"
+  }
+ ]
+}

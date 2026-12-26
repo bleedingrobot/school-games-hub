@@ -1,0 +1,333 @@
+{
+ "game": "word-battle",
+ "filename_prefix": "word-battle/img",
+ "style": "c",
+ "styles": {
+  "c": "Bold bright children's video game character art, chunky rounded cartoon shapes, thick dark purple outlines, glossy cel shading, rich saturated colours, funny and a little bit fierce. "
+ },
+ "inbox": "~/word-games-inbox/word-battle",
+ "picks": "docs/word-battle-art/picks.json",
+ "art_dir": "src/literacy/word-battle",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "bog-blob",
+   "prompt": "A wobbly green swamp slime monster with three googly eyes and a goofy grin, reeds and a lily pad stuck on its head. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "bog-blob",
+   "max": 560
+  },
+  {
+   "name": "toad-knight",
+   "prompt": "A fat grumpy toad wearing dented silver knight armour and a helmet, holding a wooden spoon like a sword. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "toad-knight",
+   "max": 560
+  },
+  {
+   "name": "buzz-pirate",
+   "prompt": "A thin grey mosquito with long skinny legs, a long needle nose and see-through wings, no stripes, not a bee, wearing a black pirate hat and an eye patch. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "buzz-pirate",
+   "max": 560
+  },
+  {
+   "name": "mush-bandit",
+   "prompt": "A sneaky walking mushroom with a red spotted cap, a bandit mask over its eyes and a striped top, carrying a loot sack. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "mush-bandit",
+   "max": 560
+  },
+  {
+   "name": "croc-chef",
+   "prompt": "A big green crocodile standing up in a white chef hat and apron, huge toothy grin, waving a frying pan. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "croc-chef",
+   "max": 560
+  },
+  {
+   "name": "gobblesaurus",
+   "prompt": "A huge round swamp dinosaur boss with an enormous open mouth full of blunt teeth, mossy back spikes and a tiny gold crown, drooling green slime. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "gobblesaurus",
+   "max": 560
+  },
+  {
+   "name": "lava-slug",
+   "prompt": "A garden snail made of glowing orange lava with a round black cracked rock shell, long flat body on its belly, no arms, no legs, two eyes on tall stalks, dripping lava. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "lava-slug",
+   "max": 560
+  },
+  {
+   "name": "cinder-bat",
+   "prompt": "An angry round purple bat with burning orange wing edges, big ears, little fangs, sparks flying off it. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "cinder-bat",
+   "max": 560
+  },
+  {
+   "name": "magma-crab",
+   "prompt": "A giant red crab with a black volcanic rock shell glowing with lava cracks, snapping two big claws. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "magma-crab",
+   "max": 560
+  },
+  {
+   "name": "ash-ghost",
+   "prompt": "A spooky grey ghost made of swirling ash and smoke with glowing orange eyes, arms up saying boo. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "ash-ghost",
+   "max": 560
+  },
+  {
+   "name": "rock-golem",
+   "prompt": "A chunky square golem made of brown boulders with one big glowing eye and huge stone fists. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "rock-golem",
+   "max": 560
+  },
+  {
+   "name": "scorchwing",
+   "prompt": "A mighty fat red and orange dragon boss with spread wings, curled horns, a gold crown, breathing a puff of fire. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "scorchwing",
+   "max": 560
+  },
+  {
+   "name": "thunder-goose",
+   "prompt": "A furious white goose with storm cloud feathers, lightning bolts crackling round its open wings, honking with its beak wide open. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "thunder-goose",
+   "max": 560
+  },
+  {
+   "name": "storm-ninja",
+   "prompt": "A little ninja in a dark blue suit made of storm cloud, only its glowing yellow eyes showing, swinging a chain of lightning. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "storm-ninja",
+   "max": 560
+  },
+  {
+   "name": "cloud-shark",
+   "prompt": "A chubby shark made of fluffy blue and white cloud, giant mouth full of teeth, leaping forward. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "cloud-shark",
+   "max": 560
+  },
+  {
+   "name": "ice-knight",
+   "prompt": "A square knight made of shining blue ice, horned ice helmet, big frozen shield and ice hammer. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "ice-knight",
+   "max": 560
+  },
+  {
+   "name": "robo-owl",
+   "prompt": "A round metal robot owl with huge glowing round eyes, brass gears, riveted steel wings spread out. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "robo-owl",
+   "max": 560
+  },
+  {
+   "name": "word-eater",
+   "prompt": "A gigantic round purple monster boss with three yellow eyes, curved horns, a jagged gold crown and an enormous mouth, wooden toy blocks with no markings falling into its mouth. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "word-eater",
+   "max": 560
+  },
+  {
+   "name": "blaze",
+   "prompt": "A brave young fox hero with bright orange fur, a red cape and flames flickering on the tip of its tail, one paw up holding a small fireball. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "blaze",
+   "max": 560
+  },
+  {
+   "name": "shelly",
+   "prompt": "A cheerful young tortoise hero with yellow-brown skin, a tall domed purple patterned shell on its back, a long yellow scarf and round glasses, holding a big round wooden shield. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "shelly",
+   "max": 560
+  },
+  {
+   "name": "sprout",
+   "prompt": "A friendly little green plant hero with a leaf sprout on its head, leafy cape, holding a wooden staff with a glowing flower. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "sprout",
+   "max": 560
+  },
+  {
+   "name": "volt",
+   "prompt": "A speedy young purple bird hero with spiky feathers like lightning, yellow goggles, little lightning bolts round its feet. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "volt",
+   "max": 560
+  },
+  {
+   "name": "gizmo",
+   "prompt": "A clever little blue robot hero with one big round eye, a spinning propeller on its head and a wrench in its hand. Full body, single character, centred, facing the viewer, plain pure white background, clean empty white all around, no ground, no shadow, no letters, no words.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "art",
+   "file": "gizmo",
+   "max": 560
+  },
+  {
+   "name": "land-swamp",
+   "prompt": "A spooky but friendly swamp at dusk, glowing green pools, twisted trees at both sides, giant mushrooms, fireflies, mist. Empty background scenery for a children's video game, the middle open, calm and uncluttered, a flat clear patch of ground across the bottom, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "land-swamp"
+  },
+  {
+   "name": "land-volcano",
+   "prompt": "A valley of small volcanoes at sunset, rivers of glowing orange lava, black rocks at both sides, embers in a red sky. Empty background scenery for a children's video game, the middle open, calm and uncluttered, a flat clear patch of ground across the bottom, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "land-volcano"
+  },
+  {
+   "name": "land-storm",
+   "prompt": "A dark blue castle high up in swirling storm clouds, lightning far away, stone walls at both sides, purple sky. Empty background scenery for a children's video game, the middle open, calm and uncluttered, a flat clear patch of ground across the bottom, no characters, no people, no signs, no letters. Wide landscape.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "scene",
+   "folder": "art",
+   "file": "land-storm"
+  },
+  {
+   "name": "card",
+   "prompt": "A brave young fox hero in a red cape throwing a glowing golden fireball at a gigantic round purple three-eyed monster wearing a gold crown with its huge mouth open, in front of a stormy castle, sparks and golden light flying, exciting action, calm sky at the top. Wide landscape picture for a game title card, no letters, no words.",
+   "size": [
+    1216,
+    688
+   ],
+   "kind": "card",
+   "file": "word-battle"
+  }
+ ]
+}

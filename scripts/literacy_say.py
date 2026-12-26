@@ -27,6 +27,7 @@ sia sˈiːə|sina sˈiːnə|sione siːˈQnɛ|takitahi tˈʌkitˌʌhi|taku tˈʌk
 whare fˈʌɹɛ|whero fˈɛɹɔː|whānau fˈɑːnW|wētā wˈɛtə|ria ɹˈiːə|koro kˈɔːɹɔː|rua ɹˈuːʌ|aroha ˈʌɹɔːhʌ|moana mQˈɑːnə|kea kˈiːə|rangatahi ɹˌʌŋʌtˈʌhi|pounamu pˈQnʌmˌuː|marae mʌɹˈI|kai kˈI|ka kʌ|he hiː
 nana nˈanə|tamariki tˌʌmʌɹˈiki|waiata wˈIʌtʌ|tangata tˈʌŋʌtʌ|rangatira ɹˌʌŋʌtˈiːɹʌ|manuhiri mˌʌnuːhˈiɹi|kaitiaki kˌItiˈʌki|whakapapa fˌʌkʌpˈʌpʌ|whanaungatanga fˌʌnWŋʌtˈʌŋʌ|tangi tˈʌŋi|whenua fˈɛnuːʌ|waka wˈʌkʌ|noa nˈɔːʌ
 # other names
+eru ˈɛɹuː|hoo hˈuː|hotdog hˈɒtdɒɡ|jaya ʤˈIə|kaur kˈWəɹ|kim kˈɪm|leilani lAlˈɑːni|mei mˈA|sefa sˈɛfə|spilt spˈɪlt|sunhat sˈʌnhat|tāmati tˈɑːmʌti
 bruno bɹˈuːnQ|eva ˈiːvə|isla ˈIlə|kerr kˈɜɹ|lina lˈiːnə|picton pˈɪktən|rosa ɹˈQzə|santa sˈantə|venn vˈɛn|wardy wˈɔɹdi|zoe zˈQi
 # roots and word parts on their own
 anthrop ˈanθɹɒp|astro ˈastɹQ|aud ˈɔːd|biblio bˈɪbliQ|circum sˈɜːkəm|civ sˈɪv|cogn kˈɒɡn|cracy kɹˈasi|deca dˈɛkə|dict dˈɪkt|equ ˈɛkw|gon ɡˈɒn|ject ʤˈɛkt|loqu lˈɒkw|magn mˈaɡn|mis- mˈɪs|omni ˈɒmni
@@ -49,8 +50,8 @@ nikhil nˈɪkɪl|pratt pɹˈat|hānau hˈɑːnW|arlo ˈɑɹlQ|kororā kˈɔːɹ�
 samuelu sˌɑːmuːˈɛluː|mānuka mˈɑːnuːkʌ|wiremu wˈɪɹɛmˌuː|nīkau nˈiːkW|paki pˈʌki|hoki hˈɔːki
 noisier nˈYziəɹ|prizegiving pɹˈIzɡˌɪvɪŋ|robbed ɹˈɒbd|tidied tˈIdid|angrier ˈaŋɡɹiəɹ|scarier skˈɛɹiəɹ|organised ˈɔɹɡənˌIzd|silverbeet sˈɪlvəbˌiːt|kickboard kˈɪkbɔɹd|playscript plˈAskɹɪpt|answering ˈɑːnsəɹɪŋ|gasping ɡˈɑːspɪŋ|bough bˈW
 # from the 80 skills added on 26 Dec 2026
-cliché klˈiːʃA|tidier tˈIdiəɹ|mei mˈA|al ˈal|begged bˈɛɡd|ap ˈap|thurs θˈɜɹzdA|sunburnt sˈʌnbɜɹnt|mit mˈɪt|glowworm ɡlˈQwɜɹm|glowworms ɡlˈQwɜɹmz|fri fɹˈIdA|sagged sˈaɡd|hungrier hˈʌŋɡɹiəɹ|sunhat sˈʌnhat|wer wˈɜɹ
-takahē tˈʌkʌhˌɛː|kōkako kˈɔːkʌkˌɔː|tipu tˈɪpuː|pene pˈɛnɛ|houdini huːdˈiːni|reid ɹˈiːd|pinocchio pɪnˈQkiˌQ|pitter pˈɪtəɹ|rapunzel ɹəpˈʌnzᵊl|hohaia hˈɔːhIʌ|spilt spˈɪlt|banned bˈand|mopped mˈɒpt|dipped dˈɪpt
+cliché klˈiːʃA|tidier tˈIdiəɹ|al ˈal|begged bˈɛɡd|ap ˈap|thurs θˈɜɹzdA|sunburnt sˈʌnbɜɹnt|mit mˈɪt|glowworm ɡlˈQwɜɹm|glowworms ɡlˈQwɜɹmz|fri fɹˈIdA|sagged sˈaɡd|hungrier hˈʌŋɡɹiəɹ|wer wˈɜɹ
+takahē tˈʌkʌhˌɛː|kōkako kˈɔːkʌkˌɔː|tipu tˈɪpuː|pene pˈɛnɛ|houdini huːdˈiːni|reid ɹˈiːd|pinocchio pɪnˈQkiˌQ|pitter pˈɪtəɹ|rapunzel ɹəpˈʌnzᵊl|hohaia hˈɔːhIʌ|banned bˈand|mopped mˈɒpt|dipped dˈɪpt
 glacier ɡlˈasiəɹ|plip plˈɪp|kloze klˈQz|swimmable swˈɪməbᵊl|tahu tˈʌhuː|antislip ˌantislˈɪp|livelier lˈIvliəɹ
 # With their r, where the American list has no such word or splits it another way
 morepork mˈɔɹpɔɹk|more-pork mˈɔɹpɔɹk|afternoon ˌɑːftəɹnˈuːn|password pˈɑːswɜɹd
@@ -119,7 +120,8 @@ def keep_r(word: str, said: str, american: str) -> str:
 
 
 def is_letter(tokens: list, i: int) -> bool:
-    """Is this lone capital a letter's name? "A" and "I" are words unless alone, after "long" or "the", or beside another letter."""
+    """Is this lone capital a letter's name? "A" and "I" are words unless alone, after "long" or "the", or beside
+    another letter. "A" is also a letter when it names a text: "Text A", "A is a poem, B reports"."""
     def lone(j: int) -> bool:
         return 0 <= j < len(tokens) and tokens[j].text.rstrip('.') in LETTERS
     if not lone(i):
@@ -128,6 +130,11 @@ def is_letter(tokens: list, i: int) -> bool:
         return True
     words = [t for t in tokens if any(c.isalnum() for c in t.text)]
     before = tokens[i - 1].text if i else ''
+    if tokens[i].text == 'A' and len(words) > 1:
+        after = tokens[i + 1].text if i + 1 < len(tokens) else ''
+        first_of_two = words[0] is tokens[i] and any(t.text.startswith('B') and lone(j) for j, t in enumerate(tokens))
+        if before.lower() in ('text', 'writer') or after in ('is', 'and') or first_of_two:
+            return True
     return len(words) == 1 or before in ('long', 'the', 'to') or lone(i - 1) or lone(i + 1)
 
 

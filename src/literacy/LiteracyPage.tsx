@@ -1,4 +1,5 @@
 /** The literacy home page (`/literacy`) and its games. Teachers only until literacy is switched on (switch.ts). */
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { ActivityCard } from '../components/GameCard';
@@ -10,16 +11,24 @@ import { useSubjectSaved } from './useSubjectSaved';
 import { WordWizards } from './word-wizards/WordWizards';
 import './literacy.css';
 
+/** Each game is only downloaded when it is opened. */
+const WordBattle = lazy(() => import('./word-battle/WordBattle').then((m) => ({ default: m.WordBattle })));
+const WordFactory = lazy(() => import('./word-factory/WordFactory').then((m) => ({ default: m.WordFactory })));
+
 export default function LiteracyPage() {
   const { profile } = useAuth();
   if (!profile) return null;
   if (!literacyOpenTo(profile.role)) return <Navigate to="/" replace />;
   return (
-    <Routes>
-      <Route index element={<LiteracyHome me={profile.id} teacher={profile.role === 'teacher'} />} />
-      <Route path="word-wizards" element={<WordWizards />} />
-      <Route path="*" element={<Navigate to="/literacy" replace />} />
-    </Routes>
+    <Suspense fallback={<p role="status">Loading…</p>}>
+      <Routes>
+        <Route index element={<LiteracyHome me={profile.id} teacher={profile.role === 'teacher'} />} />
+        <Route path="word-wizards" element={<WordWizards />} />
+        <Route path="word-battle" element={<WordBattle />} />
+        <Route path="word-factory" element={<WordFactory />} />
+        <Route path="*" element={<Navigate to="/literacy" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 
@@ -43,7 +52,7 @@ function LiteracyHome({ me, teacher }: { me: string; teacher: boolean }) {
         }}
       />
       <h1 className="page-title">Literacy</h1>
-      {teacher && <p>This is a try-out. Only teachers can see Literacy. Bite, Paper Boat and Neon Jump ask questions from the literacy ladder and save how you go. Word Wizards doesn’t save yet.</p>}
+      {teacher && <p>This is a try-out. Only teachers can see Literacy. Bite, Paper Boat and Neon Jump ask questions from the literacy ladder and save how you go. Word Wizards, Word Battle and Word Factory don’t save to accounts yet.</p>}
       {failed && (
         <p role="alert">
           We couldn’t switch the games to literacy. <button type="button" className="button" onClick={retry}>Try again</button>
@@ -56,6 +65,20 @@ function LiteracyHome({ me, teacher }: { me: string; teacher: boolean }) {
           tagline="Hear it, build it, spell it, and light up the valley"
           to="/literacy/word-wizards"
           colours={['#312e81', '#b45309']}
+        />
+        <ActivityCard
+          id="word-battle"
+          name="Word Battle"
+          tagline="Make words to blast monsters, and spell the bosses away"
+          to="/literacy/word-battle"
+          colours={['#7e3ff2', '#c81e2c']}
+        />
+        <ActivityCard
+          id="word-factory"
+          name="Word Factory"
+          tagline="Build words from parts, before the Jam Monster gums up the works"
+          to="/literacy/word-factory"
+          colours={['#c76b3c', '#2f4b8f']}
         />
         {saved && LADDER_GAMES.map((g) => <ActivityCard key={g.id} {...g} to={`/${g.id}`} />)}
       </div>
