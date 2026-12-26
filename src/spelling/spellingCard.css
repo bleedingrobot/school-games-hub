@@ -1,0 +1,29 @@
+.dashboard a.spelling-card,
+.spelling-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #115e59, #4338ca);
+  color: #fff;
+  text-decoration: none;
+}
+.spelling-card > span:last-child {
+  display: grid;
+}
+.spelling-card strong {
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+.spelling-card__icon {
+  font-size: 1.8rem;
+}
+.spelling-card:hover {
+  filter: brightness(1.1);
+}
+.spelling-card:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 2px;
+}

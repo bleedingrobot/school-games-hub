@@ -23,3 +23,4 @@ cloudflare/duo-rooms/src/games.gen.mjs
 
 # What scripts/literacy-voice.py wasn't sure of, for whoever is recording
 public/voice/literacy/doubts-*.txt
+public/voice/spelling/doubts-*.txt

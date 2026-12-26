@@ -23,9 +23,9 @@ WORDS_TEXT = '''
 ahakoa ʌhʌkˈɔːʌ|ao ˈW|aoraki Wɹˈʌki|ari ˈɑːɹi|ehara ɛhˈʌɹʌ|hana hˈɑːnə|hao hˈW|hemi hˈɛmi|hāngī hˈɑːŋiː|iti ˈɪti|kapa kˈʌpʌ|haka hˈɑːkə|kererū kˈɛɹɛɹˌuː|kiri kˈɪɹi|kākā kˈɑːkɑː
 kākāpō kˈɑːkɑːpˌɔː|kōwhai kˈɔːfI|kūmara kˈuːməɹə|lani lˈɑːni|matariki mˌʌtʌɹˈiːki|mia mˈiːə|māori mˈWɹi|mātua mˈɑːtuːʌ|ngahere ŋˈʌhɛɹɛ|ngata ŋˈʌtʌ|ngeru ŋˈɛɹuː|nāku nˈɑːkuː|nāu nˈWuː
 pita pˈiːtə|pua pˈuːʌ|pukapuka pˈʊkʌpˌʊkʌ|pāua pˈWə|pū pˈuː|pūkeko pˈuːkɛkˌɔː|rangitoto ɹˌʌŋitˈɔːtɔː|reo ɹˈɛɔː|rewi ɹˈɛwi|roa ɹˈɔːʌ|rourou ɹˈQɹQ|ruapehu ɹˌuːʌpˈɛhuː|ruha ɹˈuːhʌ|ruru ɹˈuːɹuː
-sia sˈiːə|sina sˈiːnə|sione siːˈQnɛ|takitahi tˈʌkitˌʌhi|taku tˈʌkuː|tama tˈɑːmə|taupō tˈWpɔː|te tɛ|tia tˈiːə|toa tˈɔːʌ|tūī tˈuːiː|wai wˈI|wera wˈɛɹʌ|whakarongo fˌʌkʌɹˈɔŋɔ|wharekai fˈʌɹɛkˌI
+sia sˈiːə|sina sˈiːnə|sione siːˈQnɛ|takitahi tˈʌkitˌʌhi|taku tˈʌkuː|tama tˈɑːmə|taupō tˈWpɔː|te tɛ|tia tˈiːə|toa tˈɔːʌ|tūī tˈuːiː|wai wˈI|wera wˈɛɹʌ|whakarongo fˌɑːkɑɹˈɔŋɔ|wharekai fˈʌɹɛkˌI
 whare fˈʌɹɛ|whero fˈɛɹɔː|whānau fˈɑːnW|wētā wˈɛtə|ria ɹˈiːə|koro kˈɔːɹɔː|rua ɹˈuːʌ|aroha ˈʌɹɔːhʌ|moana mQˈɑːnə|kea kˈiːə|rangatahi ɹˌʌŋʌtˈʌhi|pounamu pˈQnʌmˌuː|marae mʌɹˈI|kai kˈI|ka kʌ|he hiː
-nana nˈanə|tamariki tˌʌmʌɹˈiki|waiata wˈIʌtʌ|tangata tˈʌŋʌtʌ|rangatira ɹˌʌŋʌtˈiːɹʌ|manuhiri mˌʌnuːhˈiɹi|kaitiaki kˌItiˈʌki|whakapapa fˌʌkʌpˈʌpʌ|whanaungatanga fˌʌnWŋʌtˈʌŋʌ|tangi tˈʌŋi|whenua fˈɛnuːʌ|waka wˈʌkʌ|noa nˈɔːʌ
+nana nˈanə|tamariki tˌʌmʌɹˈiki|waiata wˈIʌtʌ|tangata tˈʌŋʌtʌ|rangatira ɹˌʌŋʌtˈiːɹʌ|manuhiri mˌʌnuːhˈiɹi|kaitiaki kˌItiˈʌki|whakapapa fˌɑːkɑpˈɑpɑ|whanaungatanga fˌʌnWŋʌtˈʌŋʌ|tangi tˈʌŋi|whenua fˈɛnuːʌ|waka wˈʌkʌ|noa nˈɔːʌ
 # other names
 eru ˈɛɹuː|hoo hˈuː|hotdog hˈɒtdɒɡ|jaya ʤˈIə|kaur kˈWəɹ|kim kˈɪm|leilani lAlˈɑːni|mei mˈA|sefa sˈɛfə|spilt spˈɪlt|sunhat sˈʌnhat|tāmati tˈɑːmʌti
 bruno bɹˈuːnQ|eva ˈiːvə|isla ˈIlə|kerr kˈɜɹ|lina lˈiːnə|picton pˈɪktən|rosa ɹˈQzə|santa sˈantə|venn vˈɛn|wardy wˈɔɹdi|zoe zˈQi
@@ -58,6 +58,12 @@ morepork mˈɔɹpɔɹk|more-pork mˈɔɹpɔɹk|afternoon ˌɑːftəɹnˈuːn|pas
 napier nˈApiəɹ|centimetre sˈɛntɪmˌiːtəɹ|centimetres sˈɛntɪmˌiːtəɹz|kilometre kˈɪləmˌiːtəɹ|kilometres kˈɪləmˌiːtəɹz|metre mˈiːtəɹ|metres mˈiːtəɹz|litre lˈiːtəɹ|litres lˈiːtəɹz|colour kˈʌləɹ|colours kˈʌləɹz|flavour flˈAvəɹ|honour ˈɒnəɹ
 traveller tɹˈavələɹ|mayor mˈɛɹ|mayors mˈɛɹz|earlier ˈɜɹliəɹ|easier ˈiːziəɹ|jumpier ʤˈʌmpiəɹ|luckier lˈʌkiəɹ|sillier sˈɪliəɹ|inferior ɪnfˈɪɹiəɹ|gardener ɡˈɑɹdnəɹ|temperature tˈɛmpɹəʧəɹ|certain sˈɜɹtᵊn|forgotten fəɹɡˈɒtᵊn|towards təwˈɔɹdz|transported tɹɑːnspˈɔɹtɪd
 theatre θˈɪətəɹ|centre sˈɛntəɹ|neighbour nˈAbəɹ|neighbours nˈAbəɹz|harbour hˈɑɹbəɹ|humour hjˈuːməɹ|rumour ɹˈuːməɹ|five-metre fˈIv mˌiːtəɹ|controversial kˌɒntɹəvˈɜɹʃl
+# the weekly spelling lists
+tekapo tˈɛkʌpɔː|waiheke wˈIhˌɛkɛ|awa ˈʌwʌ|kupu kˈʊpuː|manaakitanga mˌʌnɑːkitˈʌŋʌ|maunga mˈWŋʌ|mātauranga mˌɑːtWɹˈʌŋʌ|pepeha pˈɛpɛhʌ|tūrangawaewae tˌuːɹʌŋʌwˈIwI
+ablest ˈAblɪst|bookshelves bˈʊkʃˌɛlvz|coalminer kˈQlmˌInəɹ|drier dɹˈIəɹ|generalisation ʤˌɛnəɹəlIzˈAʃən|gladdest ɡlˈadɪst|glowworms ɡlˈQwɜɹmz|multicolour mˈʌltikˌʌləɹ|multiplied mˈʌltɪplˌId|multistep mˈʌltistˌɛp
+multiuse mˈʌltijˌuːs|paddlers pˈadləɹz|saddest sˈadɪst|seatbelt sˈiːtbɛlt|shouldn't've ʃˈʊdᵊntəv|slimmest slˈɪmɪst|werewolves wˈɛɹwˌʊlvz|windiest wˈɪndiɪst
+wrestler ɹˈɛsləɹ|juggler ʤˈʌɡləɹ|counsellor kˈWnsələɹ|councillor kˈWnsələɹ|co-ordination kQˌɔɹdɪnˈAʃᵊn|steelworks stˈiːlwɜɹks|piecework pˈiːswɜɹk
+karo kˈʌɹɔː|kete kˈɛtɛ|kaitiakitanga kˌItiʌkitˈʌŋʌ|taonga tˈWŋʌ|tikanga tˈɪkʌŋʌ|rangatiratanga ɹˌʌŋʌtiːɹʌtˈʌŋʌ
 '''
 # Words that only the help says: names, and the beats of a word ("Pock, et makes two claps").
 WORDS_TEXT += '''
@@ -181,3 +187,25 @@ def sounds(text: str) -> str:
     if '❓' in out:
         raise ValueError(f'No sounds for a word in: {text} ({out})')
     return out
+
+
+# Little words that are said quickly in a sentence, as they sound by themselves.
+ALONE = {'am': 'ˈam', 'an': 'ˈan', 'as': 'ˈaz', 'the': 'ðə', 'his': 'hˈɪz', 'been': 'bˈiːn', 'her': 'hˈɜɹ'}
+
+
+def sounds_alone(word: str, sentence: str) -> str:
+    """A spelling word by itself, said as it is in its sentence: "lives" in "nine lives", "use" in "you can use my ruler"."""
+    word = word.rstrip('.')
+    if word in ALONE:
+        return ALONE[word]
+    bare = word[:-1] if word.endswith("s'") else word  # "dogs'" sounds like "dogs"
+    alone = [t.text for t in tokens_of(bare)]
+    there = tokens_of(sentence)
+    for i in range(len(there)):
+        if [t.text for t in there[i:i + len(alone)]] == alone:
+            said = ''.join((t.phonemes or '') + t.whitespace for t in there[i:i + len(alone)]).strip()
+            if 'ˈ' in said and '❓' not in said:
+                return said
+    said = sounds(bare)
+    # A word with no beat of its own ("was", "their") gets one, so it is said in full.
+    return said if 'ˈ' in said else re.sub(NUCLEUS, lambda m: 'ˈ' + m.group(), said.replace('ˌ', ''), count=1)

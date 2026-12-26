@@ -109,7 +109,7 @@ curriculum tool before tagging. "First six" is Claude's suggestion for the thin 
 
 ## 3. Not ladder material
 
-Spelling from memory (Word Wizards), rearranging sentences, keyboarding, handwriting, writing whole texts, goals and feedback.
+Spelling from memory (Word Wizards, and the weekly tests in [../spelling-tests/PLAN.md](../spelling-tests/PLAN.md)), rearranging sentences, keyboarding, handwriting, writing whole texts, goals and feedback.
 Reading has its own ladders: [../ladder-reading/PLAN.md](../ladder-reading/PLAN.md).
 
 ## 4. James's choices

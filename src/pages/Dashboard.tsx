@@ -39,6 +39,7 @@ import { QuestBar } from '../quests/QuestBar';
 import { XmasSpirit } from '../xmas/XmasSpirit';
 import { HolidayQuest } from '../holidays/HolidayQuest';
 import { hasNews, WhatsNew } from '../news/WhatsNew';
+import { SpellingCard } from '../spelling/SpellingCard';
 import { ClassLiveCard } from '../teacher/ClassLiveCard';
 import { rememberedClass } from '../teacher/TeacherClass';
 import { useOnlineNow } from '../data/onlineNow';
@@ -511,6 +512,7 @@ function DashboardPage() {
     <>
       <SeasonNote note={answer?.seasonNote} />
       <ClassWarpCard homePage={cardsFrom} answer={answer} />
+      {pupil && answer?.spelling && <SpellingCard />}
       <Suspense fallback={null}>
         <SetLessonCard homePage={cardsFrom} />
       </Suspense>

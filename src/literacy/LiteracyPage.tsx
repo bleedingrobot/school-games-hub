@@ -89,6 +89,9 @@ function LiteracyHome({ me, teacher }: { me: string; teacher: boolean }) {
           to="/literacy/mega-mech"
           colours={['#c0392b', '#37307a']}
         />
+        {teacher && (
+          <ActivityCard id="spelling" name="Weekly spelling" tagline="Set a week of words, open the test and see how it went" to="/teacher/spelling" colours={['#0f766e', '#4338ca']} />
+        )}
         {saved && LADDER_GAMES.map((g) => <ActivityCard key={g.id} {...g} to={`/${g.id}`} />)}
       </div>
       <LiteracyLadder />
