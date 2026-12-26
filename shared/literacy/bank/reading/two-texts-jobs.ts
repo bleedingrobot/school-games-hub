@@ -55,7 +55,7 @@ export const TWO_TEXTS_JOBS: BankSkill = {
       'bike: Which words in One hurry you to buy?|“Grab yours now!”|“to school”|“a shiny new bike”',
       'kiwi: Which words in Two tell you what to do?|“Keep your dog on a lead”|“OUR KIWI”|“today”',
       'soup: Which words in Two help you imagine a smell?|“drifted up the stairs”|“out of bed”|“Nana’s”',
-      'way: Which words in Two are too vague to follow?|“somewhere”|“shops”|“lovely”',
+      'way: Which words in Two are too vague to follow?|somewhere|shops|lovely',
       'hut: Which words in Two forbid an action?|“Do not cross”|“after rain”|“River rises”',
     ] },
     { id: 'why-works', ask: '', tip: 'Think what the writer wants and how this helps.', lines: [

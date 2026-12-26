@@ -3,7 +3,7 @@ import type { BankSkill } from './bank';
 /** NZC English 2026 p. 80: Prefixes that change */
 export const CHANGING_PREFIXES: BankSkill = {
   id: 'changing-prefixes',
-  help: { title: 'Some prefixes change to suit the next letter', steps: ['in can turn into il, im or ir, as in illegal.', 'con and ad change too, often to double the next letter.', 'Say the word aloud and check the join.'] },
+  help: { title: 'Some prefixes change to suit the next letter', steps: ['in can turn into il, im or ir, as in immortal.', 'con and ad change too, often to double the next letter.', 'Say the word aloud and check the join.'] },
   types: [
     { id: 'not', ask: 'Which letters are missing?', sound: true, door: true, tip: 'Look at the letter that comes straight after the gap.', lines: [
       'Not legal is __legal.|il|ir|im',
