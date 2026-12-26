@@ -52,6 +52,21 @@ it('has a full, well-formed set of questions for every skill on the literacy lad
       }
     }
   }
+  // Help that fits a phone, and a reason of its own for every question.
+  for (const skill of BANK.values())
+    for (const type of skill.types) {
+      const at = `${skill.id}/${type.id}`;
+      if (!!type.why === !!type.whys) wrongs.push(`${at}: give it a why or whys`);
+      for (const list of [type.whys, type.clues]) if (list && list.length !== type.lines.length) wrongs.push(`${at}: ${list.length} for ${type.lines.length} questions`);
+      const cards = [skill.help, skill.help.also, type.also].flatMap((c) => (c ? [c.title, ...c.steps] : []));
+      for (const words of [...cards, type.tip, type.why, ...(type.whys ?? []), ...(type.clues ?? [])])
+        if (words !== undefined && (!words || words.length > 130 || /['"*_]/.test(words))) wrongs.push(`${at}: ${words}`);
+      // A clue that says a word to pick gives it away. Letters to pick ("ai") may turn up inside one.
+      type.clues?.forEach((clue, n) => {
+        const right = readLine(type.lines[n]).right.toLowerCase();
+        if (right.length > 3 && ` ${clue.toLowerCase().replace(/[^\p{L}’]+/gu, ' ')} `.includes(` ${right} `)) wrongs.push(`${at}: “${clue}” says the answer`);
+      });
+    }
   expect(wrongs).toEqual([]);
 });
 
@@ -73,42 +88,6 @@ it('marks every question, sends no answer or record to the browser, and never re
         // What is only heard is never on the screen.
         if (type.hear) expect([q.parts.join(''), q.literacy!.listen]).toEqual(['', true]);
       });
-});
-
-it('has help that fits a phone, and a reason of its own for every question', () => {
-  const wrongs: string[] = [];
-  for (const skill of BANK.values())
-    for (const type of skill.types) {
-      const at = `${skill.id}/${type.id}`;
-      if (!!type.why === !!type.whys) wrongs.push(`${at}: give it a why or whys`);
-      for (const list of [type.whys, type.clues]) if (list && list.length !== type.lines.length) wrongs.push(`${at}: ${list.length} for ${type.lines.length} questions`);
-      const cards = [skill.help, skill.help.also, type.also].flatMap((c) => (c ? [c.title, ...c.steps] : []));
-      for (const words of [...cards, type.tip, type.why, ...(type.whys ?? []), ...(type.clues ?? [])])
-        if (words !== undefined && (!words || words.length > 130 || /['"*_]/.test(words))) wrongs.push(`${at}: ${words}`);
-      // A clue that says a word to pick gives it away. Letters to pick ("ai") may turn up inside one.
-      type.clues?.forEach((clue, n) => {
-        const right = readLine(type.lines[n]).right.toLowerCase();
-        if (right.length > 3 && ` ${clue.toLowerCase().replace(/[^\p{L}’]+/gu, ' ')} `.includes(` ${right} `)) wrongs.push(`${at}: “${clue}” says the answer`);
-      });
-    }
-  expect(wrongs).toEqual([]);
-});
-
-it('gives the answer and why only when asked, or after a wrong answer, and only for the question they are on', async () => {
-  const services = { ...memoryServices(), maths: async () => context(), literacy: async () => true };
-  const call = async (body: Record<string, unknown>) => (await handleBite(services, 'p', body)) as { status: number; body: Record<string, unknown> };
-  const { seed, questions } = (await call({ type: 'start' })).body as { seed: string; questions: { choiceLabels: string[] }[] };
-  const end = (await call({ type: 'show', seed, slot: 0 })).body as { answer: string; why: string; say: string[] };
-  expect(questions[0].choiceLabels).toContain(end.answer);
-  expect(end.why.length).toBeGreaterThan(5);
-  expect((await call({ type: 'show', seed, slot: 1 })).status).toBe(400);
-  const right = questions[0].choiceLabels.indexOf(end.answer);
-  const wrong = (await call({ type: 'answer', seed, slot: 0, value: right === 0 ? 1 : 0, ms: 4000, activity: 'boost' })).body;
-  expect(wrong).toMatchObject({ correct: false, answer: right, end });
-  const next = (await call({ type: 'show', seed, slot: 1 })).body as { answer: string };
-  const good = (await call({ type: 'answer', seed, slot: 1, value: questions[1].choiceLabels.indexOf(next.answer), ms: 4000, activity: 'boost' })).body;
-  expect(good.correct).toBe(true);
-  expect(good).not.toHaveProperty('end');
 });
 
 it('has every picture a question shows, and no spare ones', () => {
@@ -168,7 +147,7 @@ it('fills a Neon Jump run, with only short words on its answer doors', () => {
   }
 });
 
-it('leaves an open maths set when Literacy is picked, and records the answers as literacy', async () => {
+it('leaves an open maths set when Literacy is picked, records the answers as literacy, and gives why only when asked or after a wrong one', async () => {
   let literacy = false;
   const saved: string[] = [];
   const base = memoryServices();
@@ -191,6 +170,21 @@ it('leaves an open maths set when Literacy is picked, and records the answers as
   expect(saved.length).toBe(1);
   expect(isLiteracyKey(saved[0])).toBe(true);
   expect(otherSubject([], true)).toBe(false);
+  // Show me: only for the question they are on, and the same words come after a wrong answer.
+  const fresh = { ...memoryServices(), maths: async () => context(), literacy: async () => true };
+  const call = async (body: Record<string, unknown>) => (await handleBite(fresh, 'p', body)) as { status: number; body: Record<string, unknown> };
+  const { seed, questions } = (await call({ type: 'start' })).body as { seed: string; questions: { choiceLabels: string[] }[] };
+  const end = (await call({ type: 'show', seed, slot: 0 })).body as { answer: string; why: string; say: string[] };
+  expect(questions[0].choiceLabels).toContain(end.answer);
+  expect(end.why.length).toBeGreaterThan(5);
+  expect((await call({ type: 'show', seed, slot: 1 })).status).toBe(400);
+  const right = questions[0].choiceLabels.indexOf(end.answer);
+  const wrong = (await call({ type: 'answer', seed, slot: 0, value: right === 0 ? 1 : 0, ms: 4000, activity: 'boost' })).body;
+  expect(wrong).toMatchObject({ correct: false, answer: right, end });
+  const next = (await call({ type: 'show', seed, slot: 1 })).body as { answer: string };
+  const good = (await call({ type: 'answer', seed, slot: 1, value: questions[1].choiceLabels.indexOf(next.answer), ms: 4000, activity: 'boost' })).body;
+  expect(good.correct).toBe(true);
+  expect(good).not.toHaveProperty('end');
 });
 
 it('keeps the question bank, with its answers, out of the website', () => {
