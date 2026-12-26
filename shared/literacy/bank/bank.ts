@@ -4,6 +4,9 @@
  *
  * One line is one question: `sentence|right answer|wrong|wrong`. `__` in the sentence is the gap. The choices are shuffled when
  * the question is asked, so the right one always comes first here.
+ *
+ * `[a dog in a box]` is a picture, named by what it shows (pictureFile in ../show.ts): as every choice of a line, or at the
+ * start of the question to look at first.
  */
 export interface BankType {
   id: string;
@@ -18,6 +21,10 @@ export interface BankType {
   sound?: boolean;
   /** Reading the choices is the skill itself (coat / cot / cut), or they can't be said (? / !): Hear it leaves them out and says "blank". */
   quiet?: boolean;
+  /** The child hears the line's text (a word or a letter's name) and finds it: it is said, and never shown. */
+  hear?: boolean;
+  /** Reading the line is the skill itself: Hear it says only what to do. */
+  silent?: boolean;
   /** The word with the gap is enough by itself (br__t: igh, ie or y), so Neon Jump may put it on its answer doors. */
   door?: boolean;
   lines: readonly string[];
@@ -33,12 +40,18 @@ export interface BankSkill {
    * `kiwi: Where does it sleep?|in a burrow|in a nest`. Hear it reads the question, never the text: reading it is the skill.
    */
   texts?: Readonly<Record<string, string>>;
+  /** Stories for the first years, listened to rather than read: Hear it reads the text as well. */
+  readTexts?: boolean;
 }
 
 export interface BankLine {
   text: string;
   right: string;
   wrong: string[];
+  /** What the picture to look at first shows. */
+  picture?: string;
+  /** The choices are pictures. */
+  pictures?: true;
 }
 
 /** A line about one of the skill's short texts, taken apart. A skill without texts has only the question. */
@@ -48,7 +61,11 @@ export function readText(skill: BankSkill, text: string): { passage?: string[]; 
   return { passage: skill.texts[text.slice(0, at)]?.split('¶').map((p) => p.trim()), question: text.slice(at + 2) };
 }
 
+const PICTURE = /^\[([^\]]+)\]\s*/;
+
 export function readLine(line: string): BankLine {
-  const [text, right, ...wrong] = line.split('|').map((s) => s.trim());
-  return { text, right, wrong };
+  const [whole, ...choices] = line.split('|').map((s) => s.trim());
+  const [right, ...wrong] = choices.map((c) => PICTURE.exec(c)?.[1] ?? c);
+  const picture = PICTURE.exec(whole)?.[1];
+  return { text: whole.replace(PICTURE, ''), right, wrong, ...(picture ? { picture } : {}), ...(PICTURE.test(choices[0]) ? { pictures: true as const } : {}) };
 }

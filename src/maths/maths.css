@@ -240,6 +240,33 @@
   text-align: center;
   text-wrap: balance;
 }
+/* A literacy question to listen to: the word is said, not shown. */
+.question__listen {
+  display: block;
+  min-height: 84px;
+  margin: 10px auto 8px;
+  padding: 10px 34px;
+  border: 0;
+  border-radius: 999px;
+  background: #f5b800;
+  color: #241a00;
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.question__listen:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 3px;
+}
+/* Bold has to stand out from a sentence that is already heavy. */
+.question__sentence:has(.question__bold, i) {
+  font-weight: 450;
+}
+.question__bold {
+  font-weight: 900;
+}
+
 /* A short text to read, above the question about it. */
 .question__passage {
   margin: 6px 0 10px;
@@ -487,6 +514,36 @@
 }
 .question__choices--one .question__choice {
   min-height: 56px;
+}
+/* Pictures to pick from, and a picture to look at first (literacy). */
+.question__choices--pictures {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.question__choices--pictures .question__choice.question__choice {
+  padding: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+/* Room for the key's number above the picture, where there is a keyboard. */
+html:not(.is-touch) .question__choices--pictures .question__choice.question__choice {
+  padding-top: 30px;
+}
+.question__choices--pictures img {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.question__picture {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(42vh, 380px);
+  margin: 0 auto 10px;
+  border-radius: 12px;
 }
 /* Numbers stay on one line (Years 4-6 review): the size classes above keep them inside the button. */
 .question__choices--nums .question__choice {

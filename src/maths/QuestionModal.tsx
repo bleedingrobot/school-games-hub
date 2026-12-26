@@ -20,7 +20,7 @@ import { QuestionPicture } from './QuestionPicture';
 import { MaterialPicture } from './MaterialPicture';
 import { WatchIt } from './watch/WatchIt';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
-import { fillGap, GAP, literacyFact } from '../../shared/literacy/show';
+import { fillGap, GAP, literacyFact, markedRuns, pictureFile } from '../../shared/literacy/show';
 import { sayWords } from '../../shared/literacy/voice';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
@@ -651,7 +651,7 @@ function choicesSize(labels: readonly string[] | undefined): string {
 
 /** A literacy sentence: the gap is a line to fill, and becomes the answer once marked. */
 function LiteracyLine({ text, filled }: { text: string; filled: string | null }) {
-  if (fillGap(text, '') === null) return <>{text}</>;
+  if (fillGap(text, '') === null) return <>{markedRuns(text).map((r, i) => (r.mark === 'bold' ? <b key={i} className="question__bold">{r.text}</b> : r.mark === 'italic' ? <i key={i}>{r.text}</i> : r.text))}</>;
   return (
     <>
       {text.split(' ').map((word, i) => {
@@ -802,6 +802,12 @@ export function QuestionModal({
     const from = (i: number): void => speak(lines[i], clips, i < lines.length - 1 ? () => from(i + 1) : undefined);
     from(0);
   };
+  // A question to listen to says itself once when it opens; the big button says it again.
+  const sayOnOpen = useRef(hearIt);
+  sayOnOpen.current = hearIt;
+  useEffect(() => {
+    if (question.literacy?.listen) sayOnOpen.current();
+  }, [question]);
   // Stops only its own reading, so a game's voice line is never cut off.
   useEffect(
     () => () => {
@@ -1256,14 +1262,21 @@ export function QuestionModal({
         {literacy ? (
           // A sentence to read, with its gap, then what to do. It wraps like any sentence; a word never splits at its gap.
           <>
+            {literacy.picture && <img className="question__picture" src={`${import.meta.env.BASE_URL}${pictureFile(literacy.picture)}`} alt={literacy.picture} />}
             {literacy.passage && (
               <div className="question__passage" role="group" aria-label="Read this first">
                 {literacy.passage.map((p, i) => <p key={i}>{p}</p>)}
               </div>
             )}
+            {literacy.listen ? (
+              <button type="button" className="question__listen" onClick={hearIt}>
+                <span aria-hidden="true">🔊</span> Listen
+              </button>
+            ) : (
             <p className="question__sentence" data-about-text={literacy.passage ? true : undefined}>
               <LiteracyLine text={question.parts[0]} filled={result && pickedLabel ? pickedLabel : null} />
             </p>
+            )}
             {question.prompt && <p className="question__prompt">{question.prompt}</p>}
           </>
         ) : help === 'turns' ? (
@@ -1292,7 +1305,7 @@ export function QuestionModal({
             </p>
           </>
         )}
-        {voice && !result && (
+        {voice && !result && !literacy?.listen && (
           <button type="button" className="question__hear" onClick={hearIt} aria-label="Hear the question">
             <span aria-hidden="true">🔊</span> Hear it
           </button>
@@ -1333,7 +1346,7 @@ export function QuestionModal({
           {result && !result.correct && <>{literacy ? (result.answer !== undefined && pickedLabel ? literacyFact(question.parts[0], pickedLabel) : result.fact) : result.fact}</>}
         </p>
         {question.choices ? (
-          <div className={`question__choices${literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ` question__choices--one question__choices--${question.choiceLabels.some((l) => l.length >= 22) ? 'sentence' : 'long'}${question.choiceLabels.some((l) => l.length >= 28) ? ' question__choices--tight' : ''}` : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
+          <div className={`question__choices${literacy?.pictures ? ' question__choices--pictures' : literacy && question.choiceLabels?.some((l) => l.includes(' ')) ? ` question__choices--one question__choices--${question.choiceLabels.some((l) => l.length >= 22) ? 'sentence' : 'long'}${question.choiceLabels.some((l) => l.length >= 28) ? ' question__choices--tight' : ''}` : choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
             {question.choices.map((choice, i) => (
               <button
                 key={choice}
@@ -1346,7 +1359,7 @@ export function QuestionModal({
                 aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
               >
                 {i < 9 && <kbd className="question__choice-key" aria-hidden="true">{i + 1}</kbd>}
-                {question.choiceLabels ? choiceText(question.choiceLabels[i]) : choiceShown(question.parts, choice)}
+                {literacy?.pictures && question.choiceLabels ? <img src={`${import.meta.env.BASE_URL}${pictureFile(question.choiceLabels[i])}`} alt="" /> : question.choiceLabels ? choiceText(question.choiceLabels[i]) : choiceShown(question.parts, choice)}
               </button>
             ))}
           </div>
