@@ -834,12 +834,14 @@ export function QuestionModal({
     const from = (i: number): void => speak(lines[i], undefined, i < lines.length - 1 ? () => from(i + 1) : undefined);
     from(0);
   };
-  // A question to listen to says itself once when it opens; the big button says it again.
+  // A question to listen to says itself once when it opens; the big button says it again. Many games hand over a fresh copy
+  // of the question on every draw (Potion Shop, each time its coins go up), so it goes by what is said, not by the object.
   const sayOnOpen = useRef(hearIt);
   sayOnOpen.current = hearIt;
+  const sayFirst = question.literacy?.listen ? question.literacy.say.join('\n') : '';
   useEffect(() => {
-    if (question.literacy?.listen) sayOnOpen.current();
-  }, [question]);
+    if (sayFirst) sayOnOpen.current();
+  }, [question.id, sayFirst]);
   // Stops only its own reading, so a game's voice line is never cut off.
   useEffect(
     () => () => {

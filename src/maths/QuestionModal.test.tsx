@@ -32,8 +32,8 @@ function setup(q = question(), timeScale = 0) {
   const onDone = vi.fn();
   const box = (shown: Question) => <QuestionModal question={shown} title="Mana Well" onSubmit={onSubmit} onDone={onDone} timeScale={timeScale} />;
   const view = render(box(q));
-  /** A game drawing again, with the same question as a new object. */
-  return { onSubmit, onDone, drawAgain: () => view.rerender(box({ ...q })) };
+  /** A game drawing again, with the same question (or the next one) as a new object. */
+  return { onSubmit, onDone, drawAgain: (change: Partial<Question> = {}) => view.rerender(box({ ...q, ...change })) };
 }
 
 describe('question box', () => {
@@ -43,6 +43,18 @@ describe('question box', () => {
     vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
     vi.stubGlobal('speechSynthesis', { cancel: () => {}, speak: (u: { text: string }) => said.push(u.text) });
     try {
+      // A listening question says itself once, however often its game draws again (James, 28 Dec 2026: Potion Shop kept
+      // starting it over, so only its first word was heard). The next question is said too.
+      const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+      const toHear = question({ parts: [''], choices: [0, 1], choiceLabels: ['M', 'W'], literacy: { listen: true, say: ['Tap the letter you hear.', 'M.'], help: { title: 'Hear it', steps: ['Listen.'] } } });
+      const heard = setup(toHear);
+      heard.drawAgain();
+      heard.drawAgain();
+      expect(play).toHaveBeenCalledTimes(1);
+      heard.drawAgain({ id: 2 });
+      expect(play).toHaveBeenCalledTimes(2);
+      play.mockRestore();
+      cleanup();
       setup();
       await userEvent.setup().click(screen.getByRole('button', { name: 'Hear the question' }));
       expect(said).toEqual(['7 times 8 equals what?']);
