@@ -310,7 +310,7 @@ export function ValorGame({ backend, trial = false }: { backend: ValorBackend; t
 
   return (
     <div className="vlr-window">
-      {ready && <iframe ref={frame} className="vlr-frame" title="Valor Party" src={ARENA_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="vlr-frame" title="Valor Party" src={ARENA_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="vlr-cover vlr-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="vlr-card" role="status">

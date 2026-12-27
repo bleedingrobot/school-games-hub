@@ -312,7 +312,7 @@ export function ThrillGame({ backend, onServer = false, gameUrl }: { backend: Th
         <button type="button" className="th-btn th-btn--small" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)} title="Kiri’s voice">{voice.on ? '🗣️' : '🔇'}</button>
         <MusicButton className="th-btn th-btn--small" />
       </div>
-      {hostReady && <iframe ref={frameRef} className="th-frame" src={src} title="Thrill Park" allow="fullscreen" />}
+      {hostReady && <iframe data-own-music ref={frameRef} className="th-frame" src={src} title="Thrill Park" allow="fullscreen" />}
       {hostReady && <TurnPhoneCard want="landscape" game="thrill" />}
       {grant && q && (
         <QuestionModal

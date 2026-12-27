@@ -1,4 +1,5 @@
 import { sharedAudio } from '../../../../lib/audio';
+import { underVoice } from '../../../../lib/quietMusic';
 import { Music } from './music';
 
 /** Music bus level per game state (times MUSIC_LEVEL). */
@@ -65,7 +66,7 @@ export class Audio {
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.musicBus = ctx.createGain();
       this.musicBus.gain.value = 0;
-      this.musicBus.connect(this.master);
+      this.musicBus.connect(underVoice(ctx)).connect(this.master);
       this.music = new Music(ctx, this.musicBus);
       this.applyVolume();
       if (this.ambientStyle) this.setAmbient(this.ambientStyle, true);

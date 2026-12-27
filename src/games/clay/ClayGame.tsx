@@ -326,7 +326,7 @@ export function ClayGame({ backend, trial = false }: { backend: ClayBackend; tri
 
   return (
     <div className="clb-window">
-      {ready && <iframe ref={frame} className="clb-frame" title="Clay Brigade" src={GAME_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="clb-frame" title="Clay Brigade" src={GAME_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="clb-cover clb-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="clb-card" role="status">

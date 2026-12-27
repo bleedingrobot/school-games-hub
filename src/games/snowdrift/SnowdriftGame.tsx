@@ -273,7 +273,7 @@ export function SnowdriftGame({ backend, trial = false }: { backend: SnowdriftBa
           </span>
         </div>
       )}
-      {ready && <iframe ref={frame} className="sd-frame" title="Snowdrift Valley" src={FRAME_URL} allow="autoplay" />}
+      {ready && <iframe data-own-music ref={frame} className="sd-frame" title="Snowdrift Valley" src={FRAME_URL} allow="autoplay" />}
       {status.kind !== 'ready' && (
         <div className="sd-cover sd-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="sd-card" role="status">

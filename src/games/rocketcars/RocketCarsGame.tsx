@@ -308,7 +308,7 @@ export function RocketCarsGame({ backend, trial = false }: { backend: RocketCars
 
   return (
     <div className="rkc-window">
-      {ready && <iframe ref={frame} className="rkc-frame" title="Rocket Cars" src={GAME_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
+      {ready && <iframe data-own-music ref={frame} className="rkc-frame" title="Rocket Cars" src={GAME_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
       {(!ready || !gameUp) && (
         <div className="rkc-cover rkc-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="rkc-card" role="status">

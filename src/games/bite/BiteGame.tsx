@@ -316,7 +316,7 @@ export function BiteGame({ backend, trial = false }: { backend: BiteBackend; tri
 
   return (
     <div className="bit-window">
-      {ready && <iframe ref={frame} className="bit-frame" title="Bite" src={TRAY_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="bit-frame" title="Bite" src={TRAY_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="bit-cover bit-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="bit-card" role="status">

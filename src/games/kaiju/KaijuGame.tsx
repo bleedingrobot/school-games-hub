@@ -321,7 +321,7 @@ export function KaijuGame({ backend, trial = false }: { backend: KaijuBackend; t
 
   return (
     <div className="kd-window">
-      {ready && !locked && <iframe ref={frame} className="kd-frame" title="Kaiju Dokan" src={KICK_URL} allow="autoplay; fullscreen" />}
+      {ready && !locked && <iframe data-own-music ref={frame} className="kd-frame" title="Kaiju Dokan" src={KICK_URL} allow="autoplay; fullscreen" />}
       {ready && locked && runs.allowed !== null && (
         <div className="kd-cover kd-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="kd-card" role="status">

@@ -274,7 +274,7 @@ export function SquirmGame({ backend, trial = false }: { backend: SquirmBackend;
           </span>
         </div>
       )}
-      {ready && <iframe ref={frame} className="sq-frame" title="Squirm garden" src={FRAME_URL} allow="autoplay" />}
+      {ready && <iframe data-own-music ref={frame} className="sq-frame" title="Squirm garden" src={FRAME_URL} allow="autoplay" />}
       {status.kind !== 'ready' && (
         <div className="sq-cover sq-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="sq-card" role="status">

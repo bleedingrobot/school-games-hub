@@ -310,7 +310,7 @@ export function PomGame({ backend, trial = false }: { backend: PomBackend; trial
 
   return (
     <div className="pmp-window">
-      {ready && <iframe ref={frame} className="pmp-frame" title="Pom Patrol" src={FIELD_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
+      {ready && <iframe data-own-music ref={frame} className="pmp-frame" title="Pom Patrol" src={FIELD_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
       {(!ready || !gameUp) && (
         <div className="pmp-cover pmp-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="pmp-card" role="status">

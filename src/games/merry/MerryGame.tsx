@@ -371,7 +371,7 @@ export function MerryGame({ backend, trial = false }: { backend: MerryBackend; t
   return (
     <div className="mb-window">
       {ready && (
-        <iframe ref={frame} className="mb-frame" title="Merry’s Big Escape" src={ENGINE_URL} allow="autoplay; fullscreen" />
+        <iframe data-own-music ref={frame} className="mb-frame" title="Merry’s Big Escape" src={ENGINE_URL} allow="autoplay; fullscreen" />
       )}
       {(!ready || !gameUp) && (
         <div className="mb-cover mb-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>

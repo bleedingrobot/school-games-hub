@@ -311,7 +311,7 @@ export function OverdriveGame({ backend, trial = false }: { backend: OverdriveBa
 
   return (
     <div className="ovr-window">
-      {ready && <iframe ref={frame} className="ovr-frame" title="Overdrive Riot" src={RIOT_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="ovr-frame" title="Overdrive Riot" src={RIOT_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="ovr-cover ovr-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="ovr-card" role="status">

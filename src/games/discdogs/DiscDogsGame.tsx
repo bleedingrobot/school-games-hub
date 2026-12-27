@@ -369,7 +369,7 @@ export function DiscDogsGame({ backend, trial = false }: { backend: DiscDogsBack
 
   return (
     <div className="dd-window">
-      {ready && <iframe ref={frame} className="dd-frame" title="Disc Dogs" src={FRAME_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="dd-frame" title="Disc Dogs" src={FRAME_URL} allow="autoplay; fullscreen" />}
       {ready && <TurnPhoneCard want="landscape" game="discdogs" />}
       {(!ready || !gameUp) && (
         <div className="dd-cover dd-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>

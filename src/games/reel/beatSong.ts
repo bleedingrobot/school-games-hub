@@ -5,6 +5,7 @@
  */
 import { halfBeatMs, leadMs, type Note } from '../../../shared/reel/beat';
 import { sharedAudio } from '../../lib/audio';
+import { underVoice } from '../../lib/quietMusic';
 import { musicSettings } from '../classlive/music';
 
 /** Chords as semitones from the key, four bars; a different key and feel for each cup. */
@@ -43,7 +44,7 @@ export class BeatSong {
     const ctx = this.ctx!;
     if (!this.out) {
       this.out = ctx.createGain();
-      this.out.connect(ctx.destination);
+      this.out.connect(underVoice(ctx)).connect(ctx.destination);
     }
     const m = musicSettings();
     this.out.gain.value = m.on ? Math.min(1, m.volume * 1.6) : 0;

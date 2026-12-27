@@ -300,7 +300,7 @@ export function RugbyGame({ backend, trial = false }: { backend: RugbyBackend; t
 
   return (
     <div className="rk-window">
-      {ready && <iframe ref={frame} className="rk-frame" title="Rugby Goal Kick" src={KICK_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="rk-frame" title="Rugby Goal Kick" src={KICK_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="rk-cover rk-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="rk-card" role="status">

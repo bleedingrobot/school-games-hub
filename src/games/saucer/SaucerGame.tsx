@@ -310,7 +310,7 @@ export function SaucerGame({ backend, trial = false }: { backend: SaucerBackend;
 
   return (
     <div className="ssn-window">
-      {ready && <iframe ref={frame} className="ssn-frame" title="Saucer Snatch" src={SHIP_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
+      {ready && <iframe data-own-music ref={frame} className="ssn-frame" title="Saucer Snatch" src={SHIP_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
       {(!ready || !gameUp) && (
         <div className="ssn-cover ssn-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="ssn-card" role="status">

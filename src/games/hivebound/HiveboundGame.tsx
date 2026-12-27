@@ -304,7 +304,7 @@ export function HiveboundGame({ backend, trial = false }: { backend: HiveboundBa
           </span>
         </div>
       )}
-      {ready && <iframe ref={frame} className="hb-frame" title="Hivebound" src={FRAME_URL} allow="autoplay" />}
+      {ready && <iframe data-own-music ref={frame} className="hb-frame" title="Hivebound" src={FRAME_URL} allow="autoplay" />}
       {status.kind !== 'ready' && (
         <div className="hb-cover hb-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="hb-card" role="status">

@@ -309,7 +309,7 @@ export function BarrelwingGame({ backend, trial = false }: { backend: Barrelwing
 
   return (
     <div className="bwg-window">
-      {ready && <iframe ref={frame} className="bwg-frame" title="Barrelwing" src={GAME_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
+      {ready && <iframe data-own-music ref={frame} className="bwg-frame" title="Barrelwing" src={GAME_URL} allow="autoplay; fullscreen; accelerometer; gyroscope" />}
       {(!ready || !gameUp) && (
         <div className="bwg-cover bwg-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="bwg-card" role="status">

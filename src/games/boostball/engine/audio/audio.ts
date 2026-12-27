@@ -334,6 +334,7 @@ class MusicPlayer {
     this.slots = [0, 1].map(() => {
       const el = new Audio();
       el.preload = 'auto';
+      el.dataset.music = ''; // drops while a voice talks (src/lib/quietMusic.ts)
       const gain = ctx.createGain();
       gain.gain.value = 0;
       ctx.createMediaElementSource(el).connect(gain).connect(dest);

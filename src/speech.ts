@@ -5,6 +5,7 @@
  * the same way the sound setting is. A page may never speak an answer before it has been given.
  */
 import { useCallback, useState } from 'react';
+import { voiceStarts, voiceStops } from './lib/quietMusic';
 import { LITERACY_CLIPS } from './literacy/words';
 
 const STORAGE_KEY = 'sgh-read-aloud';
@@ -127,6 +128,18 @@ try {
 export const deviceWords = (text: string): string =>
   text.replace(/\b([Ll]ong “?)A\b/g, '$1ay').replace(/“A”/g, '“ay”').replace(/\bA(?= [B-Z]\b(?!’))|(?<=\b[B-Z] )A\b/g, 'ay');
 
+/** The device's voice now talking (its clips are noticed by src/lib/quietMusic.ts without this). */
+let talking: { voice: object; limit: ReturnType<typeof setTimeout> } | null = null;
+function hushDevice(): void {
+  if (!talking) return;
+  clearTimeout(talking.limit);
+  voiceStops(talking.voice);
+  talking = null;
+}
+const deviceDone = (voice: object): void => {
+  if (talking?.voice === voice) hushDevice();
+};
+
 function browserVoice(text: string, finished: () => void): void {
   if (!canSpeak()) {
     finished(); // No voice at all: nothing to wait for.
@@ -134,16 +147,25 @@ function browserVoice(text: string, finished: () => void): void {
   }
   try {
     window.speechSynthesis.cancel();
+    hushDevice();
     const u = new SpeechSynthesisUtterance(deviceWords(text));
     const voice = deviceVoice();
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? 'en-NZ';
     u.rate = 0.85; // a little slow, for young listeners
-    u.onend = finished;
-    u.onerror = finished;
+    const over = () => {
+      deviceDone(u);
+      finished();
+    };
+    u.onend = over;
+    u.onerror = over;
+    // The music drops while it talks. Some browsers forget to say a long line has ended: let go after a generous time.
+    talking = { voice: u, limit: setTimeout(() => deviceDone(u), 5000 + text.length * 150) };
+    voiceStarts(u);
     window.speechSynthesis.speak(u);
   } catch {
     // No voice on this device. That's fine.
+    hushDevice();
     finished();
   }
 }
@@ -218,6 +240,7 @@ export function stopSpeaking(): void {
     }
     clip = null;
   }
+  hushDevice();
   try {
     if (canSpeak()) window.speechSynthesis.cancel();
   } catch {

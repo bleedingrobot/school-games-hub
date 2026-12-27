@@ -309,7 +309,7 @@ export function WobbleGame({ backend, trial = false }: { backend: WobbleBackend;
 
   return (
     <div className="wr-window">
-      {ready && <iframe ref={frame} className="wr-frame" title="Wobble Rush" src={KICK_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="wr-frame" title="Wobble Rush" src={KICK_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="wr-cover wr-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="wr-card" role="status">

@@ -269,7 +269,7 @@ function Battle({ server, start, land, onMap, onAgain }: {
 
   return (
     <div className="cw-window cw-window--battle">
-      <iframe
+      <iframe data-own-music
         ref={frame}
         className="cw-frame"
         title={`Cinderwatch battle in ${land.name}`}

@@ -119,6 +119,7 @@ class Player {
     if (!t || !url || typeof Audio === 'undefined') return;
     const el = new Audio(url);
     el.volume = 0;
+    el.dataset.music = ''; // drops while a voice talks (src/lib/quietMusic.ts)
     this.el = el;
     this.chain(el, t, url);
     start(el, () => fade(el, settings.volume), () => this.afterTap());
@@ -137,6 +138,7 @@ class Player {
       if (this.el !== el || this.track !== t) return;
       const next = new Audio(url);
       next.volume = el.volume;
+      next.dataset.music = '';
       this.el = next;
       this.chain(next, t, url);
       start(next, () => fade(next, settings.volume), () => undefined);

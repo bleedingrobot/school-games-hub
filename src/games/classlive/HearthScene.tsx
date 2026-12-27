@@ -81,7 +81,7 @@ export function HearthScene({ screen, game, link, room, over, leftMs, onEnd, onA
 
   return (
     <div className="hl-screen">
-      {src ? <iframe ref={frame} className="hl-screen__game" title="Hearthlight" src={src} allow="autoplay; fullscreen; gamepad" /> : <div className="cl-c-center"><p className="cl-c-say">Opening Hearthlight…</p></div>}
+      {src ? <iframe data-own-music ref={frame} className="hl-screen__game" title="Hearthlight" src={src} allow="autoplay; fullscreen; gamepad" /> : <div className="cl-c-center"><p className="cl-c-say">Opening Hearthlight…</p></div>}
       {fly && <div key={fly.n} className="hl-boonfly" aria-live="polite">{fly.text}</div>}
       <div className="hl-screen__crews">
         {game.crews.map((c) => {
