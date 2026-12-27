@@ -1,15 +1,14 @@
 // Connects the mine handler to Supabase. Edit handler.ts for the logic, then run
 // `npm run build:functions -- mine` to rebuild index.ts, the single file that actually gets deployed.
-import { parseFocus } from '../../../shared/maths/focus';
 import type { Question } from '../../../shared/maths/skillPack';
-import type { MathsContext } from '../../../shared/mine/maths';
 import { MINE_RUNS_PER_DAY } from '../../../shared/mine/save';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
+import { subjectContext } from '../_shared/subject';
 import { makeHandler, type Outcome, type SaveResult, type StoredRun } from './handler';
-import { admin, serverKey } from '../_shared/admin';
+import { admin, rpcCaller, serverKey } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -17,6 +16,7 @@ declare const Deno: {
 };
 
 const key = serverKey();
+const rpc = rpcCaller('mine');
 
 /** Calls a database function. Logs say which one and the error code, never who. */
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {
@@ -44,24 +44,9 @@ Deno.serve(
       const row = data as { mine_enabled?: boolean; mine_maths?: string };
       return { enabled: row.mine_enabled === true, maths: parseMathsSwitch(row.mine_maths) };
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`mine: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async mathsContext(player) {
+      const context = await subjectContext(rpc, player);
+      return context === 'busy' ? null : context;
     },
     async runsToday(player) {
       const { data, error } = await admin.rpc('mine_runs_today', { player });

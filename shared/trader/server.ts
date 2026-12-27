@@ -7,6 +7,7 @@
  * space junk, a friendly trader's offer, or a pirate fight), and how many of today's maths questions have been used.
  * Maths questions are used strictly in order (`asked`), and each answer is marked by the server (`mark`).
  */
+import type { LiteracyEnd } from '../literacy/show';
 import { turnsToday } from '../unlimited';
 import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
@@ -197,6 +198,8 @@ export interface Marked {
   right: boolean;
   answer: number;
   ms: number;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 /** Marks an answer against the day's stored list and claims the slot. Null if there is no such question or it was already used. */

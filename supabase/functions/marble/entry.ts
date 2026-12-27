@@ -1,7 +1,5 @@
 // Connects the marble handler to Supabase. Edit handler.ts for the logic, then run
 // `npm run build:functions` to rebuild index.ts, the single file that actually gets deployed.
-import type { MathsContext } from '../../../shared/marble/questions';
-import { parseFocus } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import type { Question } from '../../../shared/maths/skillPack';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
@@ -10,8 +8,9 @@ import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
+import { subjectContext } from '../_shared/subject';
 import { MARBLE_RUNS_PER_DAY, makeHandler, type MarbleSettings, type Outcome, type SaveResult, type StoredRun } from './handler';
-import { admin, serverKey } from '../_shared/admin';
+import { admin, rpcCaller, serverKey } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -19,6 +18,7 @@ declare const Deno: {
 };
 
 const key = serverKey();
+const rpc = rpcCaller('marble');
 
 /** Calls a database function. Logs say which one and the error code, never who. */
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {
@@ -63,24 +63,9 @@ Deno.serve(
       if (!row) return null;
       return { maths: parseMathsSwitch(row.marble_maths), rescue: row.marble_rescue !== false };
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`marble: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async mathsContext(player) {
+      const context = await subjectContext(rpc, player);
+      return context === 'busy' ? null : context;
     },
     async storeRun(player, seed, rescue, questions) {
       const { error } = await admin.rpc('marble_store_run', { player, seed, rescue, questions });

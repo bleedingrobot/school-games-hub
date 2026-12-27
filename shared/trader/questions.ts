@@ -3,51 +3,32 @@
  * focus (`makeFocusPack` through `makeSpacePack`). The server makes a day's list when the pupil first plays that day, keeps
  * it where pupils can't read it, hands out one at a time in order, and marks each answer against the list.
  */
-import { isFocusKey, solveParts, type MathsFocus } from '../maths/focus';
-import type { FactStats } from '../maths/leitner';
+import { isLiteracyKey } from '../literacy/show';
+import { makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
-import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 
 /** How many questions a pupil gets in a day (a check on about one trade in three, laser rounds, junk). */
 export const QUESTIONS_PER_DAY = 45;
 
-/** What the database knows about a pupil for maths: their records, the class's question settings and their focus. */
-export interface MathsContext {
-  facts: FactStats[];
-  settings: MathsQuestionSettings;
-  focus?: MathsFocus;
-}
+export { markQuestion, sameAnswer, type MathsContext };
 
-/** The answer and the mastery record of a stored question. Null if it can't be marked. */
-export function markQuestion(q: Question | undefined): { answer: number; key: string } | null {
-  if (q && typeof q.answer === 'number' && Number.isFinite(q.answer) && typeof q.factKey === 'string' && isFocusKey(q.factKey)) {
-    return { answer: q.answer, key: q.factKey };
-  }
-  const solved = solveParts(q?.parts);
-  return solved ? { answer: solved.answer, key: solved.keys[0] } : null;
-}
+/**
+ * A literacy day's list also holds these after the day's own: a short word with a gap for each junk run gate (a long question
+ * can't be read while flying). A gate takes the one its slot picks, so the count of questions used is the same.
+ */
+export const GATE_QUESTIONS = 15;
+/** Where the other subject's list is kept, when the pupil switches part way through a day (a day has one list a key). */
+export const OTHER_SUBJECT_DAY = 1_000_000;
 
-/** Decimal answers are typed as text, so compare with a hair of room. */
-export const sameAnswer = (typed: number, answer: number): boolean => Math.abs(typed - answer) < 1e-9;
-
-/** `count` questions for one day, different from each other where the focus allows. Every one can be marked. */
+/** One day's list, different from each other where the focus allows. Every one can be marked. */
 export function makeDayQuestions(context: MathsContext, count: number, random: () => number): Question[] {
-  const pack = makeSpacePack(context.facts, context.focus, context.settings, random);
-  const out: Question[] = [];
-  const seen = new Set<string>();
-  const spare: Question[] = [];
-  for (let tries = 0; tries < count * 8 && out.length < count; tries++) {
-    const q = pickSpaceQuestion(pack, context.settings);
-    if (!q || !markQuestion(q)) continue;
-    if (seen.has(q.factKey)) spare.push(q);
-    else {
-      seen.add(q.factKey);
-      out.push({ ...q, id: out.length });
-    }
-  }
-  while (out.length < count && spare.length) out.push({ ...(spare.shift() as Question), id: out.length });
-  return out;
+  const gates = context.focus?.makePack ? GATE_QUESTIONS : 0;
+  return makeRunQuestions(context, count + gates, random, (slot) => (slot >= count ? 3 : 0));
 }
+
+/** The question on a junk gate at this slot: a literacy list's short one, else the slot's own. */
+export const gateQuestion = (list: readonly Question[], slot: number): Question | undefined =>
+  list.length > QUESTIONS_PER_DAY && isLiteracyKey(list[slot]?.factKey) ? list[QUESTIONS_PER_DAY + (slot % (list.length - QUESTIONS_PER_DAY))] : list[slot];
 
 /**
  * The numbers on a junk run's three answer gates (docs/plans/trader-flight/PLAN.md, F.1): the right answer and two near

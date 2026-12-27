@@ -405,7 +405,7 @@ export function ClanQuest({ seed = Date.now() | 0, initial = null, server, board
     if (!reply.ok || reply.result.type !== 'cryCheck') throw new Error(reply.ok ? 'We couldn’t check that one. Try again.' : reply.say);
     // Keep the server's copy with this mark, so showing the fight again replays it the same way.
     if (reply.state?.fight) activeRef.current = reply.state.fight;
-    return { correct: reply.result.correct, answer: reply.result.answer, given: reply.result.given };
+    return { correct: reply.result.correct, answer: reply.result.answer, given: reply.result.given, end: reply.result.end };
   };
   /** The fight screen is done. With a server, wait for the answer to the last round, then show how it went. */
   const finishServer = () => {

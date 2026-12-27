@@ -62,6 +62,8 @@ export const TEXT = {
   lostBody: 'Every level can be won. Try a new plan: more towers, or bigger gems!',
   playAgain: 'Play again',
   tryAgain: 'Try again',
+  noQuestion: 'We couldn’t get your question. Check the internet and try again.',
+  goOn: 'Carry on without it',
   rotate: 'Turn your device sideways to play Gem Keep.',
   boardLabel:
     'The map. Use the arrow keys to move around it and Enter to pick a tile. Enemies walk the path to the Keep.',

@@ -13,10 +13,11 @@
  *
  * Nothing that counts comes from the browser: the seed, the questions, the marks and the result are the server's.
  */
+import { literacyFact } from '../literacy/show';
 import type { FactAnswer } from '../maths/leitner';
 import { quickMsForPack } from '../maths/config';
 import { packIdOfKey } from '../maths/ladder';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { turnsToday } from '../unlimited';
 import { CHOICES, HEROES, MAPS, QUESTIONS_PER_RUN, RUNS_A_DAY, STEPS_PER_SECOND, STORM_FIRST, STORM_LANDS_ON, type HeroId, type ShopLevels, type UnlockId, UNLOCK_AT } from './config';
@@ -142,6 +143,10 @@ export function factText(parts: readonly string[], answer: number): string {
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
 }
 
+/** The fact a reply shows: a literacy answer is a choice number, so its finished sentence instead. */
+export const questionFact = (q: Question, answer: number): string =>
+  q.literacy ? literacyFact(q.parts[0], q.choiceLabels?.[answer] ?? '') : factText(q.parts, answer);
+
 /** Is this hero open to the pupil? */
 export const heroOpen = (save: Save, hero: HeroId): boolean =>
   HEROES.some((h) => h.id === hero && (h.unlock === 'free' || save.heroes.includes(hero)));
@@ -241,10 +246,10 @@ export async function handleGoblinStorm(services: GoblinStormServices, player: s
     const q = run.questions[slot as number];
     const marked = markQuestion(q);
     if (!q || !marked) return no(400, 'That answer couldn’t be marked.');
-    const fact = factText(q.parts, marked.answer);
+    const fact = questionFact(q, marked.answer);
     // The first answer counts: sent again, the same mark comes back and nothing is recorded twice.
     const before = run.answers[String(slot)];
-    if (before) return ok({ mark: before.mark, correct: before.mark !== 'wrong', answer: marked.answer, fact, already: true });
+    if (before) return ok({ mark: before.mark, correct: before.mark !== 'wrong', answer: marked.answer, fact, already: true, ...endIfWrong(q, before.mark !== 'wrong') });
     const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) && body.ms >= 0 ? Math.round(Math.min(body.ms, MAX_ANSWER_MS)) : MAX_ANSWER_MS;
     const correct = sameAnswer(value, marked.answer);
     const mark: Mark = !correct ? 'wrong' : ms <= quickMsFor(marked.key) ? 'quick' : 'right';
@@ -255,14 +260,14 @@ export async function handleGoblinStorm(services: GoblinStormServices, player: s
       const again = await services.run(player, seed);
       const first = again !== 'busy' ? again?.answers[String(slot)] : undefined;
       if (!first) return no(409, 'That run has ended.', 'gone');
-      return ok({ mark: first.mark, correct: first.mark !== 'wrong', answer: marked.answer, fact, already: true });
+      return ok({ mark: first.mark, correct: first.mark !== 'wrong', answer: marked.answer, fact, already: true, ...endIfWrong(q, first.mark !== 'wrong') });
     }
     try {
       await services.recordAnswers(player, `${seed}:${slot}`, [{ key: marked.key, correct, ms, at: services.now(), ...(correct ? {} : { given: value }) }]);
     } catch {
       // The maths records are a bonus: the run goes on without them.
     }
-    return ok({ mark, correct, answer: marked.answer, fact });
+    return ok({ mark, correct, answer: marked.answer, fact, ...endIfWrong(q, correct) });
   }
 
   if (body.action === 'finish') {

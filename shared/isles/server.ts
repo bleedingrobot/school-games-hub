@@ -30,7 +30,7 @@
  * the island's seed (and each race's), and the browser never sees a seed.
  */
 import type { FactAnswer } from '../maths/leitner';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import {
   DECORATIONS, GIFT_COINS, GIFTS, GIFTS_RECEIVED_PER_DAY, GIFTS_SENT_PER_DAY, GRAND_ISLE, KEEPERS, LIGHTHOUSE, NEWS_DAYS, NEWS_SPOTS, PLOT_KINDS,
@@ -678,7 +678,7 @@ export async function handleIsles(services: IslesServices, player: string, body:
     // Sent twice: marked once, and the race as it is (the stretch already shown can't change).
     const already = (now: QuestionSet) => {
       const before = now.answered[String(a.slot)];
-      return ok({ right: before.right, answer: markQuestion(now.questions[a.slot])?.answer, race: publicRace(race, now), already: true });
+      return ok({ right: before.right, answer: markQuestion(now.questions[a.slot])?.answer, race: publicRace(race, now), already: true, ...endIfWrong(now.questions[a.slot], before.right) });
     };
     if (set.answered[String(a.slot)]) return already(set);
     // In order: a question waits until the one before it is marked.
@@ -733,7 +733,7 @@ async function mark(services: IslesServices, player: string, set: QuestionSet, a
   } catch {
     // The maths records are a bonus: the game goes on without them.
   }
-  return ok({ right, answer: marked.answer });
+  return ok({ right, answer: marked.answer, ...endIfWrong(set.questions[a.slot], right) });
 }
 
 /**

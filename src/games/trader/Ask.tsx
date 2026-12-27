@@ -1,26 +1,14 @@
 import { useCallback, useState, type ReactNode } from 'react';
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
-
-/** A question the server sent (no answer in it), as the question box wants it. */
-export function shownOf(q: PublicQuestion): ShownQuestion {
-  return {
-    id: q.slot,
-    parts: q.parts,
-    spoken: q.spoken,
-    ...(q.prompt ? { prompt: q.prompt } : {}),
-    ...(q.choices ? { choices: q.choices } : {}),
-    ...(q.choiceLabels ? { choiceLabels: q.choiceLabels } : {}),
-    ...(q.input ? { input: q.input } : {}),
-    ...(q.maxLength ? { maxLength: q.maxLength } : {}),
-    ...(q.figure ? { figure: q.figure } : {}),
-  };
-}
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 
 /** What marking an answer gives back (the server marked it). */
 export interface Verdict {
   right: boolean;
   answer: number;
+  end?: LiteracyEnd;
 }
 
 interface Pending {
@@ -49,7 +37,7 @@ export function useAsk(): {
   );
   const modal = pending ? (
     <QuestionModal
-      question={shownOf(pending.question)}
+      question={shown(pending.question)}
       title={pending.title}
       note={pending.note}
       closeLabel="No thanks"
@@ -59,7 +47,7 @@ export function useAsk(): {
       }}
       onSubmit={async (value, ms): Promise<MarkedAnswer> => {
         const v = await pending.send(value, ms);
-        return { correct: v.right, fact: '', boxBefore: 0, boxAfter: 0, answer: v.answer };
+        return { ...endOf(v), correct: v.right, fact: factOr(pending.question, v.answer, ''), boxBefore: 0, boxAfter: 0, answer: v.answer };
       }}
       onDone={() => {
         pending.resolve('answered');

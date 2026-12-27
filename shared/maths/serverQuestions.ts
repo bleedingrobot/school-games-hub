@@ -96,8 +96,12 @@ export const sameAnswer = (typed: number, answer: number): boolean => Math.abs(t
 /**
  * `count` questions for one run, different from each other where the focus allows. Every question can be marked
  * (anything that can't is left out). Fewer than `count` come back only if the focus really has nothing more to ask.
+ *
+ * `signs(slot)`: how many answers the game shows at that slot on signs read while moving (gates, lanes), 0 for a question in a box.
+ * A literacy question there is only a short word with a gap ("br__t") and a few letters to pick, as on Neon Jump's doors. Maths is
+ * the same with or without it.
  */
-export function makeRunQuestions(context: MathsContext, count: number, random: () => number): Question[] {
+export function makeRunQuestions(context: MathsContext, count: number, random: () => number, signs?: (slot: number) => number): Question[] {
   const pack = makeSpacePack(context.facts, context.focus, context.settings, random);
   const out: Question[] = [];
   const seen = new Set<string>();
@@ -113,5 +117,6 @@ export function makeRunQuestions(context: MathsContext, count: number, random: (
     }
   }
   while (out.length < count && spare.length) out.push({ ...(spare.shift() as Question), id: out.length });
-  return out;
+  if (!signs || !pack.doorQuestion) return out;
+  return out.map((q, slot) => (signs(slot) > 0 ? { ...pack.doorQuestion!(signs(slot)), id: slot } : q));
 }

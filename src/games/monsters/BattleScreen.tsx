@@ -25,6 +25,7 @@ import { attacksOf, maxHpOf, type AnswerResult, type Monster } from '../../../sh
 import { TYPE_LABEL, typeMultiplier, type TypeId } from '../../../shared/monsters/types';
 import { areaInfo } from '../../../shared/monsters/world/areas';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { asksOf } from '../../literacy/asks';
 import { useSound } from '../../sound';
 import { playSound, type GameSound } from '../sounds';
 import { AttackEffect, CriticalPop, DamageNumber, EFFECT_MS, HitFlash } from './art/Effects';
@@ -152,11 +153,14 @@ export interface LadderMaths {
   division?: boolean;
 }
 
+/** The question to ask while the next ones are fetched, or when none could be. */
+const NO_QUESTION = 'We couldn’t get your question. Check the internet and try again.';
+
 interface Asking {
   question: Question;
   /** A stretch power up (Planet Numora). */
   stretch?: true;
-  topic: TopicId | 'ladder';
+  topic: TopicId | 'ladder' | 'literacy';
   band: number;
   title: string;
   note?: string;
@@ -194,6 +198,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
   const [beats, setBeats] = useState<Beat[]>([]);
   const [beatIdx, setBeatIdx] = useState(0);
   const [asking, setAsking] = useState<Asking | null>(null);
+  const [noQuestion, setNoQuestion] = useState('');
   const [myLook, setMyLook] = useState<MonsterState>('idle');
   const [foeLook, setFoeLook] = useState<FoeLook>('idle');
   const [fx, setFx] = useState<{ id: number; anim: string; side: Side } | null>(null);
@@ -484,10 +489,22 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
     if (!wanted) return;
     const title = action.kind === 'fight' ? attacksOf(activeMonster(battle))[action.attack].name
       : action.kind === 'power-up' ? 'Power up!' : `Catch ${nameOf(activeFoe(battle).species)}`;
+    // Literacy is never timed: any right answer counts as a quick one.
+    const literacy = !!asksOf(ladder?.pack);
     const note = action.kind === 'catch' ? 'A right answer makes the catch much more likely'
-      : action.kind === 'power-up' ? `Get it right and every attack hits harder this battle${settings.calm ? '' : ' (even harder if you’re quick)'}`
-      : settings.calm ? undefined : 'A quick right answer hits extra hard';
+      : action.kind === 'power-up' ? `Get it right and every attack hits harder this battle${settings.calm || literacy ? '' : ' (even harder if you’re quick)'}`
+      : settings.calm ? undefined : `A ${literacy ? '' : 'quick '}right answer hits extra hard`;
+    const asks = asksOf(ladder?.pack);
     const answerless = (r: AnswerResult) => ({ ...action, answer: r }) as BattleAction;
+    if (asks) {
+      const question = asks.nextQuestion();
+      // Nothing fetched (no internet): no turn passes, and they can try again.
+      if (!question) return void asks.ready().then(() => setNoQuestion(''), () => setNoQuestion(NO_QUESTION));
+      setNoQuestion('');
+      setAsking({ question, topic: 'literacy', band: 0, title, note, action, back });
+      setMode('question');
+      return;
+    }
     if (ladder) {
       // The student's own place on the maths ladder, whatever the monster's type.
       const ctx = { multipleChoice: settings.multipleChoice, enabledTables: ladder.enabledTables, division: ladder.division };
@@ -720,7 +737,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
 
       <div className="mb-panel">
         <p className="mb-msg" role="status" aria-live="polite" data-testid="message">
-          {message}
+          {noQuestion || message}
         </p>
         {mode === 'playing' && (
           <div className="mb-actions mb-actions--next">
@@ -824,8 +841,16 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
           closeLabel="Back"
           // Back goes to choosing another move and no turn passes, so the skip switch leaves it alone (James).
           closeIsSkip={false}
-          onSubmit={(answer, ms): MarkedAnswer => {
+          onSubmit={(answer, ms): MarkedAnswer | Promise<MarkedAnswer> => {
             const { topic, question: q } = asking;
+            if (topic === 'literacy') {
+              return asksOf(ladder!.pack)!.mark(q, answer).then(({ receipt, ...marked }) => {
+                // Never timed, so any right answer hits as hard as a quick one.
+                judged.current = marked.correct ? (settings.calm ? 'right' : 'quick-right') : 'wrong';
+                answered.current = { topic, key: '', receipt, given: answer, ms: Math.round(ms), at: Date.now() };
+                return marked;
+              });
+            }
             const marked = (topic === 'ladder' ? ladder!.pack : packOf(topic)).recordAnswer(q, answer, ms);
             // What the server needs to make the question again and mark it itself.
             answered.current = topic === 'ladder'

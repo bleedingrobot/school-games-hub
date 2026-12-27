@@ -4,6 +4,7 @@ import { markQuestion, seededRandom, type MathsContext } from '../../../shared/m
 import { FOOD_PER_PERSON, POINT_REIGNS_PER_DAY, YEARS } from '../../../shared/kingdom/config';
 import { memoryServices, type MemoryOptions } from '../../../shared/kingdom/memoryServices';
 import type { PublicReign } from '../../../shared/kingdom/reign';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { makeHandler } from './handler';
 
 // Kingdom Keeper's server tests (docs/TESTING.md: the game has 8 tests in all; these are the fairness ones).
@@ -35,7 +36,7 @@ const goodYear = ({ city }: PublicReign) => {
   return { buy: 0, sell, feed: food, plant: Math.max(0, Math.min(city.land - sell, city.people * 10, grain * 2)) };
 };
 
-it('marks council answers itself, once each, and only in your own open reign', async () => {
+it('marks council answers itself, once each, and only in your own open reign; literacy ones too', async () => {
   const { send, log, rightAnswer } = setup();
   expect((await send(null, { action: 'load' })).status).toBe(401);
   const { reign } = (await send('pupil-a', { action: 'start', look: 'ruler-girl-1' })).body;
@@ -59,6 +60,18 @@ it('marks council answers itself, once each, and only in your own open reign', a
   // With the teacher's switch off, nothing happens.
   const off = setup({ enabled: () => false });
   expect((await off.send('pupil-a', { action: 'start', look: 'ruler-girl-1' })).body).toMatchObject({ code: 'game-off' });
+
+  // The same for a player on Literacy.
+  {
+    const { send, log, rightAnswer } = setup({ maths: () => ({ facts: [], focus: literacyFocus(), settings: {} }) });
+    const { reign } = (await send('pupil-a', { action: 'start', look: 'ruler-girl-1' })).body;
+    expect(reign.council?.questions[0].literacy).toBeDefined();
+    expect(JSON.stringify(reign.council?.questions)).not.toMatch(/"end"|"answer"|lit:/);
+    const at = { action: 'answer', reign: reign.id, year: 1 };
+    expect((await send('pupil-a', { ...at, slot: 0, value: (rightAnswer(0) + 1) % 2 })).body).toMatchObject({ right: false, end: { why: expect.any(String) } });
+    expect((await send('pupil-a', { ...at, slot: 1, value: rightAnswer(1) })).body).not.toHaveProperty('end');
+    expect(log.answers[1].answers[0]).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
+  }
 });
 
 it('turns each year once, with only the boons the server marked, and gives points for a finished reign', async () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { flyLevel } from '../../../shared/mine/bot';
 import { makeWorld } from '../../../shared/mine/engine';
 import { encodeInputs, GRANT, PENALTY } from '../../../shared/mine/inputs';
@@ -144,7 +145,7 @@ describe('the mine server function', () => {
     expect(g.s.record).not.toHaveBeenCalled();
   });
 
-  it('marks a wrong answer wrong and tells the right one, and counts an answer sent twice once', async () => {
+  it('marks a wrong answer wrong and tells the right one, and counts an answer sent twice once; literacy ones too', async () => {
     const h = services();
     const b = await begin(h);
     const right = b.stored!.questions[0].answer;
@@ -159,6 +160,22 @@ describe('the mine server function', () => {
     // A different answer to a slot already answered is turned away.
     expect((await send(h.s, answerBody(b, 1, other))).status).toBe(400);
     expect(h.runs.get(b.reply.seed)!.answered['1'].right).toBe(false);
+
+    // The same for a player on Literacy.
+    {
+      const h = services({ mathsContext: async () => ({ facts: [], focus: literacyFocus(), settings: {} }) });
+      const b = await begin(h);
+      const sent = b.reply.questions as { literacy?: object; choiceLabels?: string[] }[];
+      expect(sent.every((q) => q.literacy && q.choiceLabels)).toBe(true);
+      expect(JSON.stringify(sent)).not.toMatch(/"end"|"answer"|lit:/);
+      const [q0, q1] = b.stored!.questions;
+      const wrong = answerBody(b, 0, q0.answer === 0 ? 1 : 0);
+      expect((await send(h.s, wrong)).body).toMatchObject({ correct: false, end: q0.end });
+      // The same answer sent again says the same.
+      expect((await send(h.s, wrong)).body).toMatchObject({ correct: false, end: q0.end });
+      expect((await send(h.s, answerBody(b, 1, q1.answer))).body).toEqual({ correct: true, answer: q1.answer });
+      expect(h.recorded[1].answers[0]).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
+    }
   });
 
   it('replays the inputs itself (ignoring a claimed time), charges a wrong door answer, and saves a run sent twice once', async () => {

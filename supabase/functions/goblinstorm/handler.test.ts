@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { LADDER } from '../../../shared/maths/ladder';
 import { markQuestion, type MathsContext } from '../../../shared/maths/serverQuestions';
 import { botRun } from '../../../shared/goblinstorm/bot';
@@ -81,6 +82,21 @@ it('refuses: signed out, switch off, locked, a 6th run, too fast and another pup
   expect((await send('pupil-a', START)).body).toMatchObject({ code: 'game-off' });
 });
 
+/** Literacy: no answer sent first, why when wrong, lit: keys, no number shown as the fact (run inside the marking test, for the test budget). */
+async function literacyChecks() {
+  const { send, world, rightAnswer } = setup({ context: { facts: [], focus: literacyFocus(), settings: {} } });
+  const { seed, questions } = (await send('pupil-a', START)).body;
+  expect(questions[0].literacy).toBeTruthy();
+  expect(JSON.stringify(questions)).not.toMatch(/"end"|"answer"|lit:/);
+  const wrong = await send('pupil-a', { action: 'answer', seed, slot: 0, value: rightAnswer('pupil-a', seed, 0) + 1, ms: 900 });
+  expect(wrong.body.end).toBeTruthy();
+  expect(wrong.body.fact).not.toMatch(/__|= \d/);
+  const right = await send('pupil-a', { action: 'answer', seed, slot: 1, value: rightAnswer('pupil-a', seed, 1), ms: 900 });
+  expect(right.body).toMatchObject({ mark: 'quick' });
+  expect(right.body).not.toHaveProperty('end');
+  expect(world.recorded.at(-1)!.answers[0].key).toMatch(/^lit:/);
+}
+
 it('marks a slot once, records it, and replays with the cards those marks gave and the shop it started with', async () => {
   const { send, world, rightAnswer } = setup();
   const shop = { might: 3, health: 2, gold: 2 };
@@ -113,6 +129,7 @@ it('marks a slot once, records it, and replays with the cards those marks gave a
   expect(world.saves.get('pupil-a')?.gold).toBe(500 + world.runs.get(`pupil-a:${seed}`)!.summary!.gold);
   // Once ended, no more answers.
   expect((await send('pupil-a', { ...at, slot: 3, value: 1 })).body).toMatchObject({ code: 'gone' });
+  await literacyChecks();
 });
 
 it('makes level-up questions the server can mark, for every skill on the maths ladder', () => {

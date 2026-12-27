@@ -15,8 +15,8 @@ import { MARBLE_RUNS_A_DAY } from '../../../shared/marble/config';
 import { turnsToday } from '../../../shared/unlimited';
 import { courseById } from '../../../shared/marble/courses';
 import type { Course } from '../../../shared/marble/course';
-import { doorMask, doorsForSeed, gateLayout, rightGemsForSeed, runSetup, slotPlan, type GateLayout, type StartReply } from '../../../shared/marble/maths';
-import { makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/marble/questions';
+import { doorMask, doorsForSeed, gateLayout, rightGemsForSeed, runSetup, signsAt, slotPlan, type GateLayout, type StartReply } from '../../../shared/marble/maths';
+import { endIfWrong, makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/marble/questions';
 import {
   judgeRun,
   makeMarbleSeed,
@@ -144,7 +144,7 @@ export function makeHandler(services: Services) {
         const mathsMode = parseMathsSwitch(settings?.maths);
         if (settings && mathsWanted(mathsMode, body.maths)) {
           const context = await services.mathsContext(player);
-          const list = context ? makeRunQuestions(context, slotPlan(course).total, () => services.random()) : [];
+          const list = context ? makeRunQuestions(context, slotPlan(course).total, () => services.random(), signsAt(course)) : [];
           if (list.length >= slotPlan(course).total) {
             rescue = settings.rescue;
             if (await services.storeRun(player, seed, rescue, list)) questions = list;
@@ -190,7 +190,7 @@ export function makeHandler(services: Services) {
       const claimedMs = typeof body.ms === 'number' && Number.isFinite(body.ms) && body.ms >= 0 ? body.ms : MAX_ANSWER_MS;
       const ms = Math.round(Math.min(claimedMs, MAX_ANSWER_MS));
       await safeRecord(services, player, `${seed}:${at}`, [{ key: marked.key, correct: right, ms, at: services.now() }]);
-      return reply(200, { right, answer: marked.answer });
+      return reply(200, { right, answer: marked.answer, ...endIfWrong(run?.questions[at], right) });
     }
 
     if (body.action === 'save') {

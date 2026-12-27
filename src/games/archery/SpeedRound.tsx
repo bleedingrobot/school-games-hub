@@ -16,6 +16,7 @@ import {
 } from '../../../shared/archery/speed';
 import type { ArcheryApi, RoundQuestion, SetRequest } from '../../data/archery';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
 import { CoinCount } from './CoinCount';
@@ -96,7 +97,8 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
 
   // The countdown. When it runs out, the server is told and the next question comes.
   useEffect(() => {
-    if (phase.kind !== 'question') return;
+    // A literacy question has no time limit.
+    if (phase.kind !== 'question' || phase.q.question.literacy) return;
     const { seed, earns, total, perRight, q } = phase;
     const tick = window.setInterval(() => {
       const left = q.limitMs - (performance.now() - shownAt.current);
@@ -151,7 +153,7 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
       if (v.total !== undefined) onCoins(v.total);
     }
     const reward = v.coins > 0 ? `+${v.coins} coins` : v.correct && phase.earns ? 'Right, but just too slow for coins' : undefined;
-    return { correct: v.correct, fact: factText(q.question, v.answer), boxBefore: 0, boxAfter: 0, answer: v.answer, ...(reward ? { reward } : {}) };
+    return { ...endOf(v), correct: v.correct, fact: factOr(q.question, v.answer, factText(q.question, v.answer)), boxBefore: 0, boxAfter: 0, answer: v.answer, ...(reward ? { reward } : {}) };
   }
 
   function done() {
@@ -164,6 +166,7 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
   }
 
   const slot = phase.kind === 'question' ? phase.q.question.slot : 0;
+  const literacy = phase.kind === 'question' && !!phase.q.question.literacy;
   const total = phase.kind === 'question' || phase.kind === 'timed-out' ? phase.total : setSize(kind);
   const earns = phase.kind === 'question' || phase.kind === 'timed-out' ? phase.earns : coinsLeft > 0;
   const perRight = phase.kind === 'question' ? phase.perRight : kind === 'chest' ? (won ? CHEST_WIN_COINS : CHEST_LOSS_COINS) : COINS_PER_RIGHT;
@@ -214,7 +217,7 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
           <>
             <ol className="ar-pips" aria-label={`Question ${slot + 1} of ${total}`}>
               {Array.from({ length: total }, (_, i) => (
-                <li key={i} data-state={i < slot ? 'done' : i === slot ? 'now' : undefined}>{limitMs(i, kind) / 1000}s</li>
+                <li key={i} data-state={i < slot ? 'done' : i === slot ? 'now' : undefined}>{literacy ? i + 1 : `${limitMs(i, kind) / 1000}s`}</li>
               ))}
             </ol>
             <p className="ar-speed__note">Right so far: {right}. Coins {speed ? 'this round' : 'so far'}: {earned}.{earns ? '' : ' (Practice: no coins.)'}</p>
@@ -249,8 +252,8 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
           question={{ ...phase.q.question, id: phase.q.question.slot }}
           title={`Question ${slot + 1} of ${total}`}
           spot={title}
-          note={earns ? `${phase.perRight} coins if you're quick!` : 'Practice: no coins'}
-          secondsLeft={secondsLeft}
+          note={earns ? `${phase.perRight} coins ${literacy ? 'for a right answer' : "if you're quick!"}` : 'Practice: no coins'}
+          secondsLeft={literacy ? undefined : secondsLeft}
           scribble={false}
           timeScale={FEEDBACK_SCALE * timeScale}
           onSubmit={submit}

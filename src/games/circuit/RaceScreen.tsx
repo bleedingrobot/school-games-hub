@@ -24,8 +24,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { DT, FULL, HALF_REFILL, STEPS_PER_SECOND, TOP_SPEED } from '../../../shared/circuit/config';
 import type { RunMaths } from '../../../shared/circuit/maths';
+import { literacyFact } from '../../../shared/literacy/show';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr } from '../../maths/shownQuestion';
 import type { AnswerReply } from './backend';
 import { hardSeconds, timeText } from '../../../shared/circuit/game';
 import { encodeLog, inputCode, makeRecorder } from '../../../shared/circuit/inputs';
@@ -370,7 +372,9 @@ export function RaceScreen({ road, number, sound, maths = null, hard = false, co
                   const right = cur.choices[g] === gate.rightLane;
                   view?.gateResult(g, gate.rightLane);
                   if (soundRef.current) circuitSound(right ? 'gateRight' : 'gateWrong');
-                  showTip(right ? `Right lane: ${label}! Overclock!` : `The answer was ${label}.`, 2600);
+                  // A literacy gate's sign is only the missing letters, so the tip shows the whole word.
+                  const said = gate.question.literacy ? literacyFact(gate.question.parts[0], label) : label;
+                  showTip(right ? `Right lane: ${said}! Overclock!` : `The answer was ${said}.`, 2600);
                 }
               }
             }
@@ -462,7 +466,7 @@ export function RaceScreen({ road, number, sound, maths = null, hard = false, co
     answered.current.add(open.port);
     const q = open.question;
     const label = q.choices && q.choiceLabels ? (q.choiceLabels[q.choices.indexOf(reply.answer)] ?? String(reply.answer)) : String(reply.answer);
-    return { correct: reply.right, fact: `The answer was ${label}. Half charge this time.`, boxBefore: 0, boxAfter: 0, answer: reply.answer, ...(reply.right ? { reward: 'Full battery and signal!' } : {}) };
+    return { ...endOf(reply), correct: reply.right, fact: factOr(q, reply.answer, `The answer was ${label}. Half charge this time.`), boxBefore: 0, boxAfter: 0, answer: reply.answer, ...(reply.right ? { reward: 'Full battery and signal!' } : {}) };
   };
   const closePort = () => {
     const open = askRef.current;

@@ -63,6 +63,7 @@ import {
 } from '../../../shared/potion/engine';
 import { nzDate } from '../../../shared/kit/dayArc';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown as shownQuestion } from '../../maths/shownQuestion';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { useSound } from '../../sound';
@@ -523,7 +524,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       }
       const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && (m.rares ?? 0) > 1 ? ` and +${coinWords(m.rare)} from ${m.rares} rare bubbles!` : m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '') + (m.shower ? ` 🌦️ Sun shower: +${coinWords(m.shower)}!` : '') + (m.fast ? ` 👆 Fast fingers: +${coinWords(m.fast)} for ${m.fastBubbles} bubble${m.fastBubbles === 1 ? '' : 's'}!` : '');
       const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${magicPerRight(r.shop)} s of magic${fromWizard}`) : undefined;
-      return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
+      return { ...endOf(m), correct: m.correct, fact: factOr(q, m.answer, factText(q, m.answer)), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
   /** Pops a bubble: the question comes up, and the server starts its clock now (with any buys waiting). */
@@ -1102,7 +1103,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
       {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={closeWorkshop} initialTab={extrasTab} decorateDot={newToBuy(shop, decorSeen).some((id) => !id.startsWith('front:'))} frontsDot={newToBuy(shop, decorSeen).some((id) => id.startsWith('front:'))} onTab={(t) => { setExtrasTab(t); if (t === 'decorate' || t === 'fronts') setDecorLooked((was) => [...new Set([...was, t])]); }}
         decorate={(only) => <DecoratePanel embedded only={only} shop={shop} onBuy={buyDecor} onHide={(id, on) => buy({ hide: id, on })} onBuyFront={(id) => moveIn({ front: id }, id)} onShowFront={(id) => moveIn({ show: id }, id)} onSpell={buySpell} onClose={closeWorkshop} days={days} worn={looks.worn} onLook={looks.toggle} seen={decorSeen} />} />}
-      {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} ladder={{ question: { ...view.question, id: view.question.slot }, open: () => void send(undefined, true).catch(() => undefined), submit: onSubmit, done: gameQuestionDone }} />}
+      {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} ladder={{ question: shownQuestion(view.question), open: () => void send(undefined, true).catch(() => undefined), submit: onSubmit, done: gameQuestionDone }} />}
 
 
       {decorTip && !guideStep && (
@@ -1137,8 +1138,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       {asking && (
         <QuestionModal
           key={questionKey}
-          question={{ ...view.question, id: view.question.slot }}
-          title={wizardOn ? 'Wizard’s challenge' : view.fast?.asked ? 'Fast fingers!' : view.rare != null && ALL_BUBBLES[view.rare] ? `${view.rareShiny ? '✨ Shiny ' : ''}${ALL_BUBBLES[view.rare].name}!` : 'Brew with maths'}
+          question={shownQuestion(view.question)}
+          title={wizardOn ? 'Wizard’s challenge' : view.fast?.asked ? 'Fast fingers!' : view.rare != null && ALL_BUBBLES[view.rare] ? `${view.rareShiny ? '✨ Shiny ' : ''}${ALL_BUBBLES[view.rare].name}!` : view.question.literacy ? 'Brew with words' : 'Brew with maths'}
           note={wizardOn
             ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
             : view.fast?.asked

@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { tryFetchMyFocus } from '../../data/focus';
 import { enqueue, flushQueue, loadGemKeep, saveCopy, type GemKeepData } from '../../data/gemKeep';
 import { groupByPack } from '../../../shared/maths/focus';
 import type { ShownAnswer } from '../../../shared/maths/claim';
 import type { FactStats } from '../../../shared/maths/leitner';
+import { fetchLiteracyAsks } from '../../data/literacyAsks';
+import { useSubject } from '../../literacy/subject';
 import type { CampaignProgress } from './progress';
 import { TEXT } from './strings';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -22,6 +24,10 @@ export function GemKeepPlay() {
   const player = profile?.id ?? '';
   const [data, setData] = useState<(GemKeepData & { offline: boolean }) | null>(null);
   const [offline, setOffline] = useState(false);
+  const subject = useSubject();
+  const literacy = useMemo(() => (subject === 'literacy' ? fetchLiteracyAsks() : undefined), [subject]);
+  // The first questions come while the map is looked at. If they can't, the round that needs one says so.
+  useEffect(() => void literacy?.ready().catch(() => undefined), [literacy]);
   // Saves the server has taken: each one may have won a trophy (the line below says so).
   const [saves, setSaves] = useState(0);
 
@@ -106,6 +112,7 @@ export function GemKeepPlay() {
     <GemKeepCampaign
       settings={data.settings}
       focus={data.focus}
+      literacy={literacy}
       loadFocus={offline ? undefined : tryFetchMyFocus}
       initialProgress={data.progress}
       initialFacts={data.facts}

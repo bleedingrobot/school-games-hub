@@ -3,12 +3,11 @@
 import { readRun } from '../../../shared/iron/cups';
 import { readGarage } from '../../../shared/iron/garage';
 import type { RaceSetup } from '../../../shared/iron/race';
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
+import { subjectContext } from '../_shared/subject';
 import { makeTicket, readTicket, TICKET_MS } from '../../../shared/classlive/edge';
 import { makeHandler, type Ghost, type LiveJoined, type LiveRow, type LiveServices, type SaveStatus, type StoredRace } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -90,24 +89,9 @@ Deno.serve(
       const row = data as { iron_enabled?: boolean; unlimited_days?: unknown; double_days?: unknown };
       return { enabled: row.iron_enabled === true, ...turnDay(row, 'iron') };
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`iron: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus (auto).
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async mathsContext(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async storeRace(player, seed, setup, questions) {
       const { error } = await admin.rpc('iron_store_race', { player, seed, setup, questions });

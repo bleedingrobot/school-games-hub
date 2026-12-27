@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import type { Stored } from '../../../shared/monsters/save/check';
 import { Session } from '../../../shared/monsters/save/testKit';
+import { receipts } from '../_shared/literacyTokens';
 import { makeHandler, MAX_ITEMS, MAX_REQUESTS_PER_MINUTE, type SaveRow, type Services } from './handler';
 
 /** A stand-in for the database that follows the same rules as record_monster_save (in order, once each). */
@@ -16,6 +17,7 @@ function fakeDatabase(now: () => number, over: Partial<Services> = {}) {
   };
   const s: Services = {
     now,
+    receiptGood: vi.fn(async () => false),
     userIdFor: vi.fn(async (token: string) => (token === 'good-token' ? 'student-1' : null)),
     enabled: vi.fn(async () => ({ ok: true as const, value: db.enabled })),
     loadSave: vi.fn(async () => ({ ok: true as const, value: db.saved })),
@@ -66,7 +68,7 @@ function played(saves = 3) {
 }
 
 describe('the monster server function', () => {
-  it('saves a queue of honest saves in order, counts the answers once however often it is sent, and records each batch once', async () => {
+  it('saves a queue of honest saves in order, counts the answers once however often it is sent, and records each batch once; literacy answers by their receipts', async () => {
     const { items, now } = played(3);
     const { s, db } = fakeDatabase(now);
     const { status, body } = await send(s, items);
@@ -81,6 +83,27 @@ describe('the monster server function', () => {
     expect(again.body.results.map((r: { status: string }) => r.status)).toEqual(['duplicate', 'duplicate', 'duplicate']);
     expect(total()).toBe(db.rows.reduce((n, r) => n + r.summary.questions, 0));
     expect(db.rows).toHaveLength(3);
+
+    // Literacy questions were marked by another function: each needs its own receipt, given to this player, saying what the battle says.
+    const receipt = receipts('key');
+    const withReceipts = async (player = 'student-1', same = false) => {
+      const own = structuredClone(items);
+      let n = 0;
+      for (const step of own.flatMap((i) => i.battles).flatMap((b) => b.steps)) {
+        if (!step.q) continue;
+        const right = (step.action as { answer: string }).answer !== 'wrong';
+        step.q = { topic: 'literacy', key: '', receipt: await receipt.make(player, (same ? 1 : ++n).toString(16).padStart(32, '0'), right), given: 0, ms: 1000, at: step.q.at };
+      }
+      return own;
+    };
+    const literacy = fakeDatabase(now, { receiptGood: receipt.good });
+    const saved = await send(literacy.s, await withReceipts());
+    expect(saved.body.results.map((r: { status: string }) => r.status)).toEqual(['saved', 'saved', 'saved']);
+    // Already in the records, from when they were marked.
+    expect(literacy.db.batches.size).toBe(0);
+    for (const bad of [await withReceipts('student-2'), await withReceipts('student-1', true)]) {
+      expect((await send(fakeDatabase(now, { receiptGood: receipt.good }).s, bad)).body.results).toContainEqual({ type: 'refused', problem: 'question-receipt' });
+    }
   });
 
   it('refuses: not signed in, a bad save (and all queued after it), an out-of-date copy, and junk or too many requests', async () => {

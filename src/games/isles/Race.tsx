@@ -12,6 +12,7 @@ import { RACE_BASE, RACE_LEGS, RACE_QUESTIONS, WELL_RACED_COINS } from '../../..
 import type { Island } from '../../../shared/isles/engine';
 import { RACE_STOPS, type RaceSoFar, type Speed } from '../../../shared/isles/race';
 import { QuestionModal } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { backgroundArt, boatArt, keeperArt, pipArt } from './art';
 import type { IslesBackend, PublicRace } from './backend';
 import { Art } from './Island';
@@ -224,7 +225,7 @@ export function Race({ backend, open, keeper, rival, onDone, onProblem, backLabe
       )}
       {race && next && asking && (
         <QuestionModal
-          question={{ ...next, id: race.id * 10 + next.slot }}
+          question={{ ...shown(next), id: race.id * 10 + next.slot }}
           title={`Race question ${next.slot + 1} of ${race.questions.length}`}
           note="A right answer is a gust of wind for your boat on the next stretch."
           spot="isles-race"
@@ -232,7 +233,7 @@ export function Race({ backend, open, keeper, rival, onDone, onProblem, backLabe
             // A failure throws, and the box lets the pupil try again (an answer sent twice is marked once).
             const r = await backend.send({ action: 'raceAnswer', race: race.id, slot: next.slot, value, ms });
             reply.current = (r.race as PublicRace) ?? null;
-            return { correct: r.right === true, fact: next.spoken, boxBefore: 0, boxAfter: 0, answer: r.answer as number, reward: r.right ? 'A gust for your boat!' : undefined };
+            return { ...endOf(r), correct: r.right === true, fact: factOr(next, r.answer as number, next.spoken), boxBefore: 0, boxAfter: 0, answer: r.answer as number, reward: r.right ? 'A gust for your boat!' : undefined };
           }}
           onDone={(marked) => {
             const got = reply.current;

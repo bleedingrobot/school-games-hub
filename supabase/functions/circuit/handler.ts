@@ -27,7 +27,7 @@ import {
 import { GATE_MS, gateLayout, gateValue, refillsFor, runMaths, slotPlan, type RunMaths } from '../../../shared/circuit/maths';
 import type { Road } from '../../../shared/circuit/road';
 import type { FactAnswer } from '../../../shared/maths/leitner';
-import { makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import type { MathsSwitch } from '../../../shared/space/mathsSwitch';
 import { readKinds } from '../../../shared/kit/seen';
@@ -80,6 +80,8 @@ export interface StoredGo {
 /** Requests one pupil may make a minute (a road is a start, a few port answers and a finish). */
 export const MAX_REQUESTS_PER_MINUTE = 60;
 const MAX_ANSWER_MS = 60_000;
+/** A literacy word on a gate has three letter choices: a four-lane gate leaves one lane unsigned (the normal road). */
+const MAX_WORD_SIGNS = 3;
 
 /** Maths happens when the teacher says "on", or "students choose" and this pupil chose it. */
 export function mathsWanted(mode: MathsSwitch, chosen: unknown): boolean {
@@ -156,7 +158,7 @@ export function makeHandler(services: Services) {
       const plan = slotPlan(road);
       if (plan.total > 0 && mathsWanted(settings.maths, body.maths)) {
         const context = await services.mathsContext(player);
-        const questions = context ? makeRunQuestions(context, plan.total, () => services.random()) : [];
+        const questions = context ? makeRunQuestions(context, plan.total, () => services.random(), (slot) => Math.min(MAX_WORD_SIGNS, road.gates[slot - plan.gateStart]?.lanes.length ?? 0)) : [];
         if (questions.length >= plan.total && (await services.storeQuestions(player, seed, questions))) maths = runMaths(road, seed, questions);
       }
       return reply(200, { seed, stamp, left, maths });
@@ -190,7 +192,7 @@ export function makeHandler(services: Services) {
       if (!claimed) return reply(400, { error: "You've already answered that one.", code: 'answered' });
       const ms = Math.round(Math.min(typeof body.ms === 'number' && Number.isFinite(body.ms) && body.ms >= 0 ? body.ms : MAX_ANSWER_MS, MAX_ANSWER_MS));
       await safeRecord(services, player, `${seed}:${at}`, [{ key: marked.key, correct: right, ms, at: services.now(), given: answer }]);
-      return reply(200, { right, answer: marked.answer });
+      return reply(200, { right, answer: marked.answer, ...endIfWrong(stored?.questions[at], right) });
     }
 
     if (body.action === 'finish') {

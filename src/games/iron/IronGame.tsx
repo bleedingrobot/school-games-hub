@@ -33,6 +33,7 @@ import { speak, stopSpeaking } from '../../speech';
 import { useMusic } from '../classlive/music';
 import { useTouchScreen } from '../../components/PhoneKit';
 import { factText } from '../archery/factText';
+import { endOf, factOr } from '../../maths/shownQuestion';
 import { horn, ironSound, makeEngine, type Engine, type IronSound } from './audio';
 import { emptyGarage, lookOf, lookOfWorn } from '../../../shared/iron/garage';
 import { GarageShop } from './GarageShop';
@@ -423,11 +424,14 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       askRef.current = open;
       setAsk(open);
       window.clearTimeout(askTimer.current);
-      askTimer.current = window.setTimeout(() => {
-        if (askRef.current !== open) return;
-        if (arm(slot, 'skip')) say('Too slow: oily tyres for 30 s!', 'bad');
-        closeAsk();
-      }, ASK_LIMIT_MS);
+      // Literacy is never timed.
+      if (!q.literacy) {
+        askTimer.current = window.setTimeout(() => {
+          if (askRef.current !== open) return;
+          if (arm(slot, 'skip')) say('Too slow: oily tyres for 30 s!', 'bad');
+          closeAsk();
+        }, ASK_LIMIT_MS);
+      }
     };
 
     // The track's sky painting and the 3D code load behind the track's loading painting.
@@ -813,8 +817,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       const worded = q.parts.some((p) => /[a-z]\?\s*$/i.test(p));
       const shown = worded ? `${q.parts.join(' ')} ${q.choiceLabels?.[reply.answer] ?? reply.answer}` : factText(q, reply.answer);
       return {
+        ...endOf(reply),
         correct: reply.right,
-        fact: `${shown}. One Oil Slick this time.`,
+        fact: factOr(q, reply.answer, `${shown}. One Oil Slick this time.`),
         boxBefore: 0,
         boxAfter: 0,
         answer: reply.answer,
@@ -964,7 +969,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           key={ask.slot}
           question={{ ...ask.question, id: ask.question.slot }}
           title="Weapon crate"
-          note="The race waits while you answer. Right: a weapon (quick: three!). Wrong: one oil slick. Skip: you spin out with oily tyres for 30 s."
+          // Literacy is never timed: any right answer counts as a quick one.
+          note={`The race waits while you answer. Right: ${ask.question.literacy ? 'three weapons' : 'a weapon (quick: three!)'}. Wrong: one oil slick. Skip: you spin out with oily tyres for 30 s.`}
           onSubmit={markCrate}
           onDone={closeAsk}
           onClose={skipCrate}

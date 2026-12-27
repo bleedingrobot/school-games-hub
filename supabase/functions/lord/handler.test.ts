@@ -1,3 +1,4 @@
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { describe, expect, it } from 'vitest';
 import { expNeeded } from '../../../shared/lord/data';
 import { MAX_REQUESTS_PER_MINUTE } from './handler';
@@ -153,5 +154,30 @@ describe('the lord server function', () => {
     expect(wrong.body.result).toMatchObject({ interest: 0, right: false, answer: stored.answer });
     expect(g.hero().bank).toBe(259);
     expect(g.state!.interestDone).toBe(true);
+    await literacyChecks();
   });
 });
+
+/** Literacy: no answer sent first, why when wrong, lit: keys, kept questions of the other subject left (run above, for the test budget). */
+async function literacyChecks() {
+  const g = new Game();
+  await g.start();
+  g.patch({ level: 4, bank: 100 });
+  await g.refresh();
+  const sums = (await g.send({ action: 'ask', moment: 'riddle' })).body.result;
+  await g.send({ action: 'bank', op: 'interest-ask' });
+  g.db.maths = { facts: [], focus: literacyFocus(), settings: {} };
+  const asked = (await g.send({ action: 'ask', moment: 'riddle' })).body.result;
+  const banker = (await g.send({ action: 'bank', op: 'interest-ask' })).body.result;
+  expect(asked.no).not.toBe(sums.no);
+  for (const q of [asked.questions[0], banker.question]) expect(q.literacy).toBeTruthy();
+  expect(JSON.stringify([asked, banker])).not.toMatch(/"end"|"answer"|lit:/);
+  const q = g.db.row!.extra.ask!.questions[0];
+  const wrong = await g.send({ action: 'ask-check', no: asked.no, slot: 0, answer: q.answer + 1, ms: 900 });
+  expect(wrong.body.result.end).toBeTruthy();
+  const interest = await g.send({ action: 'bank', op: 'interest', answer: g.db.row!.extra.interestAsk!.question.answer });
+  expect(interest.body.result).toMatchObject({ right: true });
+  expect(interest.body.result).not.toHaveProperty('end');
+  expect(Object.values(g.db.batches).flatMap((b) => b.answers.map((a) => a.key)).every((k) => k.startsWith('lit:'))).toBe(true);
+  expect(Object.values(g.db.batches)).toHaveLength(2);
+}

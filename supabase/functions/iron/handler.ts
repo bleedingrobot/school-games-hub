@@ -48,7 +48,7 @@ import { replayRace } from '../../../shared/iron/replay';
 import { quickMsForSave } from '../../../shared/maths/config';
 import { packIdOfKey } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext } from '../../../shared/maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import { bearerToken, corsHeaders, readJsonBody } from '../_shared/http';
 import { RateLimiter } from '../_shared/limits';
@@ -272,7 +272,7 @@ export function makeHandler(services: Services) {
       const result = await markOnce(services, player, seed as number, slot as number, answer, ms, marked);
       if (result === 'busy') return reply(503, { error: "We couldn't check your answer just now." });
       if (!result) return reply(400, { error: "You've already answered that one.", code: 'answered' });
-      return reply(200, { right: result.right, quick: result.quick, answer: marked.answer, kind: armKind(result) });
+      return reply(200, { right: result.right, quick: result.quick, answer: marked.answer, kind: armKind(result), ...endIfWrong(stored?.questions[slot as number], result.right) });
     }
 
     if (body.action === 'finish') {

@@ -491,7 +491,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!r.ok) throw new Error(r.message);
         reply = r.value;
         const a = r.value.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'answered' && reply) {
         const done = reply as MoveReply;
@@ -566,7 +566,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
         reply = v;
         const a = v.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'skipped') reply = finish(await api.junk(loaded.version));
     } else reply = finish(await api.junk(loaded.version));
@@ -621,7 +621,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         asked = r.value.game.asked;
         const a = r.value.answers[0];
         if (soundOn) playSound('cosmic');
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'skipped') break;
     }
@@ -641,7 +641,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (!r.ok) throw new Error(r.message);
       const a = r.value.answers[0];
       added = a?.right ? 100 : 50;
-      return { right: a?.right === true, answer: a?.answer ?? 0 };
+      return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
     });
     return added;
   }
@@ -662,7 +662,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (!r.ok) throw new Error(r.message);
       const a = r.value.answers[0];
       right = a?.right === true;
-      return { right, answer: a?.answer ?? 0 };
+      return { right, answer: a?.answer ?? 0, end: a?.end };
     });
     return right;
   }
@@ -708,7 +708,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!r.ok) throw new Error(r.message);
         result = r;
         const a = r.value.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'skipped') result = await api.fight(version, 'charge');
     } else result = await api.fight(version, move, undefined, perfect ? { perfect: true } : undefined);
@@ -819,7 +819,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
         reply = v;
         const a = v.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'skipped') reply = finish(await flush([action]));
     } else reply = finish(await flush([action]));
@@ -876,7 +876,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
         reply = v;
         const a = v.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'skipped') reply = finish(await flush([{ type: 'patrol', run: true }]));
     } else reply = finish(await flush([{ type: 'patrol', run }]));
@@ -909,7 +909,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
         reply = v;
         const a = v.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'skipped') reply = finish(await flush([{ type: 'kraken' }]));
     } else reply = finish(await flush([{ type: 'kraken', ...(letGo ? { letGo: true } : {}) }]));
@@ -941,7 +941,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
         reply = v;
         const a = v.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
       if (outcome === 'skipped') reply = finish(await flush([{ type: 'alien' }]));
     } else reply = finish(await flush([{ type: 'alien', ...(move.flee ? { flee: true } : {}), ...(move.pick !== undefined ? { pick: move.pick } : {}) }]));
@@ -980,7 +980,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         if (!r.ok) throw new Error(r.message);
         zapped = r.value.probe?.zapped === true;
         const a = r.value.answers[0];
-        return { right: a?.right === true, answer: a?.answer ?? 0 };
+        return { right: a?.right === true, answer: a?.answer ?? 0, end: a?.end };
       });
     } else {
       const r = settle(await flush([{ type: 'probe' }]));
@@ -1158,7 +1158,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       const g = gates.find((x) => x.slot === start + i);
       const q = loaded.questions[start + i];
       if (!g || !q) break;
-      out.push({ question: q, options: g.options });
+      out.push({ question: g.question ?? q, options: g.options });
     }
     return out;
   }, [loaded?.questions, gates, game?.pending?.kind, t?.jumpNo]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -6,6 +6,7 @@
  * server, which replays them itself and keeps the time it works out. A dropped Wi-Fi connection just
  * means the queue is sent later; sending a run twice is safe (the seed saves once).
  */
+import type { LiteracyEnd } from '../../shared/literacy/show';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
 import { supabase } from '../lib/supabase';
 import { parseMathsSwitch, type MathsSwitch } from '../../shared/space/mathsSwitch';
@@ -130,12 +131,12 @@ export async function answerQuestion(
   slot: number,
   answer: number,
   ms: number,
-): Promise<{ right: boolean; answer: number } | null> {
+): Promise<{ right: boolean; answer: number; end?: LiteracyEnd } | null> {
   const response = await post({ action: 'answer', seed: started.seed, stamp: started.stamp, course, mode, slot, answer, ms });
   if (!response?.ok) return null;
   try {
-    const body = (await response.json()) as { right?: unknown; answer?: unknown };
-    return typeof body.right === 'boolean' && typeof body.answer === 'number' ? { right: body.right, answer: body.answer } : null;
+    const body = (await response.json()) as { right?: unknown; answer?: unknown; end?: LiteracyEnd };
+    return typeof body.right === 'boolean' && typeof body.answer === 'number' ? { right: body.right, answer: body.answer, ...(body.end ? { end: body.end } : {}) } : null;
   } catch {
     return null;
   }

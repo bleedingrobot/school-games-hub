@@ -14,6 +14,7 @@ import { encodeInputs } from '../../../shared/marble/inputs';
 import { useAuth } from '../../auth/AuthContext';
 import { answerQuestion, enqueueRun, fetchMarbleRunsLeft, fetchMarbleSwitches, flushRuns, loadBoard, loadGhost, loadServerBests, startRun, type Board, type Ghost, type GhostKind } from '../../data/marble';
 import { fetchMyFocus } from '../../data/focus';
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import { plainSetup, type RunSetup, type StartReply } from '../../../shared/marble/maths';
 import type { MathsFocus } from '../../../shared/maths/focus';
 import type { Question } from '../../../shared/maths/skillPack';
@@ -143,8 +144,9 @@ function MarbleRoot({ localMaths }: { localMaths: boolean }) {
     // The preview makes its own questions (nothing to ask a server).
     if (localMaths && !player && !two && wantMaths && course?.gates.length) {
       const { makeRunQuestions } = await import('../../../shared/marble/questions');
-      const { runSetup, slotPlan } = await import('../../../shared/marble/maths');
-      const list = makeRunQuestions({ facts: [], settings: {} }, slotPlan(course).total, Math.random);
+      const { runSetup, signsAt, slotPlan } = await import('../../../shared/marble/maths');
+      const { previewContext } = await import('../../../shared/marble/memoryServices');
+      const list = makeRunQuestions(previewContext(), slotPlan(course).total, Math.random, signsAt(course));
       localQuestions.current = list;
       setBusy(false);
       setPick({ id, mode, round, ghost: null, two, started: null, setup: runSetup(course, `local-${Math.floor(Math.random() * 1e9)}`, list, true) });
@@ -265,10 +267,12 @@ export const MarblePlay = () => <Window><MarbleRoot localMaths={false} /></Windo
 export const MarblePreview = () => <Window><MarbleRoot localMaths /></Window>;
 
 /** The preview marks its own questions. */
-async function markHere(question: Question | undefined, answer: number): Promise<{ right: boolean; answer: number } | null> {
-  const { markQuestion, sameAnswer } = await import('../../../shared/marble/questions');
+async function markHere(question: Question | undefined, answer: number): Promise<{ right: boolean; answer: number; end?: LiteracyEnd } | null> {
+  const { endIfWrong, markQuestion, sameAnswer } = await import('../../../shared/marble/questions');
   const marked = markQuestion(question);
-  return marked ? { right: sameAnswer(answer, marked.answer), answer: marked.answer } : null;
+  if (!marked) return null;
+  const right = sameAnswer(answer, marked.answer);
+  return { right, answer: marked.answer, ...endIfWrong(question, right) };
 }
 
 /** The How to play screen: its own page with a Back button; the heading takes the focus so a screen reader starts there. */

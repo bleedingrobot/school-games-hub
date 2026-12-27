@@ -14,7 +14,8 @@
  * is kept once (sent twice, the second gets the reign as it now is).
  */
 import type { FactAnswer } from '../maths/leitner';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import { otherSubject } from '../literacy/visit';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { CARDS_IN_REIGN, POINT_REIGNS_PER_DAY } from './config';
 import { CARDS, RIDDLES } from './cards';
@@ -72,10 +73,14 @@ export interface DecreeServices {
   /** Is the game switched on for this pupil's class? Null if it can't be read. */
   enabled(player: string): Promise<boolean | null>;
   mathsContext(player: string): Promise<MathsContext | null>;
+  /** Has the player picked Literacy? Null if it can't be read. */
+  literacyOn(player: string): Promise<boolean | null>;
   /** The open reign, the album, and how many reigns ended in the last day. */
   load(player: string): Promise<{ reign: StoredReign | null; album: Album; finishedToday: number } | 'busy'>;
   /** Leaves any open reign and keeps a new one. Its id, or 'busy'. */
   start(player: string, look: Look, reign: Reign, questions: Question[]): Promise<number | 'busy'>;
+  /** Swaps the open reign's riddles for these, keeping the ones already answered. The riddles as they now are, or null if it couldn't. */
+  askAgain(player: string, id: number, questions: Question[]): Promise<Question[] | null>;
   /** Marks a riddle slot answered, once (false if it already was). */
   answer(player: string, id: number, slot: number, value: number, right: boolean): Promise<boolean | 'busy'>;
   /**
@@ -126,6 +131,13 @@ export async function handleDecree(services: DecreeServices, player: string, bod
   if (body.action === 'load') {
     const s = await services.load(player);
     if (s === 'busy') return busy();
+    // A reign can last days: after a change between Maths and Literacy, the riddles still to come ask the subject picked now.
+    const toCome = s.reign?.questions.filter((_, slot) => !s.reign!.answered[slot]) ?? [];
+    if (s.reign && toCome.length) {
+      const literacy = await services.literacyOn(player);
+      const context = literacy !== null && otherSubject(toCome, literacy) ? await services.mathsContext(player) : null;
+      if (context) s.reign.questions = (await services.askAgain(player, s.reign.id, makeRunQuestions(context, s.reign.questions.length, () => services.random()))) ?? s.reign.questions;
+    }
     return ok({ reign: s.reign ? publicReign(s.reign) : null, album: s.album, pointReignsLeft: Math.max(0, POINT_REIGNS_PER_DAY - s.finishedToday) });
   }
 
@@ -164,7 +176,7 @@ export async function handleDecree(services: DecreeServices, player: string, bod
     } catch {
       // The maths records are a bonus: the game goes on without them.
     }
-    return ok({ right, answer: marked.answer });
+    return ok({ right, answer: marked.answer, ...endIfWrong(stored.questions[slot as number], right) });
   }
 
   // save

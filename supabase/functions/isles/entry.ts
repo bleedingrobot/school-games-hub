@@ -1,10 +1,9 @@
 // Connects the isles handler to Supabase. Edit handler.ts (or shared/isles/server.ts) for the logic, then run
 // `npm run build:functions -- isles` to rebuild index.ts, the single file that actually gets deployed.
 import { turnDay } from '../../../shared/unlimited';
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Classmate, HallSeason, NewsItem, Post, QuestionSet, SavedIsland, StoredRace } from '../../../shared/isles/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -35,24 +34,9 @@ Deno.serve(
       const row = data as { isles_enabled?: boolean; isles_races?: boolean; unlimited_days?: unknown; double_days?: unknown };
       return { enabled: row.isles_enabled === true, races: row.isles_races !== false, ...turnDay(row, 'isles') };
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`isles: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      } as MathsContext;
+    async mathsContext(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async load(player) {
       const r = await call<{

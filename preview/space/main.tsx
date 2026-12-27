@@ -9,8 +9,12 @@ import { DEFAULT_AVATAR } from '../../src/avatar/avatarParts';
 import { MuteButton } from '../../src/components/MuteButton';
 import { SpaceSolo } from '../../src/games/space/SpaceSolo';
 import { SoundProvider } from '../../src/sound';
+import { literacyHere } from '../literacy/askHere';
 import '../../src/styles.css';
 import './preview.css';
+
+// ?literacy asks from the literacy ladder, as after picking Literacy on the hub.
+const literacy = literacyHere();
 
 function Preview() {
   const [level, setLevel] = useState<BotLevel>('easy');
@@ -27,7 +31,7 @@ function Preview() {
           player={{ name: 'Captain Kiwi', avatar: DEFAULT_AVATAR }}
           level={level}
           onLevelChange={setLevel}
-          maths={{ mode: 'choose', enabledTables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], division: false, multipleChoice: false, facts: [] }}
+          maths={{ mode: 'choose', enabledTables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], division: false, multipleChoice: false, facts: [], literacy }}
         />
       </main>
     </SoundProvider>

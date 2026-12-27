@@ -12,8 +12,10 @@ import { DT, MAX_GEM_BONUSES, RESCUE_GAP_STEPS } from '../../../shared/marble/co
 import type { Course } from '../../../shared/marble/course';
 import { clockSteps, makeWorld, medalFor, newRun, stepRun, type ClockMode, type RunState } from '../../../shared/marble/engine';
 import { BONUS, decodeInputs, inputPlayer, pushInput, REFUND } from '../../../shared/marble/inputs';
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import { plainSetup, type PublicQuestion, type RunSetup } from '../../../shared/marble/maths';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
 import { formatSteps } from './bests';
@@ -51,14 +53,13 @@ export interface FinishedRun {
 }
 
 /** The server's mark for an answer (null if it could not be reached). */
-export type Marker = (slot: number, answer: number, ms: number) => Promise<{ right: boolean; answer: number } | null>;
+export type Marker = (slot: number, answer: number, ms: number) => Promise<{ right: boolean; answer: number; end?: LiteracyEnd } | null>;
 
 type Phase = 'loading' | 'ready' | 'playing' | 'reading' | 'question' | 'paused' | 'finished' | 'timeout' | 'broken';
 
 /** The longest the game waits for a student to read a gate, in milliseconds. */
 const READ_TIME_MS = 10_000;
 
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input });
 /** The words on a question, as one line. */
 const questionText = (q: PublicQuestion) => q.parts.map((p) => (p === '?' ? '…' : p)).join(' ');
 
@@ -528,7 +529,8 @@ export function RunScreen({
               read.add(near);
               goto('reading');
               window.clearTimeout(readTimer);
-              readTimer = window.setTimeout(() => phaseRef.current === 'reading' && goto('playing'), READ_TIME_MS);
+              // Literacy is never timed: it waits for Go!.
+              if (!gateQuestion?.literacy) readTimer = window.setTimeout(() => phaseRef.current === 'reading' && goto('playing'), READ_TIME_MS);
             }
           }
           const key = near >= 0 ? `gate${near}` : trail >= 0 ? `gems${trail}` : '';
@@ -685,7 +687,7 @@ export function RunScreen({
     if (!reply) throw new Error('We couldn’t check that one. Try again, or skip it.');
     const q = ask?.question;
     const label = q?.choices && q.choiceLabels ? q.choiceLabels[q.choices.indexOf(reply.answer)] : String(reply.answer);
-    return { correct: reply.right, fact: `The answer was ${label}.`, boxBefore: 0, boxAfter: 0, answer: reply.answer, ...(reply.right ? { reward: ask?.kind === 'rescue' ? 'No time lost!' : `${ask?.off ?? '2 seconds'} off!` } : {}) };
+    return { ...endOf(reply), correct: reply.right, fact: q ? factOr(q, reply.answer, `The answer was ${label}.`) : `The answer was ${label}.`, boxBefore: 0, boxAfter: 0, answer: reply.answer, ...(reply.right ? { reward: ask?.kind === 'rescue' ? 'No time lost!' : `${ask?.off ?? '2 seconds'} off!` } : {}) };
   };
 
   const info = infoFor(course.def.id);

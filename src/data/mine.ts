@@ -7,6 +7,7 @@
  * them itself and keeps the time it works out. A dropped Wi-Fi connection just means the queue is sent later; sending a
  * run twice is safe (the seed saves once).
  */
+import type { LiteracyEnd } from '../../shared/literacy/show';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
 import { supabase } from '../lib/supabase';
 import { parseMathsSwitch, type MathsSwitch } from '../../shared/space/mathsSwitch';
@@ -114,6 +115,8 @@ export async function startRun(level: string, mode: FlightMode, maths: boolean):
 export interface MarkedByServer {
   correct: boolean;
   answer: number;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 /**
@@ -131,8 +134,8 @@ export async function answerQuestion(
   const response = await post({ action: 'answer', seed: started.seed, stamp: started.stamp, level, mode, slot, value, ms });
   if (!response?.ok) throw new FriendlyError('We couldn’t reach the school’s server. Check your Wi-Fi and try that one again.');
   try {
-    const body = (await response.json()) as { correct?: unknown; answer?: unknown };
-    if (typeof body.correct === 'boolean' && typeof body.answer === 'number') return { correct: body.correct, answer: body.answer };
+    const body = (await response.json()) as { correct?: unknown; answer?: unknown; end?: LiteracyEnd };
+    if (typeof body.correct === 'boolean' && typeof body.answer === 'number') return { correct: body.correct, answer: body.answer, ...(body.end ? { end: body.end } : {}) };
   } catch {
     // Falls through to the same message.
   }

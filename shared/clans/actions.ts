@@ -23,7 +23,9 @@
  * transaction. Raids never take anything from anyone.
  */
 import { DEFAULT_PRACTICAL_SETTINGS, type PracticalSettings } from '../maths/practical';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import type { LiteracyEnd } from '../literacy/show';
+import { otherSubject } from '../literacy/visit';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { cryAsked, factKey, replayFight, type CryAnswer, type CryMark, type RecordedRound } from './battleCry';
 import { CONFIG } from './config';
@@ -196,7 +198,8 @@ export type Result =
   /** The questions to show (never their answers). */
   | { type: 'ask'; for: AskFor; questions: PublicQuestion[] }
   /** `answer`: the right answer, to show when it was wrong. `given`: the answer that was marked (the first one sent). */
-  | { type: 'askCheck'; slot: number; correct: boolean; answer: number; given: number }
+  /** `end`: after a wrong literacy answer, the answer and why. */
+  | { type: 'askCheck'; slot: number; correct: boolean; answer: number; given: number; end?: LiteracyEnd }
   /** `discount`: the 10% question was answered right. `answer`: the right answer, to show when it was wrong. */
   | { type: 'buy'; discount: boolean; answer?: number }
   | { type: 'upgrade'; building: VillageBuilding; level: number }
@@ -206,7 +209,7 @@ export type Result =
   /** `resumed`: a fight was already open, so this is it again and no fight was used. */
   | { type: 'fightStart'; resumed: boolean }
   /** `answer`: the right answer, to show when it was wrong. `given`: the answer that was marked (the first one sent for this question). */
-  | { type: 'cryCheck'; round: number; correct: boolean; answer: number; given: number }
+  | { type: 'cryCheck'; round: number; correct: boolean; answer: number; given: number; end?: LiteracyEnd }
   /** `summary` is there when the round ended the fight and it has been paid. `monster`: a finished monster try (`first`: this season's first win). */
   | { type: 'fightRound'; round: number; over: boolean; summary: FightSummary | null; earned?: Earned; monster?: MonsterOutcome; raid?: RaidOutcome }
   /** `right`: the siege question's mark (null if there was none or it was skipped); `answer`: the right answer, to show. */
@@ -545,7 +548,9 @@ function applyInner(saved: ServerState | null, action: Action, ctx: Context, fla
       const waiting = state.ask;
       // A live duel asks one question a round: once its question is answered, the next ask is a new one (duelServer.ts).
       const spent = action.for === 'duel' && !!waiting?.marks?.[0];
-      if (waiting && waiting.for === action.for && !spent) return done(state, { type: 'ask', for: action.for, questions: waiting.questions.map((q, i) => publicQuestion(q, i)) }, rested || upgraded);
+      // Ones of the other subject are left, unless one has been answered: a new set would be a second go at it.
+      const left = !!waiting && !waiting.marks?.some(Boolean) && otherSubject(waiting.questions, !!ctx.maths.focus?.makePack);
+      if (waiting && waiting.for === action.for && !spent && !left) return done(state, { type: 'ask', for: action.for, questions: waiting.questions.map((q, i) => publicQuestion(q, i)) }, rested || upgraded);
       const no = (state.askNo ?? 0) + 1;
       const questions = makeRunQuestions(ctx.maths, ASK_COUNT[action.for], seededRandom(`clans:ask:${state.seed}:${no}`));
       if (questions.length === 0) return refuse('no-maths', "We couldn't get your maths questions just now.");
@@ -558,13 +563,13 @@ function applyInner(saved: ServerState | null, action: Action, ctx: Context, fla
       const marked = asked ? markQuestion(asked.questions[action.slot]) : null;
       if (!asked || !marked) return refuse('no-question', 'There is no question to answer.');
       const before = asked.marks?.[action.slot];
-      if (before) return done(state, { type: 'askCheck', slot: action.slot, correct: before.correct, answer: marked.answer, given: before.answer }, false);
+      if (before) return done(state, { type: 'askCheck', slot: action.slot, correct: before.correct, answer: marked.answer, given: before.answer, ...endIfWrong(asked.questions[action.slot], before.correct) }, false);
       const correct = sameAnswer(action.answer, marked.answer);
       const marks = asked.marks ?? [];
       while (marks.length < action.slot) marks.push(null);
       marks[action.slot] = { answer: action.answer, correct };
       asked.marks = marks;
-      return done(state, { type: 'askCheck', slot: action.slot, correct, answer: marked.answer, given: action.answer }, true, {
+      return done(state, { type: 'askCheck', slot: action.slot, correct, answer: marked.answer, given: action.answer, ...endIfWrong(asked.questions[action.slot], correct) }, true, {
         ladder: { once: `clans:ask:${state.seed}:${asked.no}:${action.slot}`, answers: [{ key: marked.key, correct, ms: action.ms, given: action.answer }] },
       });
     }
@@ -653,9 +658,11 @@ function applyInner(saved: ServerState | null, action: Action, ctx: Context, fla
       if (!clan.members.some((m) => !m.knockedOut)) return refuse('resting', 'Everyone is resting. They wake up tomorrow.');
       const seed = monsterSeed(state.seed, season, save.tries);
       // The siege's question: the ladder question kept by `ask` (none asked: no help from the maths).
+      // A literacy answer is a choice number: it isn't sent to be shown.
+      const literacy = !!state.ask?.questions[0]?.literacy;
       const asked = takeAnswers(state, 'siege', [action.siege], action.ms ?? 0);
       const mark = asked?.marks[0];
-      const marked = { right: asked ? mark?.correct === true : null, answer: mark ? mark.answer : null };
+      const marked = { right: asked ? mark?.correct === true : null, answer: mark && !literacy ? mark.answer : null };
       const arrows = save.supplies.arrows;
       const siege = playSiege(clan, arrows, marked.right, seed);
       const setup: MonsterSetup = {
@@ -740,11 +747,11 @@ function applyInner(saved: ServerState | null, action: Action, ctx: Context, fla
       const marked = markQuestion(open.questions[action.round - 1]);
       if (!marked) return refuse('no-question', 'There is no question to answer.');
       const before = open.marks[action.round - 1];
-      if (before) return done(state, { type: 'cryCheck', round: action.round, correct: before.correct, answer: marked.answer, given: before.answer }, false);
+      if (before) return done(state, { type: 'cryCheck', round: action.round, correct: before.correct, answer: marked.answer, given: before.answer, ...endIfWrong(open.questions[action.round - 1], before.correct) }, false);
       const correct = sameAnswer(action.answer, marked.answer);
       while (open.marks.length < action.round - 1) open.marks.push(null);
       open.marks[action.round - 1] = { answer: action.answer, correct };
-      return done(state, { type: 'cryCheck', round: action.round, correct, answer: marked.answer, given: action.answer }, true, {
+      return done(state, { type: 'cryCheck', round: action.round, correct, answer: marked.answer, given: action.answer, ...endIfWrong(open.questions[action.round - 1], correct) }, true, {
         ladder: { once: `clans:${open.seed}:${open.no}:${action.round}`, answers: [{ key: marked.key, correct, ms: action.ms, given: action.answer }] },
       });
     }

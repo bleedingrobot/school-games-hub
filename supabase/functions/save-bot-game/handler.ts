@@ -71,6 +71,8 @@ export interface Services {
   nonMathsGames?(player: string): Promise<boolean>;
   /** Signs some text with a key only the server has (an HMAC), as URL-safe base64. Null if there's no key. */
   stamp(text: string): Promise<string | null>;
+  /** Did the `literacy` function give this player this receipt (../_shared/literacyTokens.ts)? */
+  receiptGood?(player: string, receipt: unknown): Promise<boolean>;
   /** The time now, in seconds. */
   nowSeconds?(): number;
   /** Random hex for new seeds. */
@@ -219,7 +221,8 @@ async function saveSpaceGame(
   if (!report) return reply(400, { error: "That game couldn't be read." });
   const expected = await services.stamp(stampText(player, report.seed));
   const problem = seedProblem(report.seed, now(services)) ?? (expected && sameText(expected, report.stamp) ? null : 'bad stamp');
-  const judged = problem ? { ok: false as const, problem } : judgeSpaceGame(report);
+  const real = await Promise.all((report.answers ?? []).map((a) => a.receipt === undefined || (services.receiptGood?.(player, a.receipt) ?? false)));
+  const judged = problem || !real.every(Boolean) ? { ok: false as const, problem: problem ?? 'bad receipt' } : judgeSpaceGame(report);
   if (!judged.ok) {
     console.warn(`save-bot-game: refused a space game (${judged.problem})`);
     return reply(400, { error: "That game couldn't be checked." });

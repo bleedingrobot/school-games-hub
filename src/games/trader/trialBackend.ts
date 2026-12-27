@@ -128,6 +128,7 @@ const trialMateId = (i: number): string => `00000000-0000-4000-8000-${String(i +
       return true;
     },
     mathsContext: async () => context,
+    literacyOn: async () => !!context.focus?.makePack,
     seasonSystem: async () => structuredClone(data.waiting),
     chooseSeason: async () => {
       data.waiting = null;

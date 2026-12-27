@@ -11,6 +11,7 @@
  * other doors are shut (dead ends). The doors never change during a run. With maths off the gate shows an arrow and
  * the same kind of door is open (chosen from the seed), so a run without maths is just as quick.
  */
+import { publicQuestion, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import type { Course } from './course';
 
@@ -39,26 +40,15 @@ export function slotPlan(course: Course): SlotPlan {
   return { gates, pits, trails, rescues, pitStart: gates, gemStart: gates + pits, rescueStart: gates + pits + trails, total: gates + pits + trails + rescues };
 }
 
-/** What the browser is told about a question: never its answer. */
-export interface PublicQuestion {
-  slot: number;
-  parts: string[];
-  spoken: string;
-  choices?: number[];
-  choiceLabels?: string[];
-  input?: 'whole' | 'decimal';
-  maxLength?: number;
-}
+export { publicQuestion, type PublicQuestion };
 
-export function publicQuestion(q: Question, slot: number): PublicQuestion {
-  return {
-    slot,
-    parts: q.parts,
-    spoken: q.spoken,
-    ...(q.choices ? { choices: q.choices } : {}),
-    ...(q.choiceLabels ? { choiceLabels: q.choiceLabels } : {}),
-    ...(q.input ? { input: q.input } : {}),
-    ...(q.maxLength ? { maxLength: q.maxLength } : {}),
+/** How many answers are signed at a slot (tunnels, or a trail's gems), 0 for a question in a box: what `makeRunQuestions` needs for literacy. */
+export function signsAt(course: Course): (slot: number) => number {
+  const plan = slotPlan(course);
+  return (slot) => {
+    if (slot < plan.gates) return course.gates[slot].tunnels.length;
+    const trail = course.gems[slot - plan.gemStart];
+    return trail ? Math.max(...trail.groups.map((g) => g.spots.length)) : 0;
   };
 }
 

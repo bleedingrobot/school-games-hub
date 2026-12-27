@@ -124,7 +124,8 @@ export function memoryServices(db: MemoryDb, options: MemoryOptions = {}): Servi
       return ok(answers.length);
     },
     // The trial and the tests have no maths records: the banker asks from the start of the times tables.
-    mathsContext: async () => ok(copy(db.maths ?? { facts: [], settings: {} })),
+    // Not copied: a literacy focus holds its pack maker. PREVIEW_LITERACY=1 swaps the focus.
+    mathsContext: async () => ok(db.maths ?? { facts: [], settings: {}, focus: null as unknown as undefined }),
     recordRefusal: async (_player, reason, action) => {
       db.refusals.push({ reason, action });
       return ok(null);

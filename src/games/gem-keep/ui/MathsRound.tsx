@@ -5,7 +5,9 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Question, QuestionContext, SkillPack } from '../../../../shared/maths/skillPack';
+import { asksOf, markAnswer } from '../../../literacy/asks';
 import { QuestionModal, type MarkedAnswer } from '../../../maths/QuestionModal';
+import { TEXT } from '../strings';
 
 export interface RoundResult {
   asked: number;
@@ -41,10 +43,22 @@ export function MathsRound({
   const [question, setQuestion] = useState<Question | null>(() => pack.nextQuestion(ctx));
   const [tally, setTally] = useState<RoundResult>({ asked: 0, right: 0, missed: [] });
 
+  const [stuck, setStuck] = useState(false);
+
+  // A literacy question still on its way: wait for it.
+  const asks = asksOf(pack);
+  const fetchNext = useCallback(() => {
+    setStuck(false);
+    asks?.ready().then(() => setQuestion(asks.nextQuestion()), () => setStuck(true));
+  }, [asks]);
+  useEffect(() => {
+    if (!question) fetchNext();
+  }, [question, fetchNext]);
+
   // No question possible (every table switched off): never block the game.
   useEffect(() => {
-    if (!question) onFinish({ asked: count, right: count, missed: [] });
-  }, [question, count, onFinish]);
+    if (!question && !asks) onFinish({ asked: count, right: count, missed: [] });
+  }, [question, count, onFinish, asks]);
 
   const done = useCallback(
     (result: MarkedAnswer) => {
@@ -60,15 +74,27 @@ export function MathsRound({
     [tally, count, onFinish, pack, ctx],
   );
 
-  if (!question) return null;
+  if (!question) {
+    if (!stuck) return null;
+    return (
+      <div className="gk-tale-shelf" role="alertdialog" aria-modal="true" aria-label={title}>
+        <div className="gk-tale-shelf__box">
+          <p>{TEXT.noQuestion}</p>
+          <button type="button" className="button button--primary" autoFocus onClick={fetchNext}>{TEXT.tryAgain}</button>{' '}
+          <button type="button" className="button button--light" onClick={() => (onClose ?? onFinish)(tally)}>{TEXT.goOn}</button>
+        </div>
+      </div>
+    );
+  }
   return (
     <QuestionModal
       question={question}
       title={title}
       note={note?.(tally.asked, tally.right)}
       onSubmit={(answer, ms) => {
-        const result: MarkedAnswer = pack.recordAnswer(question, answer, ms);
-        return { ...result, reward: onMarked?.(result) };
+        const rewarded = (result: MarkedAnswer): MarkedAnswer => ({ ...result, reward: onMarked?.(result) });
+        const marked = markAnswer(pack, question, answer, ms);
+        return 'then' in marked ? marked.then(rewarded) : rewarded(marked);
       }}
       onDone={done}
       onClose={onClose && (() => onClose(tally))}

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { botRun } from '../../../shared/marble/bot';
 import { courseById } from '../../../shared/marble/courses';
 import { encodeInputs } from '../../../shared/marble/inputs';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { doorsForSeed } from '../../../shared/marble/maths';
 import { marbleStampText } from '../../../shared/marble/save';
 import type { Question } from '../../../shared/maths/skillPack';
@@ -165,7 +166,7 @@ describe('maths: marking and saving', () => {
     return { ...m, body, stored, slot, base, right: stored.questions[slot].answer };
   }
 
-  it('marks a pit-stop answer right or wrong once only, and refuses other students, bad stamps and questions that are not pit stops', async () => {
+  it('marks a pit-stop answer right or wrong once only, and refuses other students, bad stamps and questions that are not pit stops; literacy ones too', async () => {
     const { s, recorded, base, right } = await started();
     const wrong = await send(s, { ...base, answer: right + 1, ms: 900 });
     expect(wrong.body).toEqual({ right: false, answer: right });
@@ -185,6 +186,26 @@ describe('maths: marking and saving', () => {
     expect((await send(f.s, { ...f.base, slot: 99, answer: f.right })).status).toBe(400);
     expect((await send(f.s, { ...f.base, answer: 'seven' })).status).toBe(400);
     expect(f.recorded).toHaveLength(0);
+
+    // The same for a player on Literacy.
+    {
+      const m = mathsServices({ mathsContext: async () => ({ facts: [], focus: literacyFocus(), settings: {} }) });
+      const { body } = await start(m.s, true);
+      expect(body.pits[0].literacy).toBeDefined();
+      expect(JSON.stringify(body)).not.toMatch(/"end"|"answer"|lit:/);
+      const signs = [...body.gates, ...body.gems.flatMap((t: { question: unknown; groups: { labels: string[] }[] }) => t.groups.map((g) => ({ question: t.question, labels: g.labels })))];
+      for (const sign of signs) {
+        expect(sign.question.parts[0]).toContain('__');
+        for (const label of sign.labels) expect(label).toMatch(/^[a-z’-]{1,5}$/i);
+      }
+      const slot = body.pits[0].slot as number;
+      const q = m.runs.get(body.seed)!.questions[slot];
+      const base = { action: 'answer', course: COURSE, mode: 'up', seed: body.seed, stamp: body.stamp, slot };
+      expect((await send(m.s, { ...base, answer: q.answer === 0 ? 1 : 0 })).body).toMatchObject({ right: false, end: q.end });
+      m.runs.get(body.seed)!.answered = {};
+      expect((await send(m.s, { ...base, answer: q.answer })).body).toEqual({ right: true, answer: q.answer });
+      expect(m.recorded.at(-1)!.answers[0]).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
+    }
   });
 
   it('never sends an answer to the browser, puts the right answer under the open door, and has no maths when the teacher has it off', async () => {

@@ -3,6 +3,7 @@ import { markQuestion, seededRandom, type MathsContext } from '../../../shared/m
 import { memoryServices, type MemoryOptions } from '../../../shared/decree/memoryServices';
 import { DECK, type PublicReign } from '../../../shared/decree/server';
 import { isRiddleTurn, nextCard, play, type Move, type Reign } from '../../../shared/decree/engine';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { makeHandler } from './handler';
 
 // Royal Decree's server tests (docs/TESTING.md: these are the fairness ones).
@@ -93,4 +94,20 @@ it('keeps a saved year once, refuses moves that do not fit, and gives points whe
   }
   expect(log.points).toEqual([{ player: 'pupil-a', points: stored().points, once: `decree:${reign.id}` }]);
   expect(stored().points).toBeGreaterThan(0);
+});
+
+it('asks a literacy player literacy riddles, says why after a wrong one and records them, and swaps the rest on a switch to maths', async () => {
+  let literacy = true;
+  const { send, log, rightAnswer } = setup({ maths: () => ({ facts: [], ...(literacy ? { focus: literacyFocus() } : {}), settings: {} }) });
+  const { reign } = (await send('pupil-a', { action: 'start', look: 'ruler-girl-1' })).body;
+  expect(reign.questions[0].literacy).toBeDefined();
+  expect(JSON.stringify(reign.questions)).not.toMatch(/"end"|"answer"|lit:/);
+  const at = { action: 'answer', reign: reign.id };
+  expect((await send('pupil-a', { ...at, slot: 0, value: (rightAnswer(0) + 1) % 2 })).body).toMatchObject({ right: false, end: { why: expect.any(String) } });
+  expect((await send('pupil-a', { ...at, slot: 1, value: rightAnswer(1) })).body).not.toHaveProperty('end');
+  expect(log.answers[1].answers[0]).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
+  literacy = false;
+  const after = (await send('pupil-a', { action: 'load' })).body.reign.questions;
+  expect(after.map((q: { literacy?: object }) => !!q.literacy)).toEqual(after.map((_: object, slot: number) => slot < 2));
+  expect((await send('pupil-a', { action: 'load' })).body.reign.questions).toEqual(after);
 });

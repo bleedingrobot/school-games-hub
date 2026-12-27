@@ -46,6 +46,7 @@ import { GIANTS, giantById, giantFoe } from '../quests/giants';
 import { cometFoe, cometToday } from '../world/comet';
 import { nzDay } from '../world/battleCap';
 import { checkQuest, CRAFTED_ITEMS, questShape } from './checkQuest';
+import { receiptId } from '../../literacy/ask';
 import { markQuestion, packOfReport, quickMsOfReport, type QuestionReport } from './verify';
 
 // ------------------------------------------------------------------ what is sent
@@ -543,6 +544,7 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
   let windowStart = 0;
   let lastAt = prev ? before.at - 10_000 : nowMs - LIMITS.oldestMs;
   const ats: number[] = [];
+  const receiptsUsed = new Set<string>();
   for (const { q, correct } of timeline) {
     if (!isInt(q.at, 0, 1e14) || q.at < nowMs - LIMITS.oldestMs || q.at > item.at + 30_000) return fail('answer-time');
     if (q.at < lastAt + q.ms - LIMITS.answerSlackMs) return fail('answer-time');
@@ -550,6 +552,12 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
     ats.push(q.at);
     while (ats[ats.length - 1] - ats[windowStart] >= 60_000) windowStart += 1;
     if (ats.length - windowStart > LIMITS.answersPerMinute) return fail('answer-pace');
+    if (q.topic === 'literacy') {
+      // Saved when it was marked. One answer counts for one question.
+      if (receiptsUsed.has(receiptId(q.receipt))) return fail('question-receipt');
+      receiptsUsed.add(receiptId(q.receipt));
+      continue;
+    }
     (answers[packOfReport(q)] ??= []).push({ key: q.key, correct, ms: q.ms, at: q.at, ...(correct ? {} : { given: q.given }) });
   }
 

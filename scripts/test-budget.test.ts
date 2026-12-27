@@ -47,7 +47,7 @@ const BUDGET: Record<string, number> = {
   'chess+checkers': 16,
   maths: 35, // 33 plus 1 for skipped skills on the skill map and 1 for the skipped-skill quick check (29 Nov 2026); before that 27, plus 1 for Help me cards and 1 for question pictures on every ladder question (26 Nov 2026), plus 2 for the Year 7-8 notation and question pictures, plus 2 for the Year 7-8 skills and the Stop at Year 6 switch (24 Nov 2026)
   'src/pages': 29, // 25, plus 4 for the profile page (docs/TESTING.md, 12 Nov 2026)
-  literacy: 9, // 8, plus 1 for a teacher's literacy focus (27 Dec 2026)
+  literacy: 10, // 8, plus 1 for a teacher's literacy focus and 1 for the server function that asks for the browser's games (27 Dec 2026)
   'src/teacher': 30, // 25, plus 1 for literacy on the class screens (27 Dec 2026), plus 1 for the question feedback tweak list (26 Nov 2026), plus 1 for the Help me panel (26 Nov 2026), plus 1 for the basic facts check panel (15 Nov 2026), plus 1 for the Year 7-8 Taught switches (25 Nov 2026)
   'src/data': 21, // +1 for the junior games' one class call (30 Nov 2026)
   'src/App': 6,

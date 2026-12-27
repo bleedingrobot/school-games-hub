@@ -14,6 +14,7 @@
 import { makeHandler, type ArmoryState, type Services, type StoredFight, type StoredRound } from '../../../supabase/functions/archery/handler';
 import { HERE_FOR_MS } from '../../../shared/archery/config';
 import { duelOpen, type DuelRow, type HereReply } from '../../../shared/archery/duel';
+import { PREVIEW_MATHS } from '../../../shared/archery/memoryServices';
 import type { MathsContext } from '../../../shared/archery/speed';
 import { START_COINS } from '../../../shared/archery/shop';
 import type { StatsAdd } from '../../../shared/archery/stats';
@@ -145,7 +146,7 @@ export function trialServices(opts: TrialOptions = {}) {
   const services: Services = {
     userIdFor: async (token) => (token ? token : null),
     settings: async (player) => ({ on: on(player), duels: opts.duels ? opts.duels(player) : true }),
-    mathsContext: async () => opts.maths ?? { facts: [], settings: {} },
+    mathsContext: async () => opts.maths ?? PREVIEW_MATHS,
     now,
     randomHex: (bytes) => Array.from({ length: bytes }, () => Math.floor(random() * 256).toString(16).padStart(2, '0')).join(''),
     async state(player) {

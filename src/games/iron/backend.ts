@@ -8,6 +8,7 @@ import type { ArenaMode } from '../../../shared/iron/arena';
 import type { ArmReport, IronSave, QueuedAnswer } from '../../../shared/iron/game';
 import type { ArmKind } from '../../../shared/iron/items';
 import type { RaceMode, RaceSetup } from '../../../shared/iron/race';
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { Ghost } from '../../../supabase/functions/iron/handler';
 import type { LiveReport } from './liveSession';
@@ -47,6 +48,8 @@ export interface AnswerReply {
   quick: boolean;
   answer: number;
   kind: ArmKind;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface FinishReply {

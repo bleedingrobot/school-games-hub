@@ -12,6 +12,7 @@ import type { GameEngine } from '../../src/games/gem-keep/engine/GameEngine';
 import { DEFAULT_SETTINGS, type GemKeepSettings } from '../../src/games/gem-keep/settings';
 import { GemKeepCampaign } from '../../src/games/gem-keep/ui/GemKeepCampaign';
 import { SoundProvider } from '../../src/sound';
+import { literacyHere } from '../literacy/askHere';
 import '../../src/styles.css';
 import '../space/preview.css';
 import { MathsPractice } from './MathsPractice';
@@ -22,6 +23,9 @@ declare global {
     gemKeep?: { engine: GameEngine; spawnEnemy: typeof spawnEnemy };
   }
 }
+
+// ?literacy asks from the literacy ladder, as after picking Literacy on the hub.
+const literacy = literacyHere();
 
 const expose = (engine: GameEngine) => (window.gemKeep = { engine, spawnEnemy });
 
@@ -72,7 +76,7 @@ function Preview() {
         {tab === 'game' ? (
           <>
             <SettingsBar settings={settings} onChange={setSettings} />
-            <GemKeepCampaign key={JSON.stringify(settings)} settings={settings} onEngine={expose} />
+            <GemKeepCampaign key={JSON.stringify(settings)} settings={settings} literacy={literacy} onEngine={expose} />
           </>
         ) : (
           <MathsPractice />

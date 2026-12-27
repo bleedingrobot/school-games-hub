@@ -24,8 +24,9 @@
  * the replay's. Progress is saved only if nothing else saved it in between (a version number), so two tabs can't both
  * spend the same coins.
  */
+import { otherSubject } from '../literacy/visit';
 import type { FactAnswer } from '../maths/leitner';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { BOOST_IDS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, SLOTS, isAsteroid, isBed, isBoss, isCavern, isLevel, isRare, questionCap, type BoostId, type GemId, type Slot } from './config';
 import { playLevel, type LevelResult } from './engine';
@@ -172,6 +173,12 @@ async function treatQuestions(services: DiamondServices, player: string, seed: n
   return questions.length ? questions : null;
 }
 
+/** Are these kept questions of the other subject from the one picked now? False if that can't be read: they stay. */
+async function changedSubject(services: DiamondServices, player: string, kept: Question[]): Promise<boolean> {
+  const context = await services.mathsContext(player);
+  return !!context && otherSubject(kept, !!context.focus?.makePack);
+}
+
 /** Could this level be a Treat Time (only then is the save read on an answer)? */
 const maybeTreat = (lvl: StoredLevel) => lvl.level === TREAT_LEVEL && !lvl.starter && lvl.boosts.length === 0 && lvl.questions.length <= TREAT_QUESTIONS;
 
@@ -262,6 +269,7 @@ async function handle(services: DiamondServices, player: string, body: Record<st
     const claimed = await services.answer(player, seed, slot as number, right);
     if (claimed === 'busy') return busy();
     if (!claimed) return no(400, 'You’ve already answered that one.', { code: 'answered' });
+    const end = endIfWrong(lvl.questions[slot as number], right);
     const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) && body.ms >= 0 ? Math.min(body.ms, MAX_ANSWER_MS) : MAX_ANSWER_MS;
     try {
       await services.recordAnswers(player, `diamond:${seed}:${slot}`, [{ key: marked.key, correct: right, ms: Math.round(ms), at: services.now(), ...(right ? {} : { given: value }) }]);
@@ -279,11 +287,11 @@ async function handle(services: DiamondServices, player: string, body: Record<st
         if (kept === 'busy') return busy();
         if (kept) {
           await services.progressChanged(player);
-          return ok({ correct: right, answer: marked.answer, xp: fed.xp, player: fed.player });
+          return ok({ correct: right, answer: marked.answer, xp: fed.xp, player: fed.player, ...end });
         }
       }
     }
-    return ok({ correct: right, answer: marked.answer });
+    return ok({ correct: right, answer: marked.answer, ...end });
   }
 
   if (body.action === 'levelEnd') {
@@ -422,7 +430,20 @@ async function handle(services: DiamondServices, player: string, body: Record<st
         if (s === 'busy') return busy();
         // A round left open (the pop-up closed, or the page reloaded) carries on, free.
         const open = openRound(s.player, piece);
-        if (open?.questions) return ok({ questions: open.questions.map((q, i) => publicQuestion(q, i)), marks: open.marks, player: s.player });
+        if (open?.questions) {
+          // Not one answered yet and of the other subject: fresh questions, in the round already paid for.
+          if (open.marks.every((m) => m === null) && (await changedSubject(services, player, open.questions))) {
+            const context = await services.mathsContext(player);
+            if (!context) return busy();
+            const questions = makeRunQuestions(context, POLISH_QUESTIONS, seededRandom(`diamond-polish-${open.id}`));
+            const next = { ...s.player, polish: { ...open, questions, marks: questions.map(() => null) } };
+            const kept = await services.save(player, s.version, next);
+            if (kept === 'busy') return busy();
+            if (!kept) continue;
+            return ok({ questions: questions.map((q, i) => publicQuestion(q, i)), marks: next.polish.marks, player: next });
+          }
+          return ok({ questions: open.questions.map((q, i) => publicQuestion(q, i)), marks: open.marks, player: s.player });
+        }
         const cost = polishCost(s.player, piece);
         if (cost === null) return no(400, s.player.lifetime.jewels?.[piece] ? 'That piece already has every sparkle.' : 'You haven’t made that piece yet.', { code: 'polished' });
         if (cost > s.player.coins) return no(400, `A polish costs ${cost} coins.`, { code: 'coins' });
@@ -459,7 +480,7 @@ async function handle(services: DiamondServices, player: string, body: Record<st
           // The maths records are a bonus: the polish goes on without them.
         }
         await services.progressChanged(player);
-        return ok({ correct: right, answer: marked.answer, sparkles: next.lifetime.jewels![piece]!.sparkles, player: next });
+        return ok({ correct: right, answer: marked.answer, sparkles: next.lifetime.jewels![piece]!.sparkles, player: next, ...endIfWrong(round.questions[slot as number], right) });
       }
     }
     return busy();
@@ -489,19 +510,21 @@ async function handle(services: DiamondServices, player: string, body: Record<st
       if (s === 'busy') return busy();
       if (!activePet(s.player)) return no(400, 'Hatch a pet first.');
       const today = nzDate(now());
-      if (s.player.treatDate === today) {
+      const again = s.player.treatDate === today;
+      if (again) {
         // Today's Treat Time, if some of it is still to answer (the pupil left and came back).
         const open = s.player.treatSeed !== undefined ? await services.level(player, s.player.treatSeed) : null;
         if (open === 'busy') return busy();
-        if (open && open.open && open.marks.some((m) => m === null)) {
+        if (!open || !open.open || open.marks.every((m) => m !== null)) return no(409, 'Treat Time is done for today. Come back tomorrow!', { code: 'done' });
+        // Not one answered yet and of the other subject: fresh ones below (the day's treat is already counted).
+        if (open.marks.some((m) => m !== null) || !(await changedSubject(services, player, open.questions))) {
           return ok({ seed: open.seed, questions: open.questions.map((q, slot) => publicQuestion(q, slot)), marks: open.marks, player: s.player });
         }
-        return no(409, 'Treat Time is done for today. Come back tomorrow!', { code: 'done' });
       }
       const seed = Math.floor(services.random() * 2 ** 32);
       const questions = await treatQuestions(services, player, seed);
       if (!questions) return busy();
-      const next = startTreat(s.player, today, seed);
+      const next = again ? { ...s.player, treatSeed: seed } : startTreat(s.player, today, seed);
       const kept = await services.start(player, s.version, next, { seed, level: TREAT_LEVEL, boosts: [], starter: false, questions });
       if (kept === 'busy') return busy();
       if (kept) {

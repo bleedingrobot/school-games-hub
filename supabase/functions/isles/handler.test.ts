@@ -5,6 +5,7 @@ import { memoryServices, type MemoryOptions } from '../../../shared/isles/memory
 import { RACE_LEGS } from '../../../shared/isles/config';
 import { islandWorth } from '../../../shared/isles/engine';
 import { RACE_STOPS, runRace } from '../../../shared/isles/race';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { makeHandler } from './handler';
 
 // Sky Isles' server tests (docs/ISLES-PLAN.md, section 9: tests 1, 2 and 3 of the game's 8).
@@ -29,7 +30,7 @@ function setup(over: MemoryOptions = {}) {
   return { send, log, services, rightAnswer, tick: (ms: number) => (clock += ms) };
 }
 
-it('marks the turn question itself, once, and only your own (test 1)', async () => {
+it('marks the turn question itself, once, and only your own; literacy ones too', async () => {
   const { send, log, rightAnswer } = setup();
   expect((await send(null, { action: 'load' })).status).toBe(401);
   const { question } = (await send('pupil-a', { action: 'load' })).body;
@@ -49,6 +50,19 @@ it('marks the turn question itself, once, and only your own (test 1)', async () 
   // With the teacher's switch off, nothing happens.
   const off = setup({ settings: () => ({ enabled: false, races: true }) });
   expect((await off.send('pupil-a', { action: 'load' })).body).toMatchObject({ code: 'game-off' });
+
+  // The same for a player on Literacy.
+  {
+    const { send, log, rightAnswer } = setup({ maths: () => ({ facts: [], focus: literacyFocus(), settings: {} }) });
+    const { question } = (await send('pupil-a', { action: 'load' })).body;
+    expect(question.literacy).toBeDefined();
+    expect(JSON.stringify(question)).not.toMatch(/"end"|"answer"|lit:/);
+    const wrong = await send('pupil-a', { action: 'answer', set: question.set, slot: 0, value: (rightAnswer(question.set) + 1) % 2 });
+    expect(wrong.body).toMatchObject({ right: false, end: { why: expect.any(String) } });
+    const other = (await send('pupil-b', { action: 'load' })).body.question;
+    expect((await send('pupil-b', { action: 'answer', set: other.set, slot: 0, value: rightAnswer(other.set) })).body).not.toHaveProperty('end');
+    expect(log.answers[1].answers[0]).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
+  }
 });
 
 it('plays each turn once, six a day, and refuses an impossible spend (test 2)', async () => {

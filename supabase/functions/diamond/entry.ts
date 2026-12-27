@@ -1,11 +1,10 @@
 // Connects the diamond handler to Supabase. Edit handler.ts (or shared/diamond/server.ts) for the logic, then run
 // `npm run build:functions -- diamond` to rebuild index.ts, the single file that actually gets deployed.
 import { turnDay } from '../../../shared/unlimited';
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import { unplayed, type OpenLevel, type Saved } from '../../../shared/diamond/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { settingsReader } from '../_shared/settingsOf';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -41,24 +40,9 @@ Deno.serve(
       const { data, error } = await admin.rpc('year_level_of', { player });
       return !error && typeof data === 'number' ? data : null;
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`diamond: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      } as MathsContext;
+    async mathsContext(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async load(player) {
       const saved = await call<Saved | null>('diamond_load', { player });

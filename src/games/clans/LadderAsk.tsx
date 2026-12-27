@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { Action, AskFor } from '../../../shared/clans/actions';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import type { ServerReply } from './remote';
 
 /** Sends an action and gives back the server's answer (ClanQuest's `ask`). Missing in Practice (no server). */
 export type Asker = (action: Action) => Promise<ServerReply>;
 
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 /**
  * Ladder questions from the child's own maths for the shop discount, the quest or the siege. The server makes them (`ask`)
@@ -58,7 +58,7 @@ export function LadderAsk({ kind, title, note, ask, onDone, onSkip }: { kind: As
     if (!reply.ok || reply.result.type !== 'askCheck') throw new Error(reply.ok ? 'We couldn’t check that one. Try again.' : reply.say);
     const r = reply.result;
     const label = q.choices && q.choiceLabels ? q.choiceLabels[q.choices.indexOf(r.answer)] ?? String(r.answer) : String(r.answer);
-    return { correct: r.correct, fact: `The answer was ${label}.`, boxBefore: 0, boxAfter: 0, answer: r.answer };
+    return { ...endOf(r), correct: r.correct, fact: factOr(q, r.answer, `The answer was ${label}.`), boxBefore: 0, boxAfter: 0, answer: r.answer };
   };
   const next = (result: MarkedAnswer) => {
     const now = [...right, result.correct];

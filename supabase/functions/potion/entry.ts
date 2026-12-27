@@ -1,17 +1,18 @@
 // Connects the potion (Potion Shop) handler to Supabase. Edit handler.ts (or shared/potion/handle.ts) for the logic, then
 // run `npm run build:functions -- potion` to rebuild index.ts, the single file that actually gets deployed.
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import { parseSaved, toRow } from '../../../shared/potion/handle';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
-import { admin } from '../_shared/admin';
+import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
+
+const call = rpcCaller('potion');
 
 Deno.serve(
   makeHandler({
@@ -45,24 +46,9 @@ Deno.serve(
       }
       return data === true;
     },
-    async maths(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`potion: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async maths(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async recordAnswers(player, once, answers) {
       try {

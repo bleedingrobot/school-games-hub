@@ -3,7 +3,6 @@
  * kept in this browser. The maths is a fixed pretend pupil, so nothing is ever sent anywhere. The live game never uses
  * this. `daysAhead` moves the clock on, so the preview can skip to a later day.
  */
-import { AUTO_FOCUS } from '../../../shared/maths/focus';
 import type { DecorationId, PlotOrEmpty } from '../../../shared/isles/config';
 import { newIsland, placeCount, type Island } from '../../../shared/isles/engine';
 import { memoryServices, type MemoryData } from '../../../shared/isles/memoryServices';
@@ -104,8 +103,6 @@ export function createTrialBackend(name = 'preview', options: { save?: boolean; 
   pretendClass(data, nzDay(now()));
   const services = memoryServices({
     data,
-    // A pretend pupil on auto, starting on the ladder's first skills, with typed answers.
-    maths: () => ({ facts: [], settings: { enabledTables: [2, 3, 4, 5, 10], division: false, multipleChoice: false }, focus: AUTO_FOCUS }),
     random: options.random,
     now,
     changed: (data) => {

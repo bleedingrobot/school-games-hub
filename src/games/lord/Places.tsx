@@ -7,6 +7,7 @@ import {
 } from '../../../shared/lord/engine';
 import { INTEREST_EVERY, NUMBER_GUESS_TRIES, interestDue } from '../../../shared/lord/maths';
 import { QuestionModal } from '../../maths/QuestionModal';
+import { endOf, factOr } from '../../maths/shownQuestion';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { LordAction, LordReply, LordState, Stats } from '../../../shared/lord/server';
 import type { Hero, HeroClass } from '../../../shared/lord/types';
@@ -325,8 +326,8 @@ export function Bank({ hero, state, act, say, note, back, busy }: PlaceProps) {
             const r = reply?.result as { interest: number; right: boolean; answer: number } | undefined;
             if (!r) return { correct: false, boxBefore: 0, boxAfter: 0, fact: '' };
             outcome.current = { ...r, bank };
-            const fact = question.shown.parts.join(' ').replace('?', String(r.answer));
-            return { correct: r.right, boxBefore: 0, boxAfter: 0, fact, answer: r.answer, reward: r.right ? `+${r.interest} gold` : undefined };
+            const fact = factOr(question.shown, r.answer, question.shown.parts.join(' ').replace('?', String(r.answer)));
+            return { ...endOf(r), correct: r.right, boxBefore: 0, boxAfter: 0, fact, answer: r.answer, reward: r.right ? `+${r.interest} gold` : undefined };
           }}
           onDone={answered}
         />

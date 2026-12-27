@@ -13,7 +13,7 @@
  * seed's, and a year is turned once (sent twice, the second gets the reign as it now is).
  */
 import type { FactAnswer } from '../maths/leitner';
-import { makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { COUNCIL_SIZE, POINT_REIGNS_PER_DAY } from './config';
 import { pointsFor, problemWith, PROBLEM_TEXT, ratingOf, readDecisions, turnYear, type City, type RatingId } from './engine';
@@ -125,7 +125,7 @@ export async function handleKingdom(services: KingdomServices, player: string, b
     } catch {
       // The maths records are a bonus: the game goes on without them.
     }
-    return ok({ right, answer: marked.answer, adviser: council.advisers[slot as number] });
+    return ok({ right, answer: marked.answer, adviser: council.advisers[slot as number], ...endIfWrong(q, right) });
   }
 
   // decide

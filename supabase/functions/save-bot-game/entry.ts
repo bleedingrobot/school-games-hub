@@ -4,6 +4,7 @@ import { userIdFromToken } from '../_shared/signIn';
 import { makePlaceSyncer } from '../../../shared/maths/syncPlace';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { recordPackAnswers } from '../_shared/recordAnswers';
+import { receipts } from '../_shared/literacyTokens';
 import { stamper } from '../_shared/stamp';
 import { handleSaveBotGame } from './handler';
 import { admin, serverKey } from '../_shared/admin';
@@ -82,5 +83,6 @@ Deno.serve((request) =>
     },
     // One key for all the seeded games; the stamped text says which game (and student) it's for.
     stamp: stamper(key, 'space-seed'),
+    receiptGood: receipts(key).good,
   }),
 );

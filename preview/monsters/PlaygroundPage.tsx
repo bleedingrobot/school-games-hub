@@ -9,6 +9,12 @@ import { FAMILIES, speciesOf } from '../../shared/monsters/monsterBook';
 import { expForLevel, makeMonster, maxHpOf, type Monster } from '../../shared/monsters/rules';
 import { TYPE_LABEL, TYPES, type TypeId } from '../../shared/monsters/types';
 import { BattleScreen, type BattleResult } from '../../src/games/monsters/BattleScreen';
+import { literacyHere } from '../literacy/askHere';
+
+// ?literacy asks from the literacy ladder, as after picking Literacy on the hub.
+const asks = literacyHere();
+const ladder = asks && { pack: asks };
+
 import { MonsterArt } from '../../src/games/monsters/art/MonsterArt';
 import { nameOf } from '../../src/games/monsters/text';
 
@@ -118,7 +124,7 @@ export function PlaygroundPage({ onBattling }: { onBattling?: (on: boolean) => v
         <h1 className="sr-only">Maths Monsters battle</h1>
         <button type="button" className="pg-leave" onClick={() => { setSetup(null); setResult(null); }}>← Leave the battle</button>
         {/* Sample prizes, so the Victory page shows how loot looks (the real game works them out from the map). */}
-        <BattleScreen key={round} setup={setup} onFinish={setResult} prizeFor={() => ["You collected 2 shells and 1 leaf.", "Quest complete: Lost Shells!"]} />
+        <BattleScreen key={round} setup={setup} ladder={ladder} onFinish={setResult} prizeFor={() => ["You collected 2 shells and 1 leaf.", "Quest complete: Lost Shells!"]} />
       </div>
     );
   }

@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh decree, then scripts/scratch-test.sh decree supabase/tests/database/decree.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -64,6 +64,13 @@ select ok(public.decree_answer(pg_temp.id('0a'), (select id from r1), 0, 56, tru
 select ok(not public.decree_answer(pg_temp.id('0a'), (select id from r1), 0, 56, true), '... once (sent twice, counted once)');
 select ok(not public.decree_answer(pg_temp.id('0a'), (select id from r1), 3, 1, true), 'a riddle that does not exist cannot be answered');
 select ok(not public.decree_answer(pg_temp.id('0b'), (select id from r1), 1, 12, true), 'another pupil cannot answer it');
+
+-- A change between Maths and Literacy: the riddles still to come are swapped, the answered one stays.
+select is(public.decree_ask_again(pg_temp.id('0a'), (select id from r1), '[{"new":0},{"new":1},{"new":2}]'),
+  jsonb_build_array(pg_temp.questions() -> 0) || '[{"new":1},{"new":2}]', 'the riddles to come are swapped');
+select is(public.decree_ask_again(pg_temp.id('0b'), (select id from r1), '[{"new":0},{"new":1},{"new":2}]'), null, 'never another pupil''s');
+select is(public.decree_ask_again(pg_temp.id('0a'), (select id from r1), '[{"new":0}]'), null, 'only the same number of riddles');
+select ok(not has_function_privilege('authenticated', 'public.decree_ask_again(uuid, bigint, jsonb)', 'execute'), 'pupils cannot swap riddles');
 
 -- Saving: once, from the right turn.
 select ok(public.decree_save(pg_temp.id('0a'), (select id from r1), 0, pg_temp.reign(4, 'playing', null, array['baker', 'knight']), '["yes","no","riddle","yes"]', 0),

@@ -35,6 +35,23 @@ One of everything. Only each student's literacy level and results stay apart fro
 
 7. **Century Club** asks literacy too, in the same daily 100 (docs/plans/ladder-100/PLAN.md, "Literacy").
 
+## Seventeen more games (27 Dec 2026)
+
+James: "Do all the race, build and action puzzle games, also drain maybe, gem keep, mags monsters."
+
+- **Asked by their own server** (`subjectContext`, as in stage 2): Circuit Racer, Iron Thunder, Marble Rush, Mine Runner, Kingdom Keeper, Potion Shop,
+  Sky Isles, Star Trader, Archery, Clan Quest, Diamond Drop, Goblin Storm, Royal Decree, Dragon Maths, and Wormholes & Black Holes against friends
+  (`space-game`). Signs in the world (Circuit's gates, Marble's tunnels, Trader's junk gates) take a short word with a gap, 3 choices at most.
+  Nothing is timed under Literacy, and a right answer earns what a quick one does.
+- **Asked in the browser** (Gem Keep, Maths Monsters, Wormholes on one device): the question bank never goes there, so they fetch questions from the
+  `literacy` function. It keeps nothing: each question carries its answer sealed (`supabase/functions/_shared/literacyTokens.ts`), an answer is
+  marked and saved there once, and the reply has a receipt that Monsters' and Wormholes' checked saves send in place of the maths. The browser's side
+  is `src/literacy/asks.ts` (`LiteracyAsks`, a pack like the maths ones). With no internet they say so and let the player try again.
+- **Changing subject part way**: unanswered questions change to the subject picked now. Star Trader keeps a second list for the day; Royal Decree swaps the
+  riddles still to come (`decree_ask_again`). A Kingdom year, an Isles turn and a clan fight already open finish on their old subject.
+- To try one: `PREVIEW=<id> PREVIEW_LITERACY=1 npx vite --config vite.game-preview.config.ts`; Star Trader, Gem Keep, Monsters and Wormholes use `?literacy`.
+  Clan Quest has no trial copy that asks questions.
+
 ## Groups
 
 Class set-up makes maths groups and literacy groups (27 Dec 2026): the same tables, codes and screens, with `class_groups.subject`. A student is in
@@ -71,6 +88,5 @@ the wrong subject (`src/literacy/SubjectGate.tsx`); a new student on Literacy se
 Literacy; long texts and pictures pushing the choices off the screen (`data-read` in `src/maths/maths.css`; all 10,057 questions measured at
 five sizes); about 40 tips and wordings.
 
-Left as they are: 14 maths-only games could ask literacy later (Archery, Circuit, Potion, Star Trader and others: they say so when
-opened under Literacy); the 12 older games have no Show me; Spelling has its own class switch. Not used any more, not deleted:
+Left as they are: the maths-only games (17 of them joined later the same day: "Seventeen more games"); the 12 older games have no Show me; Spelling has its own class switch. Not used any more, not deleted:
 `public.my_literacy()`, and `preview/literacy` overlaps `preview/word-wizards`.

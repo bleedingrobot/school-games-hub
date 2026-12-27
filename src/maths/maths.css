@@ -1493,6 +1493,9 @@ html.is-touch .question__choice-key { display: none; }
     display: none;
   }
   /* "Hear it" goes in the top corner, across from the clock badge. */
+  .question[data-help='open']:has(> .question__main > .question__hear) > .question__title {
+    padding-inline: 96px;
+  }
   .question[data-help='open'] > .question__main > .question__hear {
     position: absolute;
     top: 8px;

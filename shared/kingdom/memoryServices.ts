@@ -4,6 +4,7 @@
  * function's tests use it in place of the database.
  */
 import type { FactAnswer } from '../maths/leitner';
+import type { MathsFocus } from '../maths/focus';
 import type { MathsContext } from '../maths/serverQuestions';
 import type { City, RatingId } from './engine';
 import type { Council, KingdomRecord, Look, StoredReign } from './reign';
@@ -54,7 +55,7 @@ export function memoryServices(options: MemoryOptions = {}): KingdomServices & {
     random,
     randomHex: (bytes) => Array.from({ length: bytes }, () => Math.floor(random() * 256).toString(16).padStart(2, '0')).join(''),
     enabled: async () => options.enabled?.() ?? true,
-    mathsContext: async (player) => options.maths?.(player) ?? null,
+    mathsContext: async (player) => (options.maths ? options.maths(player) : { facts: [], focus: null as MathsFocus | null, settings: {} }) as MathsContext | null,
     async load(player) {
       const mine = data.reigns.filter((r) => r.player === player);
       const o = open(player);

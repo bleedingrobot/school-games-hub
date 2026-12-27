@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { botSetup, chooseForRun, type BotLevel } from '../../../shared/archery/bot';
 import { startFight, takeShot } from '../../../shared/archery/fight';
 import { COINS_PER_RIGHT, markQuestion } from '../../../shared/archery/speed';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import type { PlayerSetup, Shot, WorldId } from '../../../shared/archery/types';
 import { trialServices, type TrialData } from '../../../src/games/archery/trialBackend';
 import { START_COINS } from '../../../shared/archery/shop';
@@ -61,6 +62,25 @@ describe('the archery server function', () => {
 
 });
 
+/** Literacy: no time limit, no answer sent first, why when wrong, lit: keys (run inside a speed round test, for the test budget). */
+async function literacyChecks() {
+  const keys: string[] = [];
+  const h = setup({ mathsContext: async () => ({ facts: [], focus: literacyFocus(), settings: {} }), recordAnswers: async (_player, _once, list) => void keys.push(...list.map((a) => a.key)) });
+  const start = await h.send({ action: 'round-start' });
+  const seed = start.body.seed;
+  expect(start.body.question.literacy).toBeTruthy();
+  expect(JSON.stringify(start.body.question)).not.toMatch(/"end"|"answer"|lit:/);
+  h.clock.now += 60_000;
+  const right = await h.send({ action: 'round-answer', seed, slot: 0, value: answerOf(h.data, seed, 0), ms: 60_000 });
+  expect(right.body).toMatchObject({ correct: true, coins: COINS_PER_RIGHT });
+  expect(right.body.end).toBeUndefined();
+  const wrong = { action: 'round-answer', seed, slot: 1, value: answerOf(h.data, seed, 1) + 1, ms: 900 };
+  expect((await h.send(wrong)).body.end).toBeTruthy();
+  expect((await h.send(wrong)).body.end).toBeTruthy();
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toMatch(/^lit:/);
+}
+
 describe('speed rounds', () => {
 
   it('counts an answer sent twice once, and refuses a different second answer', async () => {
@@ -75,6 +95,7 @@ describe('speed rounds', () => {
     expect(h.data.pupils['pupil-1'].coins).toBe(START_COINS + COINS_PER_RIGHT);
     expect(h.data.answers).toHaveLength(1);
     expect((await h.send({ action: 'round-answer', seed, slot: 0, value: value + 3, ms: 1000 })).status).toBe(400);
+    await literacyChecks();
   });
 
 

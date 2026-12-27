@@ -4,6 +4,7 @@ import { botLevel } from '../../../shared/diamond/bot';
 import { playLevel } from '../../../shared/diamond/engine';
 import { memoryServices, type MemoryOptions } from '../../../shared/diamond/memoryServices';
 import { newPlayer } from '../../../shared/diamond/progress';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { makeRandom } from '../../../shared/diamond/random';
 import { makeHandler } from './handler';
 
@@ -67,6 +68,7 @@ it('marks Hold on! answers itself, once each, and says nothing of the answers fi
   // Picked up again (a closed pop-up) for free, with the same questions and marks.
   expect((await bench.send('pupil-j', at2)).body).toMatchObject({ questions: polish.questions, marks: [true, false, null] });
   const last = (await bench.send('pupil-j', { ...at2, slot: 2, value: right(2) })).body;
+  await literacyChecks();
   expect(last.player.polish).not.toHaveProperty('questions');
   expect(bench.log.answers.map((x) => x.once)).toEqual([0, 1, 2].map((n) => `diamond-polish:${services.data.players['pupil-j'].player.polish!.id}:${n}`));
   expect((await bench.send('pupil-j', { action: 'wearJewel', piece: 'quartz-ring' })).body.player.jewelWorn).toBe('quartz-ring');
@@ -195,6 +197,33 @@ it('saves what its own replay says, never a total the browser sends', async () =
   }
 });
 
+
+/** Literacy (run inside the marking test, for the test budget): no answer sent first, why when wrong, lit: keys, kept questions swapped only unanswered. */
+async function literacyChecks() {
+  let literacy = false;
+  const { send, services, log, rightAnswer } = setup({ maths: () => (literacy ? { facts: [], focus: literacyFocus(), settings: {} } : TIMES_TABLES) });
+  const made = { ...newPlayer(), coins: 30, deepest: 5, lifetime: { ...newPlayer().lifetime, bestLevel: 5, pouch: { quartz: 5 } } };
+  services.data.players['pupil-l'] = { player: made, version: 1 };
+  await send('pupil-l', { action: 'craft', piece: 'quartz-ring' });
+  await send('pupil-l', { action: 'polish', piece: 'quartz-ring' });
+  await send('pupil-l', { action: 'hatch', kind: 'kiwi' });
+  const sums = (await send('pupil-l', { action: 'treat' })).body;
+  literacy = true;
+  const polish = (await send('pupil-l', { action: 'polish', piece: 'quartz-ring' })).body;
+  const treat = (await send('pupil-l', { action: 'treat' })).body;
+  expect(treat.seed).not.toBe(sums.seed);
+  expect(treat.player.lifetime.treatDays).toBe(1);
+  for (const q of [...polish.questions, ...treat.questions]) expect(q.literacy).toBeTruthy();
+  expect(JSON.stringify([polish.questions, treat.questions])).not.toMatch(/"end"|"answer"|lit:/);
+  const wrong = await send('pupil-l', { action: 'answer', seed: treat.seed, slot: 0, value: rightAnswer(treat.seed, 0) + 1 });
+  expect(wrong.body.end).toBeTruthy();
+  const right = await send('pupil-l', { action: 'answer', seed: treat.seed, slot: 1, value: rightAnswer(treat.seed, 1) });
+  expect(right.body).not.toHaveProperty('end');
+  expect(log.answers.at(-1)!.answers[0].key).toMatch(/^lit:/);
+  // One answered: they stay, whatever is picked.
+  literacy = false;
+  expect((await send('pupil-l', { action: 'treat' })).body.seed).toBe(treat.seed);
+}
 
 /** Dig Pets on the server (run inside the replay test, for the test budget): hatch, Treat Time marked here, and the pet's powers in the replay. */
 async function petServerChecks() {

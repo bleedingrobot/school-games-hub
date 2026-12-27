@@ -16,6 +16,8 @@ import { ITEMS, type ItemKind } from '../../../shared/space/items';
 import { LIVE_BOT_CALLSIGNS, LIVE_BOT_LEVEL, REACTIONS, REACTION_GAP_SECONDS, MAX_REACTIONS, timesUpDelayMs, type Reaction } from '../../../shared/space/live';
 import { randomFromSeed } from '../../../shared/space/random';
 import { fetchReactionsEnabled, fetchSpaceLog, seatsOf, type SpaceAction, type SpaceGame, type SpaceMathsReply } from '../../data/spaceGames';
+import { literacyFact } from '../../../shared/literacy/show';
+import { endOf } from '../../maths/shownQuestion';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { skipRule, spendSkip, useSkipRule } from '../../maths/questionLog';
 import type { PlayerCard } from '../../data/multiplayer';
@@ -308,7 +310,7 @@ export function SpaceLive({ session, timeScale = 1 }: { session: SpaceSession; t
   async function markWith(request: SpaceAction, question: ShownQuestion): Promise<MarkedAnswer> {
     const reply = await session.ask(request);
     if (reply.right === undefined || reply.answer === undefined) throw new Error('We couldn’t check that one. Try again.');
-    return { correct: reply.right, answer: reply.answer, fact: factText(question.parts, reply.answer), boxBefore: 0, boxAfter: 0 };
+    return { ...endOf(reply), correct: reply.right, answer: reply.answer, fact: question.literacy ? literacyFact(question.parts[0], question.choiceLabels?.[reply.answer] ?? '') : factText(question.parts, reply.answer), boxBefore: 0, boxAfter: 0 };
   }
 
   function send(request: SpaceAction) {
