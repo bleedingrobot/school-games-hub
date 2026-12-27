@@ -1825,6 +1825,14 @@ main:focus {
     font-size: 0.92rem;
     white-space: nowrap;
   }
+  /* The Lobby's choices are longer than a level's name: two across, on as many lines as they need. */
+  .lobby-grid .level-picker__options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lobby-grid .level-picker__option span {
+    height: 100%;
+    white-space: normal;
+  }
 }
 
 /* Laptops and desktops: the menu has 6 links for a pupil, 7 for a teacher and 8 for a school admin, plus Full screen, Sound and

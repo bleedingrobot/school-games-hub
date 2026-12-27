@@ -160,7 +160,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
       boxBefore: 0,
       boxAfter: 0,
       answer: reply.answer,
-      ...(reply.right ? { reward: load === 2 ? 'Quick! TRIPLE weapon loaded!' : 'Weapon loaded!' } : {}),
+      ...(reply.right ? { reward: load === 2 ? `${q.literacy ? '' : 'Quick! '}TRIPLE weapon loaded!` : 'Weapon loaded!' } : {}),
     };
   };
   // Everyone sees a tick once your pit crew is done.

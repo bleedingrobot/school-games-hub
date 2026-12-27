@@ -200,7 +200,8 @@ export function AppRoutes() {
           <Route
             path="lobby"
             element={
-              <GameGate whileClosed={<Suspense fallback={null}><AssessmentCodeBox /></Suspense>}>
+              // Wormholes asks literacy too and the board games ask nothing, so a literacy student needn't do the maths warm-up first.
+              <GameGate bothSubjects whileClosed={<Suspense fallback={null}><AssessmentCodeBox /></Suspense>}>
                 <Lobby />
               </GameGate>
             }

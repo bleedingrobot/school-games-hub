@@ -51,6 +51,16 @@ James: "Do all the race, build and action puzzle games, also drain maybe, gem ke
   riddles still to come (`decree_ask_again`). A Kingdom year, an Isles turn and a clan fight already open finish on their old subject.
 - To try one: `PREVIEW=<id> PREVIEW_LITERACY=1 npx vite --config vite.game-preview.config.ts`; Star Trader, Gem Keep, Monsters and Wormholes use `?literacy`.
   Clan Quest has no trial copy that asks questions.
+- **Site ids, not server names**: `src/literacy/games.ts` lists a game by its address (`clan-quest`, `dragon-maths`), which isn't always its server
+  function's name (`clans`, `lord`). With the server names, those two were missing from the Literacy home page until the play-test below.
+- Kingdom Keeper is ready but its card has been off the site since 6 Nov 2026 (Royal Decree took its place).
+
+**Play-test, two signed-in made-up students on a full local copy (27 Dec 2026).** Clan Quest (mines, market, quest, duel, Village Raid, monster week),
+Dragon Maths clash, Archery duel and speed round, Sky Isles races, Wormholes with a classmate, and an Iron Thunder live race (trial copy). Fixed:
+the two missing games; a duel challenge not showing to a friend already in the Duel Arena; the lobby sending literacy students to the maths warm-up;
+Wormholes with friends giving 20 seconds to read a question (60 now, `LITERACY_QUESTION_SECONDS`, moved by the server when it is asked); words
+promising a clock or "Quick!" where literacy has none; and three squashed phone layouts (raid siege, lobby choices, race prize).
+Only a two-player turn has a clock under Literacy: 60 seconds a round in clan duels and Dragon Maths clashes, and that Wormholes question.
 
 ## Groups
 

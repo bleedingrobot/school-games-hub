@@ -73,7 +73,7 @@ export function useSpaceGame(id: string): SpaceGameState {
   }, [id]);
 
   // Newer versions win, so a late live message can't take the game backwards. The same
-  // version with a new reaction only brings the reaction.
+  // version with a new reaction or a later deadline only brings that.
   const accept = useCallback(
     (next: SpaceGame | null | undefined) => {
       if (!next?.id) return;
@@ -85,6 +85,10 @@ export function useSpaceGame(id: string): SpaceGameState {
         if (!prev || prev.id !== next.id || next.version > prev.version) return next;
         if (next.version === prev.version && (next.reactions?.last?.id ?? 0) > (prev.reactions?.last?.id ?? 0)) {
           return { ...prev, reactions: next.reactions };
+        }
+        // More time to read a literacy question.
+        if (next.version === prev.version && Date.parse(next.turn_deadline ?? '') > Date.parse(prev.turn_deadline ?? '')) {
+          return { ...prev, turn_deadline: next.turn_deadline };
         }
         return prev;
       });

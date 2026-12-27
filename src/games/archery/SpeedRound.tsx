@@ -16,6 +16,7 @@ import {
 } from '../../../shared/archery/speed';
 import type { ArcheryApi, RoundQuestion, SetRequest } from '../../data/archery';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { useSubject } from '../../literacy/subject';
 import { endOf, factOr } from '../../maths/shownQuestion';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
@@ -57,6 +58,8 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
   const [earned, setEarned] = useState(0);
   const [right, setRight] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(FIRST_SECONDS);
+  /** Literacy questions have no clock, so the words before the first one don't promise one. */
+  const untimed = useSubject() === 'literacy';
   const kind = set.kind;
   const speed = kind === 'speed';
   const title = kind === 'chest' ? 'Loot chest' : kind === 'supply' ? 'Supply chest' : kind === 'restock' ? 'Restock' : 'Speed round';
@@ -186,8 +189,8 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
           : <RestockQuiver filled={phase.kind === 'done' ? phase.right : right} of={total} />)}
         {phase.kind === 'intro' && speed && (
           <>
-            <p className="ar-speed__big">{ROUND_QUESTIONS} questions. The first has {FIRST_SECONDS} seconds, the next 9, then 8 … down to {LAST_SECONDS}!</p>
-            <p>Each right answer in time earns <strong>{COINS_PER_RIGHT} coins</strong>, and {STREAK_AT} or more in a row earn {STREAK_BONUS} extra each. A wrong answer just moves on to the next one. Get {POINT_AT} or more right for a hub point.</p>
+            <p className="ar-speed__big">{untimed ? `${ROUND_QUESTIONS} questions. No clock: take your time and read each one.` : `${ROUND_QUESTIONS} questions. The first has ${FIRST_SECONDS} seconds, the next 9, then 8 … down to ${LAST_SECONDS}!`}</p>
+            <p>Each right answer{untimed ? '' : ' in time'} earns <strong>{COINS_PER_RIGHT} coins</strong>, and {STREAK_AT} or more in a row earn {STREAK_BONUS} extra each. A wrong answer just moves on to the next one. Get {POINT_AT} or more right for a hub point.</p>
             <p className="ar-speed__note">{leftToday}</p>
             <div className="ar-row">
               <button type="button" className="button button--play ar-btn ar-btn--big" data-key="enter" onClick={() => void start()}>Start</button>
@@ -204,7 +207,7 @@ export function SpeedRound({ api, coins, coinsLeft, set = { kind: 'speed' }, won
                   ? `Grab supplies before the battle: ${SHORT_QUESTIONS} questions, ${perRight} coins each. Spend them as you pack!`
                   : `Restock before the next round: ${SHORT_QUESTIONS} quick questions, ${perRight} coins each!`}
             </p>
-            <p>{SHORT_SECONDS} seconds for each. Get all {SHORT_QUESTIONS} right for a {STREAK_BONUS}-coin streak bonus.</p>
+            <p>{untimed ? 'No clock: take your time.' : `${SHORT_SECONDS} seconds for each.`} Get all {SHORT_QUESTIONS} right for a {STREAK_BONUS}-coin streak bonus.</p>
             {coinsLeft <= 0 && <p className="ar-speed__note">{leftToday}</p>}
             <div className="ar-row">
               <button type="button" className="button button--play ar-btn ar-btn--big" data-key="enter" onClick={() => void start()}>{isChest ? 'Open the chest' : 'Start'}</button>

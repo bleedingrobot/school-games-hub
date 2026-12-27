@@ -74,17 +74,19 @@ export function RaidSiegeStage({ name, breach, tower, right, skipped, onFight }:
           <span className="cq-rsiege__stampline">{pct(breach) > 0 ? 'Your army knocks this off their heroes’ health.' : 'Your army couldn’t break through this time.'}</span>
         </div>
       )}
-      {stage >= 2 && (
-        <p className="cq-rsiege__tower" role="status">
-          {pct(tower) > 0 ? <>🏹 Their Tower shoots first! Your heroes lose <strong>{pct(tower)}%</strong>.</> : <>🏹 They have no Tower, so nobody shoots first.</>}
-        </p>
-      )}
-      <div className="cq-rsiege__foot">
-        {right === true && <p className="cq-rsiege__note">Your answer was right, so your army hit {pct(CONFIG.classRaids.siege.rightBoost - 1)}% harder!</p>}
-        {right === false && !skipped && <p className="cq-rsiege__note">Not quite this time. No harm done.</p>}
-        <button ref={go} type="button" className="cq-btn cq-btn--hot cq-rsiege__go" onClick={(e) => { e.stopPropagation(); onFight(); }}>
-          {stage >= 3 ? 'Into the village!' : 'Skip to the fight'}
-        </button>
+      <div className="cq-rsiege__bottom">
+        {stage >= 2 && (
+          <p className="cq-rsiege__tower" role="status">
+            {pct(tower) > 0 ? <>🏹 Their Tower shoots first! Your heroes lose <strong>{pct(tower)}%</strong>.</> : <>🏹 They have no Tower, so nobody shoots first.</>}
+          </p>
+        )}
+        <div className="cq-rsiege__foot">
+          {right === true && <p className="cq-rsiege__note">Your answer was right, so your army hit {pct(CONFIG.classRaids.siege.rightBoost - 1)}% harder!</p>}
+          {right === false && !skipped && <p className="cq-rsiege__note">Not quite this time. No harm done.</p>}
+          <button ref={go} type="button" className="cq-btn cq-btn--hot cq-rsiege__go" onClick={(e) => { e.stopPropagation(); onFight(); }}>
+            {stage >= 3 ? 'Into the village!' : 'Skip to the fight'}
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -447,6 +447,8 @@ export function DuelArena({ session, duels, ask, onBack }: { session: Session; d
   const bonuses = bonusLines(mine);
   return (
     <section className="cq-place cq-darena" aria-label="Duel Arena">
+      {/* Friends who both open the arena to duel: the challenge has to show here too. */}
+      <DuelAskBanner duels={duels} onYes={(id) => void duels.send({ action: 'duel-answer', duel: id, accept: true })} />
       <div className="cq-place__head">
         <h2>Duel Arena</h2>
         <button data-key="esc" type="button" className="cq-btn" onClick={onBack}>Back to My Village</button>

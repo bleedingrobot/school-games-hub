@@ -22,6 +22,7 @@ import { isItemKind } from '../../../shared/space/items';
 import {
   autopilotSeats,
   deadlineAfter,
+  LITERACY_QUESTION_SECONDS,
   isReaction,
   launchLive,
   parseLiveSetup,
@@ -600,6 +601,12 @@ async function askQuestion({ services, me, body }: Context): Promise<SpaceGameRo
   const question = pickSpaceQuestion(pack, context.settings);
   if (!question) throw new Refused('failed');
   await services.saveQuestion(game.id, seat, body.kind, stamp, question);
+  // Everyone waits on this one, on a clock made for a quick sum: reading needs more. The version stays, because nothing in the game moved.
+  const until = services.now() + LITERACY_QUESTION_SECONDS * 1000;
+  if (body.kind === 'moment' && question.literacy && until > Date.parse(game.turn_deadline ?? '')) {
+    const longer = await services.updateGame(game.id, game.version, { turn_deadline: iso(until) });
+    return new WithGame(longer ?? game, { question: publicQuestion(question) });
+  }
   return new WithGame(game, { question: publicQuestion(question) });
 }
 
