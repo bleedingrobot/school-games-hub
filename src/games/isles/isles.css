@@ -339,6 +339,9 @@
 /* The race's one line and its main button ("Set sail!"), and the boats bobbing while they sail. */
 .si-race__bar { align-items: center; }
 .si-race__go { margin-left: auto; }
+/* The prize at the end has more to say than a stop does: on a phone its words get the row and the button goes under. */
+.si-race__bar.si-race__bar--end { flex-wrap: wrap; }
+.si-race__bar--end p { flex: 1 1 12rem; }
 .si-race--sailing .si-boat img:first-child { animation: si-bob 1.1s ease-in-out infinite; }
 .si-race--sailing .si-lane + .si-lane .si-boat img:first-child { animation-delay: -0.55s; }
 
@@ -407,9 +410,6 @@
   .si-note, .si-choice__why { font-size: 0.82rem; }
   .si-race { gap: 6px; }
   .si-race__bar { flex-wrap: nowrap; }
-  /* The prize at the end has more to say than a stop does: its words get the row, the button goes under. */
-  .si-race__bar--end { flex-wrap: wrap; }
-  .si-race__bar--end p { flex: 1 1 9rem; }
   .si-course { height: max(150px, calc(100dvh - 190px)); }
 }
 
