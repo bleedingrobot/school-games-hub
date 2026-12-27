@@ -1219,12 +1219,13 @@ span.cq-rowbanner { display: inline-block; width: 25px; }
 .cq-rsiege__stampword { font-family: 'IM Fell English SC', Georgia, serif; font-size: clamp(2.4rem, 8vw, 5rem); line-height: 1; color: #ffcf4a; text-shadow: 0 4px 0 #3a1400, 0 0 26px #ff7a1a; text-transform: uppercase; }
 .cq-rsiege__stampnum { font-family: 'IM Fell English SC', Georgia, serif; font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1; color: #fff; text-shadow: 0 3px 0 #000, 0 0 18px #ff9a3c; }
 .cq-rsiege__stampline { font-size: 1rem; text-shadow: 0 1px 2px #000; }
-.cq-rsiege__tower { position: absolute; z-index: 3; left: 50%; bottom: 96px; transform: translateX(-50%); margin: 0; padding: 8px 18px; border-radius: 999px; white-space: nowrap; max-width: calc(100% - 24px);
+.cq-rsiege__bottom { position: relative; z-index: 3; display: grid; justify-items: center; }
+.cq-rsiege__tower { margin: 0 12px; padding: 8px 18px; border-radius: 999px; text-align: center;
   background: rgba(0, 0, 0, 0.75); box-shadow: 0 0 0 1px rgba(255, 190, 70, 0.4); font-size: 1.1rem; }
 .cq-rsiege__foot { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; padding: 12px 16px 18px; }
 .cq-rsiege__note { margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.7); }
 .cq-rsiege__go { font-size: 1.2rem; min-height: 52px; padding: 4px 28px; background: rgba(40, 20, 6, 0.92); box-shadow: 0 0 18px rgba(255, 160, 50, 0.55); }
-@media (max-width: 600px) { .cq-rsiege__tower { white-space: normal; bottom: 110px; border-radius: 12px; text-align: center; } }
+@media (max-width: 600px) { .cq-rsiege__tower, .cq-rsiege__note { border-radius: 12px; text-align: center; } }
 
 .cq-rintro { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: 1fr auto auto auto; justify-items: center; align-items: center; padding: 4vh 16px 6vh; overflow: hidden; cursor: pointer; color: #f3e6c8;
   background: radial-gradient(ellipse at 50% 55%, transparent 35%, rgba(0, 0, 0, 0.7) 85%), linear-gradient(rgba(5, 4, 10, 0.1), rgba(5, 4, 10, 0.6)), var(--cq-rintro-back, linear-gradient(#1a0c04, #3a1a08)) center / cover no-repeat, #05040a; }
@@ -1262,7 +1263,8 @@ span.cq-rowbanner { display: inline-block; width: 25px; }
   .cq-rsiege__stamp { animation: cq-title-slam 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
   .cq-rsiege__stampword { animation: cq-rsiege-glow 1.6s ease-in-out 0.5s infinite alternate; }
   @keyframes cq-rsiege-glow { to { text-shadow: 0 4px 0 #3a1400, 0 0 46px #ffb03a, 0 0 80px #ff5a1a; } }
-  .cq-rsiege__tower { animation: cq-rsiege-slide 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+  .cq-rsiege__tower { animation: cq-rsiege-rise 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+  @keyframes cq-rsiege-rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
   @keyframes cq-rsiege-slide { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, 0); } }
   .cq-rsiege__go { animation: cq-rsiege-pulse 1.4s ease-in-out infinite; }
   @keyframes cq-rsiege-pulse { 50% { box-shadow: 0 0 34px rgba(255, 170, 60, 0.95); } }

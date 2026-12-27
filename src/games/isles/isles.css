@@ -407,6 +407,9 @@
   .si-note, .si-choice__why { font-size: 0.82rem; }
   .si-race { gap: 6px; }
   .si-race__bar { flex-wrap: nowrap; }
+  /* The prize at the end has more to say than a stop does: its words get the row, the button goes under. */
+  .si-race__bar--end { flex-wrap: wrap; }
+  .si-race__bar--end p { flex: 1 1 9rem; }
   .si-course { height: max(150px, calc(100dvh - 190px)); }
 }
 

@@ -209,7 +209,7 @@ export function Race({ backend, open, keeper, rival, onDone, onProblem, backLabe
       <p className="sr-only" aria-live="polite">{paths && sailing && point >= end ? whoLeads(paths, point, them.ahead) : ''}</p>
       {over && (
         <div className="si-panel si-raceresult">
-          <div className="si-pipsays si-race__bar">
+          <div className="si-pipsays si-race__bar si-race__bar--end">
             <Art src={pipArt(result.won ? 'cheer' : 'wave')} className="si-pip" fallback={<span className="si-pip si-pip--drawn" aria-hidden="true" />} />
             <p>
               {result.won

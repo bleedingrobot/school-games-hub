@@ -10,11 +10,14 @@ import {
   SHORT_SECONDS, STREAK_AT, STREAK_BONUS,
 } from '../../../shared/archery/speed';
 import { WORLD_IDS } from '../../../shared/archery/types';
+import { useSubject } from '../../literacy/subject';
 import { WORLD_HINTS, WORLD_NAMES } from './text';
 
 export function HowToPlay({ onBack }: { onBack: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
+  /** Literacy questions have no clock. */
+  const untimed = useSubject() === 'literacy';
   return (
     <section className="ar-page ar-how" aria-labelledby="ar-how-title">
       <div className="ar-page__head">
@@ -42,9 +45,9 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
       <h3>Coins come from maths</h3>
       <ul>
         <li><b>Supply chest:</b> before every bot fight, {SHORT_QUESTIONS} questions for {COINS_PER_RIGHT} coins each, to spend as you pack.</li>
-        <li><b>Loot chest:</b> after every fight, {SHORT_QUESTIONS} questions ({SHORT_SECONDS} seconds each). Each right answer earns {CHEST_WIN_COINS} coins if you won, {CHEST_LOSS_COINS} if you didn't.</li>
+        <li><b>Loot chest:</b> after every fight, {SHORT_QUESTIONS} questions{untimed ? '' : ` (${SHORT_SECONDS} seconds each)`}. Each right answer earns {CHEST_WIN_COINS} coins if you won, {CHEST_LOSS_COINS} if you didn't.</li>
         <li><b>Restock:</b> between rounds of a bot fight, {SHORT_QUESTIONS} quick questions for {COINS_PER_RIGHT} coins each.</li>
-        <li><b>Speed round:</b> {ROUND_QUESTIONS} questions from your maths. The first has {FIRST_SECONDS} seconds, the next 9, and so on down to {LAST_SECONDS}. {COINS_PER_RIGHT} coins for each one right in time.</li>
+        <li><b>Speed round:</b> {ROUND_QUESTIONS} questions from your maths. {untimed ? 'No clock: take your time.' : `The first has ${FIRST_SECONDS} seconds, the next 9, and so on down to ${LAST_SECONDS}.`} {COINS_PER_RIGHT} coins for each one right{untimed ? '' : ' in time'}.</li>
         <li>Get {STREAK_AT} or more right in a row and each one earns {STREAK_BONUS} extra. A wrong answer just moves on.</li>
         <li>Maths can earn up to {DAILY_COINS} coins a day. After that you can still practise.</li>
       </ul>

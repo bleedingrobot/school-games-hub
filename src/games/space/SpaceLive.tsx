@@ -13,7 +13,7 @@ import { useSound } from '../../sound';
 import { BOT_NAMES } from '../../../shared/space/bot';
 import { itemProblem, MATHS_CHARGE_STEPS, usableItems, validTargets } from '../../../shared/space/engine';
 import { ITEMS, type ItemKind } from '../../../shared/space/items';
-import { LIVE_BOT_CALLSIGNS, LIVE_BOT_LEVEL, REACTIONS, REACTION_GAP_SECONDS, MAX_REACTIONS, timesUpDelayMs, type Reaction } from '../../../shared/space/live';
+import { LITERACY_QUESTION_SECONDS, LIVE_BOT_CALLSIGNS, LIVE_BOT_LEVEL, REACTIONS, REACTION_GAP_SECONDS, MAX_REACTIONS, timesUpDelayMs, type Reaction } from '../../../shared/space/live';
 import { randomFromSeed } from '../../../shared/space/random';
 import { fetchReactionsEnabled, fetchSpaceLog, seatsOf, type SpaceAction, type SpaceGame, type SpaceMathsReply } from '../../data/spaceGames';
 import { literacyFact } from '../../../shared/literacy/show';
@@ -272,7 +272,9 @@ export function SpaceLive({ session, timeScale = 1 }: { session: SpaceSession; t
           version,
           question: reply.question,
           moment: asking.moment ?? 'wormhole',
-          endsAt: Math.min(deadline ?? Infinity, session.serverNow() + QUESTION_SECONDS * 1000),
+          endsAt: reply.question.literacy
+            ? Date.parse(reply.game.turn_deadline ?? '') || session.serverNow() + LITERACY_QUESTION_SECONDS * 1000
+            : Math.min(deadline ?? Infinity, session.serverNow() + QUESTION_SECONDS * 1000),
           submitted: false,
         });
       },

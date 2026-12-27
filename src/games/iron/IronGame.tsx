@@ -823,7 +823,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
         boxBefore: 0,
         boxAfter: 0,
         answer: reply.answer,
-        ...(reply.right ? { reward: reply.kind === 'triple' ? 'Quick! TRIPLE weapon!' : 'Weapon unlocked!' } : {}),
+        ...(reply.right ? { reward: reply.kind === 'triple' ? `${q.literacy ? '' : 'Quick! '}TRIPLE weapon!` : 'Weapon unlocked!' } : {}),
       };
     } catch (e) {
       window.clearTimeout(timer);

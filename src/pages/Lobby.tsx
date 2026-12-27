@@ -796,11 +796,11 @@ export function Lobby() {
                   </fieldset>
                   {mathsMode === 'choose' && (
                     <fieldset className="level-picker">
-                      <legend>Mission Control maths</legend>
+                      <legend>Mission Control questions</legend>
                       <div className="level-picker__options">
                         <label className="level-picker__option">
                           <input type="radio" name="space-maths" checked={spaceMaths} onChange={() => setSpaceMaths(true)} />
-                          <span>On: maths questions for everyone in the game</span>
+                          <span>On, for everyone in the game</span>
                         </label>
                         <label className="level-picker__option">
                           <input type="radio" name="space-maths" checked={!spaceMaths} onChange={() => setSpaceMaths(false)} />
@@ -809,7 +809,7 @@ export function Lobby() {
                       </div>
                     </fieldset>
                   )}
-                  {mathsMode === 'on' && <p className="friend-note">Mission Control maths is on for everyone in this game.</p>}
+                  {mathsMode === 'on' && <p className="friend-note">Mission Control questions are on for everyone in this game.</p>}
                 </>
               ) : gameKind === 'power-clash' ? (
                 <p className="friend-note">

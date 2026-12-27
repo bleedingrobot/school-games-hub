@@ -27,6 +27,8 @@ export const TURN_SECONDS = 30;
 export const CHOICE_SECONDS = 15;
 /** A wormhole or black hole question (Mission Control maths) gets longer than another choice. */
 export const QUESTION_SECONDS = 20;
+/** A literacy one may come with a short text to read first, so it gets longer still (the server moves the deadline when it's asked). */
+export const LITERACY_QUESTION_SECONDS = 60;
 /** This many timed-out turns in a row and autopilot takes over. */
 export const AUTOPILOT_AFTER = 3;
 /** The most seconds added to a timer for the animations of what just happened. */

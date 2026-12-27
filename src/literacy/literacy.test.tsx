@@ -2,7 +2,9 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthState } from '../auth/AuthContext';
+import { ALL_GAMES } from '../games/registry';
 import { literacyCheers } from './cheers';
+import { OLDER_LITERACY_GAMES } from './games';
 import { LITERACY_SKILLS } from '../../shared/literacy/skills';
 import { noteLiteracyOpen, useSubject } from './subject';
 import { SubjectHome } from './SubjectHome';
@@ -45,6 +47,8 @@ it('gives pupils the maths home page as before, from every address, until their 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup();
   }
+  // Every game on the list is a game on the site, by the id its page has.
+  expect(OLDER_LITERACY_GAMES.filter((id) => !ALL_GAMES.some((g) => g.id === id))).toEqual([]);
   open('student');
   act(() => noteLiteracyOpen('made-up-student', true));
   fireEvent.click(screen.getByRole('button', { name: /Literacy/ }));

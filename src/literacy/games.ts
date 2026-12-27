@@ -1,16 +1,17 @@
 /**
  * Which games the home page shows while Literacy is picked: every game that can ask literacy questions, and the word games.
  * A game with a hub file (shared/<id>/hub.ts) can, so a new game is never added here; these older ones can too
- * (shared/literacy/literacy.test.ts checks the list against the server functions).
+ * (shared/literacy/literacy.test.ts checks the list against the server functions). These are the games' ids on the site, which for
+ * two are not their server's name: Clan Quest (`clans`) and Dragon Maths (`lord`).
  */
 import type { ComponentType } from 'react';
 import { HUB_GAMES } from '../../shared/hubGames';
 
 export const OLDER_LITERACY_GAMES = [
-  'archery', 'attic', 'bashers', 'blob', 'blocky', 'boat', 'bonkers', 'boostball', 'brawl', 'catduck', 'cinderwatch',
-  'circuit', 'citty', 'clans', 'claw', 'clay', 'cozy', 'cranky', 'crayon', 'decree', 'deepglow', 'derby', 'diamond',
-  'discdogs', 'doodle', 'falcon', 'fluff', 'fruit', 'gem-keep', 'goblinstorm', 'golf', 'halfpipe', 'hearthlight', 'hivebound',
-  'hockey', 'hollow', 'hotair', 'hyperforge', 'iron', 'isles', 'kaiju', 'kingdom', 'klepto', 'lord', 'magicstar', 'marble',
+  'archery', 'attic', 'bashers', 'blob', 'blocky', 'boat', 'bonkers', 'boostball', 'brawl', 'catduck', 'cinderwatch', 'circuit',
+  'citty', 'clan-quest', 'claw', 'clay', 'cozy', 'cranky', 'crayon', 'decree', 'deepglow', 'derby', 'diamond', 'discdogs',
+  'doodle', 'dragon-maths', 'falcon', 'fluff', 'fruit', 'gem-keep', 'goblinstorm', 'golf', 'halfpipe', 'hearthlight',
+  'hivebound', 'hockey', 'hollow', 'hotair', 'hyperforge', 'iron', 'isles', 'kaiju', 'kingdom', 'klepto', 'magicstar', 'marble',
   'match', 'menagerie', 'merry', 'mine', 'mist', 'monsters', 'moon', 'neonjump', 'overdrive', 'parkour', 'pelico', 'pingpong',
   'pizza', 'plane', 'potion', 'pulsegrid', 'quimble', 'rails', 'reel', 'roadster', 'rugby', 'safari', 'salvage', 'skijump',
   'skybreak', 'skyway', 'slime', 'snack', 'snowdrift', 'space', 'spout', 'squirm', 'tanks', 'thrill', 'tinytown', 'toonflap',

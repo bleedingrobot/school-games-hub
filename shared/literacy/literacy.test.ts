@@ -217,7 +217,8 @@ it('asks literacy in every game that keeps an open set, gives why only when aske
   const servers = new Set(['duo', 'space-game', 'literacy']);
   // These three hand out their own questions in the browser, and get literacy ones from the `literacy` function.
   const askInBrowser = ['gem-keep', 'monsters', 'space'];
-  expect(OLDER_LITERACY_GAMES).toEqual([...joined.filter((id) => !servers.has(id) && !hubFiles.has(id)), ...askInBrowser].sort());
+  const siteId = (server: string) => ({ clans: 'clan-quest', lord: 'dragon-maths' })[server] ?? server;
+  expect(OLDER_LITERACY_GAMES).toEqual([...joined.filter((id) => !servers.has(id) && !hubFiles.has(id)).map(siteId), ...askInBrowser].sort());
   for (const [id, steps] of Object.entries(OWN_GAMES)) {
     expect(readFileSync(`supabase/functions/${id}/entry.ts`, 'utf8'), id).toContain('subjectContext(');
     const rules = (await import(existsSync(`shared/${id}/server.ts`) ? `../${id}/server.ts` : `../${id}/handle.ts`)) as Record<string, unknown>;

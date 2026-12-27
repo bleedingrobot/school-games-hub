@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { CODE_ALPHABET } from '../../../shared/multiplayer';
 import { seeded } from '../../../shared/seededRandom';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { botAction } from '../../../shared/space/bot';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import type { Question } from '../../../shared/maths/skillPack';
 import { solveQuestion } from '../../../shared/maths/skillPacks/timesTables';
 import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import { DEFAULT_SETTINGS } from '../../../shared/space/engine';
-import type { LiveSetup } from '../../../shared/space/live';
+import { LITERACY_QUESTION_SECONDS, type LiveSetup } from '../../../shared/space/live';
 import type { MathsSwitch } from '../../../shared/space/mathsSwitch';
 import {
   spaceGameHandler,
@@ -287,7 +288,7 @@ describe('Mission Control maths with classmates', () => {
     expect((await w.ask(who, { action: 'answer', kind: 'moment', gameId: g.id, version, answer: 1 })).status).not.toBe(200);
   });
 
-  it('a wrong answer is recorded as wrong, and the server says what the answer was', async () => {
+  it('a wrong answer is recorded as wrong, and a literacy question gets time to read', async () => {
     const w = world();
     const g = await w.launched(['ben'], 0, MATHS_SETUP);
     const row = w.games.get(g.id)!;
@@ -300,5 +301,24 @@ describe('Mission Control maths with classmates', () => {
     expect(done.answer).toBe(solveQuestion(asked.question!.parts)!.answer);
     // The time is never more than the server saw.
     expect(w.recorded[0].answer).toMatchObject({ correct: false, ms: 2000 });
+
+    // A literacy question gives the clock a minute, once, without moving the game on.
+    const l = world();
+    l.setFocus(literacyFocus());
+    const lit = await l.launched(['ben'], 0, MATHS_SETUP);
+    const at = l.games.get(lit.id)!;
+    landOnWormhole(at);
+    const reader = l.turnOf(lit.id);
+    const { version } = at;
+    at.turn_deadline = new Date(l.now() + 20_000).toISOString();
+    const read = await l.ask(reader, { action: 'question', kind: 'moment', gameId: lit.id, version });
+    expect(read.question!.literacy).toBeTruthy();
+    expect(read.game).toMatchObject({ version, turn_deadline: new Date(l.now() + LITERACY_QUESTION_SECONDS * 1000).toISOString() });
+    // A reload shows the same question on the same clock.
+    l.tick(30_000);
+    const again = await l.ask(reader, { action: 'question', kind: 'moment', gameId: lit.id, version });
+    expect(again.question).toEqual(read.question);
+    expect(again.game!.turn_deadline).toBe(read.game!.turn_deadline);
+    expect((await l.ask(reader, { action: 'times-up', gameId: lit.id })).problem).toBe('not-yet');
   });
 });
