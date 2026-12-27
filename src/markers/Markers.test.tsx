@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { LADDER } from '../../shared/maths/ladder';
 import type { FactRow } from '../../shared/report/markerEvidence';
 import { setTeacherSubject } from '../teacher/teacherSubject';
+import { MarkerReportView } from './MarkerReportView';
 import { ProgressMarkers } from './Markers';
 
 const data = vi.hoisted(() => ({ fetchSchoolPupils: vi.fn(), fetchMarkerReport: vi.fn() }));
@@ -76,4 +77,17 @@ it('shows reading and writing in their own words, with the spelling tests beside
   await userEvent.click(screen.getByRole('button', { name: 'All' }));
   expect(screen.getAllByRole('region', { name: /^Own year/ })).toHaveLength(3);
   setTeacherSubject('maths');
+});
+
+it('leaves the assessment column off when no marker on the page has a result', () => {
+  const pupil = { id: 'p1', name: 'Speedy Otter 27', realName: null, year: 5, yearBy: null, classes: [], facts: [] };
+  const cell = { level: 'some', label: 'Some evidence towards', title: 'Year 5 check', when: '2026-12-01T00:00:00Z', parts: [] };
+  const { rerender } = render(<MarkerReportView pupil={pupil} subjects={['maths']} assessments={{}} />);
+  expect(screen.queryByText(/Assessment/)).not.toBeInTheDocument();
+  // A result only on another year's marker, which isn't showing.
+  rerender(<MarkerReportView pupil={pupil} subjects={['maths']} assessments={{ 'MA.Y4.3': cell }} />);
+  expect(screen.queryByText(/Assessment/)).not.toBeInTheDocument();
+  rerender(<MarkerReportView pupil={pupil} subjects={['maths']} assessments={{ 'MA.Y5.2': cell }} />);
+  expect(screen.getAllByText('Not assessed').length).toBeGreaterThan(0);
+  expect(screen.getByText(/The Assessment column is/)).toBeInTheDocument();
 });
