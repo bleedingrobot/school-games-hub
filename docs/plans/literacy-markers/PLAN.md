@@ -8,6 +8,9 @@ spelling tests" (card, same day), from the mock-up page (address in project memo
 One report, the one maths has (`src/markers/`, Maths > Progress markers), with buttons Maths, Reading, Writing and All. It opens from both sides of
 the teacher's subject switch and prints what is showing. Maths evidence, its words and the assessment column stay as they are.
 
+Shortened 28 Dec 2026 NZ (James, by card): the assessment column shows only when a marker on the page has a result, and on paper the steps
+sit two across (one with the column). A full Year 5 maths report went from 6 printed pages to 3, and writing from 3 to 2.
+
 ## Rules
 
 - "Practice towards" a marker, never that it is met (James's rule for reading, ../ladder-reading/PLAN.md).

@@ -11,7 +11,8 @@ import type { MarkerYear } from '../../shared/report/ladderMarkers';
 
 /**
  * The maths assessment column (docs/ASSESSMENTS-PLAN.md stage 4), kept apart from the game evidence: marker id to the
- * newest assessment's level for it, in words. Null while it loads.
+ * newest assessment's level for it, in words. Null while it loads. The column shows only when a marker on the page has a result
+ * (James, 28 Dec 2026).
  */
 export type AssessmentColumn = Record<string, { level: string; label: string; title: string; when: string; parts: { label: string; mark: string }[] }>;
 const whenOf = (iso: string) => new Date(iso).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
@@ -91,7 +92,7 @@ function SpellingRow({ tests }: { tests: SpellingTests }) {
   );
 }
 
-function Marker({ m, words, assessments, tests }: { m: MarkerEvidence; words: Words; assessments?: AssessmentColumn | null; tests?: SpellingTests | null }) {
+function Marker({ m, words, assessments, tests }: { m: MarkerEvidence; words: Words; assessments?: AssessmentColumn; tests?: SpellingTests | null }) {
   const tone = m.noStep ? 'nostep' : m.best;
   const related = m.related.filter((e) => e.level !== 'none');
   const withColumn = assessments !== undefined;
@@ -123,7 +124,7 @@ function Marker({ m, words, assessments, tests }: { m: MarkerEvidence; words: Wo
       {withColumn && (
         <aside className="mk-marker__assess" aria-label="Assessment">
           <span className="mk-marker__assess-head">Assessment</span>
-          {assessments === null ? <p className="mk-assess mk-assess--none">Loading…</p> : <AssessmentCellView cell={assessments[m.marker.id]} />}
+          <AssessmentCellView cell={assessments[m.marker.id]} />
         </aside>
       )}
     </article>
@@ -131,7 +132,7 @@ function Marker({ m, words, assessments, tests }: { m: MarkerEvidence; words: Wo
 }
 
 /** One subject's markers: the numbers behind them, the pupil's own year, then other years when asked for. */
-function SubjectReport({ subject, report, showOther, assessments, tests, alone }: { subject: MarkerSubject; report: MarkerReport; showOther: boolean; assessments?: AssessmentColumn | null; tests?: SpellingTests | null; alone: boolean }) {
+function SubjectReport({ subject, report, showOther, assessments, tests, alone }: { subject: MarkerSubject; report: MarkerReport; showOther: boolean; assessments?: AssessmentColumn; tests?: SpellingTests | null; alone: boolean }) {
   const { own } = report;
   const words = wordsOf(subject);
   const maths = subject === 'maths';
@@ -184,6 +185,10 @@ function SubjectReport({ subject, report, showOther, assessments, tests, alone }
   );
 }
 
+/** The assessment results, when any marker on the page has one. */
+const columnFor = (report: MarkerReport, showOther: boolean, found?: AssessmentColumn | null): AssessmentColumn | undefined =>
+  found && [...report.own, ...(showOther ? report.other : [])].some((m) => found[m.marker.id]) ? found : undefined;
+
 /** `otherYears` adds the markers of other years that have evidence (James, 29 Nov 2026: own year only unless a box is ticked). */
 export function MarkerReportView({
   pupil,
@@ -196,13 +201,15 @@ export function MarkerReportView({
   subjects: readonly MarkerSubject[];
   today?: string;
   otherYears?: boolean;
-  /** The maths assessment column; leave it out for no column. */
+  /** The maths assessment results, null while they load. */
   assessments?: AssessmentColumn | null;
 }) {
   const yearName = pupil.year === null ? 'Year not set' : pupil.year === 0 ? 'New entrant' : `Year ${pupil.year}`;
   const yearWords = pupil.year !== null && pupil.yearBy === 'pupil' ? `Says ${yearName}` : yearName;
   const maths = subjects.includes('maths');
   const literacy = subjects.some((s) => s !== 'maths');
+  const mathsReport = maths ? markerReport(pupil) : null;
+  const column = mathsReport ? columnFor(mathsReport, otherYears, assessments) : undefined;
   const share = Math.round(EVIDENCE.secureShare * 100);
   const right = Math.round(EVIDENCE.someRight * 100);
   return (
@@ -229,9 +236,9 @@ export function MarkerReportView({
         <SubjectReport
           key={subject}
           subject={subject}
-          report={subject === 'maths' ? markerReport(pupil) : literacyMarkerReport(pupil, subject)}
+          report={subject === 'maths' ? mathsReport! : literacyMarkerReport(pupil, subject)}
           showOther={otherYears}
-          assessments={subject === 'maths' ? assessments : undefined}
+          assessments={subject === 'maths' ? column : undefined}
           tests={subject === 'writing' ? pupil.spelling : null}
           alone={subjects.length === 1}
         />
@@ -245,10 +252,12 @@ export function MarkerReportView({
               <b>Strong</b>: {share}% of the step’s facts are secure (right at least twice in a row). <b>Some</b>: at least {EVIDENCE.someAnswers} answers and{' '}
               {right}% right. <b>Started</b>: fewer answers or less right.
             </p>
-            <p>
-              The Assessment column is the newest Year 5 or 6 maths assessment, kept apart from the game evidence: Strong when at least 80% of the marker’s
-              parts were Correct, Some when half or more were Correct or Partly.
-            </p>
+            {column && (
+              <p>
+                The Assessment column is the newest Year 5 or 6 maths assessment, kept apart from the game evidence: Strong when at least 80% of the
+                marker’s parts were Correct, Some when half or more were Correct or Partly.
+              </p>
+            )}
             <p>
               This is evidence towards a marker, not proof it is met: markers also ask pupils to explain, use materials and solve problems, which game answers
               can’t show. Made by fixed rules from Games Hub maths records. Game records start again each New Season.
