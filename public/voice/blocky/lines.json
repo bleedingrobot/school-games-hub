@@ -74,5 +74,17 @@
  {
   "slug": "you-can-start-10-runs-a-day-come-back-tomorrow-for-more",
   "text": "You can start 10 runs a day. Come back tomorrow for more."
+ },
+ {
+  "slug": "every-level-up-and-every-boss-chest-asks-a-literacy-question-answer-right-to-pick-from-three-cards-or-quickly-for-four-if-you-fall-answer-right-for-a-second-wind",
+  "text": "Every level up and every boss chest asks a literacy question. Answer right to pick from three cards, or quickly for four. If you fall, answer right for a second wind."
+ },
+ {
+  "slug": "every-level-up-and-every-boss-chest-asks-a-literacy-question-first-answer-right-to-pick-from-three-cards-quick-and-right-for-four-a-wrong-answer-leaves-two",
+  "text": "Every level up and every boss chest asks a literacy question first. Answer right to pick from three cards, quick and right for four. A wrong answer leaves two."
+ },
+ {
+  "slug": "a-power-set-is-5-literacy-moments-finish-one-for-2-points-plus-1-for-each-right-answer",
+  "text": "A power set is 5 literacy moments. Finish one for 2 points, plus 1 for each right answer."
  }
 ]

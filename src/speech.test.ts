@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { bestVoice, deviceWords, speak, stopSpeaking, useReadAloud } from './speech';
+import { bestVoice, deviceWords, setGameWords, speak, stopSpeaking, useReadAloud } from './speech';
+import { LITERACY_CLIPS, literacyWords } from './literacy/words';
 
 describe('useReadAloud default', () => {
   beforeEach(() => localStorage.clear());
@@ -50,6 +51,13 @@ describe('useReadAloud default', () => {
       // Only once: a second tap doesn't say it again.
       window.dispatchEvent(new Event('pointerdown'));
       expect(plays).toHaveLength(2);
+      // While Literacy is picked a game's line that says "maths" says "literacy"; a question's own words never change.
+      const back = setGameWords(literacyWords);
+      speak('Maths set done!', 'voice/test/');
+      speak('We did addition in maths.', LITERACY_CLIPS);
+      back();
+      speak('Maths set done!', 'voice/test/');
+      expect(plays.slice(2)).toEqual(['voice/test/literacy-set-done.mp3', `${LITERACY_CLIPS}we-did-addition-in-maths.mp3`, 'voice/test/maths-set-done.mp3']);
     } finally {
       stopSpeaking();
       globalThis.Audio = real;

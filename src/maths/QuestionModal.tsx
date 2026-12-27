@@ -33,6 +33,7 @@ import { FeedbackPanel } from './FeedbackPanel';
 import { TimingClock, type Timing } from './TimingClock';
 import { useFeedbackSink } from './questionFeedback';
 import { choiceLines, helpChunks, questionLine, readsHelpAloud } from './readAloud';
+import { LITERACY_CLIPS } from '../literacy/words';
 import { canSpeak, loadClips, speak, stopSpeaking } from '../speech';
 import { isKnownSkill } from '../../shared/maths/untimed';
 import { lessonSkillOf } from '../../shared/maths/lessons';
@@ -42,8 +43,6 @@ import './maths.css';
 
 /** How long the feedback shows, in milliseconds. */
 export const FEEDBACK_MS = { right: 800, wrong: 2000 };
-/** Bella reading the literacy questions (scripts/literacy-voice.py). */
-const LITERACY_CLIPS = `${import.meta.env.BASE_URL}voice/literacy/`;
 /** A finished sentence takes longer to read than a sum (literacy questions). */
 const LITERACY_WRONG_MS = 4000;
 /** How long a literacy answer is said to have taken, at most. */
@@ -1212,10 +1211,11 @@ export function QuestionModal({
         tabIndex={-1}
         data-result={result ? (result.correct ? 'right' : 'wrong') : undefined}
         data-help={helpOpen && (card || help) ? 'open' : undefined}
+        data-own-words={literacy ? true : undefined}
         data-read={!inline && !helpOpen && (literacy?.passage || literacy?.picture) ? true : undefined}
         data-side={!inline && (isFigure(question.figure) || picture || (helpOpen && (card || help))) ? true : undefined}
       >
-        <h2 id={titleId} className="question__title">
+        <h2 id={titleId} className="question__title" data-game-words>
           {title}
         </h2>
         {timing && (
@@ -1238,7 +1238,7 @@ export function QuestionModal({
             )}
           </div>
         )}
-        {note && <p className="question__note">{note}</p>}
+        {note && <p className="question__note" data-game-words>{note}</p>}
         {/* The picture and Help me: above the question on phones, beside it on wide screens (James, 26 Nov 2026: "a little
             wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked.
             With help open on a phone the sum moves up beside its picture and the help scrolls under it (data-help in maths.css). */}

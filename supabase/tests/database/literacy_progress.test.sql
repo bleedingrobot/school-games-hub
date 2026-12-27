@@ -1,7 +1,7 @@
 -- Literacy progress (migration 20261226143730): the subject picked, the separate records, and that maths is never touched.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(56);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -120,6 +120,28 @@ select is(public.record_fact_answers(pg_temp.id('0a'), 'mul', gen_random_uuid(),
 update public.maths_help_pending set kind = 'array' where player = pg_temp.id('0a');
 select is(public.record_literacy_answers(pg_temp.id('0a'), gen_random_uuid(),
   jsonb_build_array(jsonb_build_object('key', 'lit:long-i:ight', 'correct', true, 'at', (extract(epoch from now()) * 1000)::bigint))), 1, '... and the other way round');
+
+-- ---- A student's own literacy focus (migration 20261227124001) ----
+select pg_temp.ana();
+select throws_ok($$ select public.set_my_literacy_focus(array['lit-long-i']) $$, '42501', null, 'no pick while literacy is off for the class');
+select pg_temp.fin();
+select public.literacy_open_class((select id from made), true);
+select pg_temp.ana();
+select throws_ok($$ select public.set_my_literacy_focus(array['tables-3']) $$, '23514', null, 'never a maths skill');
+select is(public.set_my_literacy_focus(array['lit-short-a'], true) #> '{own,skills}', '["lit-short-a"]'::jsonb, 'a student picks their own');
+select is(public.my_literacy_ladder() #>> '{focus,source}', 'teacher-class', 'the teacher''s focus still comes first');
+select throws_ok($$ select * from public.student_literacy_focus $$, '42501', null, 'nobody reads the picks directly');
+select pg_temp.reset();
+update public.maths_focuses set ended_at = now() where skills[1] like 'lit-%';
+select is(public.subject_context(pg_temp.id('0a')) -> 'focus' ->> 'source', 'student', 'then the games follow their pick');
+select is(public.maths_focus_of(pg_temp.id('0a')) ->> 'source', 'teacher-class', 'and maths is not touched');
+select pg_temp.fin();
+select is(public.teacher_class_literacy((select id from made)) #>> '{students,0,focus,source}', 'student', 'the teacher sees it is their own');
+select is(public.teacher_class_literacy((select id from made)) #>> '{students,0,month}', '4', 'and four weeks of answers');
+select public.teacher_set_students_choose_focus(false, (select id from made));
+select pg_temp.ana();
+select is(public.my_literacy_ladder() -> 'focus', 'null'::jsonb, 'the class switch turns it off');
+select is(public.set_my_literacy_focus(null) -> 'own', 'null'::jsonb, 'and going back to auto always works');
 
 select * from finish();
 rollback;

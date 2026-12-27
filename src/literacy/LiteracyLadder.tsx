@@ -1,11 +1,20 @@
-/** Literacy's box on the home page: the teacher's focus if there is one, then the player's own ladders. */
+/** Literacy's box on the home page: the focus and a way to pick one (the same card as maths), then the player's own ladders. */
 import { useEffect, useState } from 'react';
-import { describeEnd } from '../../shared/maths/focus';
-import { focusSkillNames } from '../../shared/literacy/focus';
+import { FocusCard, type CardFocus } from '../components/FocusCard';
 import { focusIdOf } from '../../shared/literacy/show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, type LiteracyFact } from '../../shared/literacy/skills';
-import { fetchMyLiteracyLadder, type MyLiteracyLadder } from '../data/literacy';
+import { fetchMyLiteracyLadder, saveMyLiteracyFocus, type MyLiteracyLadder } from '../data/literacy';
 import './literacy.css';
+
+/** In the card's words, where a skill has its focus id. */
+const cardFocus = ({ focus, own, canChoose }: MyLiteracyLadder): CardFocus => ({
+  source: focus?.source ?? 'auto',
+  skills: (focus?.skills ?? []).map(focusIdOf),
+  onlyThese: focus?.onlyThese ?? false,
+  endsAt: focus?.endsAt ?? null,
+  canChoose,
+  own: own && { skills: own.skills.map(focusIdOf), onlyThese: own.onlyThese },
+});
 
 export function LiteracyLadder() {
   const [mine, setMine] = useState<MyLiteracyLadder | 'failed' | null>(null);
@@ -21,18 +30,19 @@ export function LiteracyLadder() {
   }, []);
   if (mine === null) return null;
   if (mine === 'failed') return <p className="lit-ladder__none">Your literacy ladders didn’t load. Open this page again to see them.</p>;
-  const { focus, facts } = mine;
   return (
-    <section className="lit-ladder" aria-labelledby="lit-ladder-title">
-      <h2 id="lit-ladder-title">My literacy</h2>
-      {focus && (
-        <p>
-          Your teacher picked {focusSkillNames(focus.skills.map(focusIdOf))} {focus.endsAt && describeEnd(focus.endsAt)}
-        </p>
-      )}
-      <LadderLists facts={facts} />
-      <p className="lit-ladder__none">Get a kind of question right three times in a row and it counts. A skill ticks when enough kinds count.</p>
-    </section>
+    <FocusCard
+      subject="literacy"
+      title="My literacy"
+      focus={cardFocus(mine)}
+      save={async (skills, onlyThese) => setMine(await saveMyLiteracyFocus(skills, onlyThese))}
+      clear={async () => setMine(await saveMyLiteracyFocus([], false))}
+    >
+      <div className="lit-ladder lit-ladder--inside">
+        <LadderLists facts={mine.facts} />
+        <p className="lit-ladder__none">Get a kind of question right three times in a row and it counts. A skill ticks when enough kinds count.</p>
+      </div>
+    </FocusCard>
   );
 }
 

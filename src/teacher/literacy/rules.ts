@@ -6,7 +6,7 @@ import { focusSkillNames, parseLiteracyFocus } from '../../../shared/literacy/fo
 import { focusIdOf, literacySkillOf } from '../../../shared/literacy/show';
 import { ladderOf, literacyProgress, LITERACY_LADDERS, LITERACY_SKILLS, type LadderId, type LiteracySkill, type SkillProgress } from '../../../shared/literacy/skills';
 import type { LiteracyStudent } from '../../data/literacy';
-import { needsHelp } from '../../maths/focusHelp';
+import { HELP_MIN_ANSWERS, needsHelp } from '../../maths/focusHelp';
 import { MOST_LESSONS } from '../week/snapshot';
 
 export interface LadderPlace {
@@ -100,12 +100,26 @@ export function literacyWeek(students: readonly LiteracyStudent[]): LiteracyWeek
   };
 }
 
+/** Below this share right, a skill is worth naming as hard. */
+const HARD_BELOW = 0.8;
+
+/** The skills this class got wrong most this week, lowest share right first. Skills with only a few answers say too little. */
+export function hardestSkills(students: readonly Pick<LiteracyStudent, 'week'>[], most = 3): { skill: LiteracySkill; answers: number; correct: number }[] {
+  const all = weekBySkill(students.flatMap((s) => s.week));
+  return LITERACY_SKILLS.flatMap((skill) => {
+    const row = all.get(skill.id);
+    return row && row.answers >= HELP_MIN_ANSWERS && row.correct / row.answers < HARD_BELOW ? [{ skill, ...row }] : [];
+  })
+    .sort((a, b) => a.correct / a.answers - b.correct / b.answers)
+    .slice(0, most);
+}
+
 /** Their literacy focus now, in the words the Students tab uses for maths. */
 export function literacyFocusText(student: Pick<LiteracyStudent, 'focus'> | undefined): string {
   const focus = parseLiteracyFocus(student?.focus);
   if (!focus) return 'Auto (ladder)';
-  const source = (student!.focus as { source?: unknown }).source;
-  return `${source === 'teacher-class' ? 'Class' : source === 'teacher-group' ? 'Group' : 'Just them'}: ${focusSkillNames(focus.skills.map(focusIdOf))}`;
+  const { source } = focus;
+  return `${source === 'student' ? 'Own' : source === 'teacher-class' ? 'Class' : source === 'teacher-group' ? 'Group' : 'Just them'}: ${focusSkillNames(focus.skills.map(focusIdOf))}`;
 }
 
 /** How far up the literacy ladders they are: "12 skills ticked". */

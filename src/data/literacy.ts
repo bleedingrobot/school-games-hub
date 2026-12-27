@@ -23,15 +23,33 @@ export type LiteracyRecord = FactStats & LiteracyFact;
 
 export interface MyLiteracyLadder {
   facts: LiteracyRecord[];
-  /** The teacher's focus running for me, if any. */
+  /** What I'm on: a teacher's focus, my own pick, or null for the ladders. */
   focus: LiteracyFocus | null;
+  /** The class lets students choose their own. */
+  canChoose: boolean;
+  /** My own pick, kept underneath a teacher's focus. */
+  own: LiteracyFocus | null;
+}
+
+function readLadder(data: unknown): MyLiteracyLadder | null {
+  const raw = data as { facts?: LiteracyRecord[]; focus?: unknown; canChoose?: unknown; own?: object | null } | null;
+  if (!Array.isArray(raw?.facts)) return null;
+  return { facts: raw.facts, focus: parseLiteracyFocus(raw.focus), canChoose: raw.canChoose !== false, own: raw.own ? parseLiteracyFocus({ ...raw.own, source: 'student' }) : null };
 }
 
 export async function fetchMyLiteracyLadder(): Promise<MyLiteracyLadder> {
   const { data, error } = await supabase.rpc('my_literacy_ladder' as never);
-  const raw = data as { facts?: LiteracyRecord[]; focus?: unknown } | null;
-  if (error || !Array.isArray(raw?.facts)) throw new FriendlyError('We couldn’t load your literacy ladder.');
-  return { facts: raw.facts, focus: parseLiteracyFocus(raw.focus) };
+  const mine = error ? null : readLadder(data);
+  if (!mine) throw new FriendlyError('We couldn’t load your literacy ladder.');
+  return mine;
+}
+
+/** Saves my own pick (focus ids, "lit-..."), or with none goes back to auto. Returns my ladder as it is now. */
+export async function saveMyLiteracyFocus(skills: string[], onlyThese: boolean): Promise<MyLiteracyLadder> {
+  const { data, error } = await supabase.rpc('set_my_literacy_focus' as never, { skills, only_these: onlyThese } as never);
+  const mine = error ? null : readLadder(data);
+  if (!mine) throw new FriendlyError(error && ['22023', '42501'].includes(error.code) ? error.message : 'We couldn’t save your focus. Please try again.');
+  return mine;
 }
 
 // ---------------------------------------------------------------- teachers (migration 20261227073900)
@@ -42,12 +60,14 @@ export interface LiteracyStudent {
   /** The part of their school email before the @, as on the maths Skill map. */
   realName: string | null;
   facts: LiteracyRecord[];
-  /** The teacher's literacy focus running for them, as the database sends it (parseLiteracyFocus reads it). */
+  /** Their literacy focus now (a teacher's or their own), as the database sends it (parseLiteracyFocus reads it). */
   focus?: unknown;
   /** The question types that became secure in the last 7 days. */
   secured: string[];
   /** The last 7 days: question type, answers, right. */
   week: [key: string, answers: number, right: number][];
+  /** Questions answered in the last 28 days. */
+  month?: number;
 }
 
 export interface ClassLiteracy {

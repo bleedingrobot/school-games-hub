@@ -198,14 +198,22 @@ const base = fakeSupabase().supabase;
 const session = { user: { id: 'me' }, access_token: 'preview' };
 type Listener = (event: string, s: unknown) => void;
 
+let ownLiteracy: { skills: string[]; onlyThese: boolean } | null = null;
 const wordSaves = new Map<string, { stash: unknown; version: number; won: number }>();
 export const supabase = {
   ...base,
   rpc: (name: string, args?: Record<string, unknown>) => {
     // Literacy (?pupil=teacher shows the subject switch): the pick is taken, and nothing answered yet.
     if (name === 'set_my_subject') return Promise.resolve({ data: null, error: null });
-    if (name === 'my_literacy_ladder')
-      return Promise.resolve({ data: { facts: [], focus: { skills: ['lit-soft-c-g'], onlyThese: false, endsAt: new Date(Date.now() + 3 * 86_400_000).toISOString() } }, error: null });
+    // Their own literacy pick saves here; ?litfocus=teacher shows a teacher's focus over it.
+    if (name === 'set_my_literacy_focus') ownLiteracy = (args?.skills as string[] | null)?.length ? { skills: args!.skills as string[], onlyThese: args!.only_these === true } : null;
+    if (name === 'my_literacy_ladder' || name === 'set_my_literacy_focus') {
+      const teacher = new URLSearchParams(window.location.search).get('litfocus') === 'teacher';
+      const focus = teacher
+        ? { source: 'teacher-class', skills: ['lit-soft-c-g'], onlyThese: false, endsAt: new Date(Date.now() + 3 * 86_400_000).toISOString() }
+        : ownLiteracy && { source: 'student', ...ownLiteracy, endsAt: null };
+      return Promise.resolve({ data: { facts: [], focus, canChoose: true, own: ownLiteracy }, error: null });
+    }
     if (name === 'save_my_avatar') {
       const avatar = { ...(args?.avatar as Record<string, string>) };
       // The server writes the ring itself.

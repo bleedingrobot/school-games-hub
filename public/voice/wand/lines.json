@@ -166,5 +166,29 @@
  {
   "slug": "gold-shield",
   "text": "Gold shield!"
+ },
+ {
+  "slug": "a-star-boost-a-lucky-shield-and-new-wizards-each-need-a-literacy-answer-a-wrong-answer-is-fine-you-see-the-right-one-and-carry-on",
+  "text": "A star boost, a lucky shield and new wizards each need a literacy answer. A wrong answer is fine. You see the right one and carry on."
+ },
+ {
+  "slug": "literacy-set-done-well-done",
+  "text": "Literacy set done! Well done."
+ },
+ {
+  "slug": "a-literacy-set-is-5-literacy-moments-finish-one-for-2-points-plus-1-for-each-right-answer",
+  "text": "A literacy set is 5 literacy moments. Finish one for 2 points, plus 1 for each right answer."
+ },
+ {
+  "slug": "first-spell-set-finish-your-first-literacy-set-answer-5-literacy-questions",
+  "text": "First Spell Set. Finish your first literacy set (answer 5 literacy questions)."
+ },
+ {
+  "slug": "grand-wizard-finish-25-literacy-sets",
+  "text": "Grand Wizard. Finish 25 literacy sets."
+ },
+ {
+  "slug": "golden-wand-trophy-finish-a-literacy-set-on-20-different-days",
+  "text": "Golden Wand Trophy. Finish a literacy set on 20 different days."
  }
 ]

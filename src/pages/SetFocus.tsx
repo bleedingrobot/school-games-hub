@@ -167,7 +167,7 @@ function ClassFocus({
 
   return (
     <>
-      {subject === "maths" && <section className="panel" aria-labelledby="choose-title">
+      <section className="panel" aria-labelledby="choose-title">
         <h2 id="choose-title" className="panel__title">
           Students choosing their own focus
         </h2>
@@ -184,9 +184,9 @@ function ClassFocus({
         <p className="class-panel__hint">
           On: a student can pick their own skills on their home page, unless a
           focus from you is running. Off: they get your focus, or the ladder. What a
-          student picked is kept, and comes back if you turn this back on.
+          student picked is kept, and comes back if you turn this back on. This one switch is for maths and literacy.
         </p>
-      </section>}
+      </section>
 
       <section className="panel" aria-labelledby="running-title">
         <h2 id="running-title" className="panel__title">
@@ -199,7 +199,7 @@ function ClassFocus({
           <p className="panel__empty">
             {subject === "maths"
               ? "None running. Students follow their own choice, or the ladder."
-              : "None running. Students follow their own literacy ladders."}
+              : "None running. Students follow their own choice, or their literacy ladders."}
           </p>
         ) : (
           <ul className="class-panel__list">
@@ -273,7 +273,7 @@ function Running({
   async function end() {
     try {
       await endFocus(batch.batch);
-      onDone(`Ended: ${whoFor(batch)} go back to their own ${isLiteracyFocus(batch.skills) ? "ladders" : "choice, or the ladder"}.`);
+      onDone(`Ended: ${whoFor(batch)} go back to their own choice, or the ladder.`);
     } catch (error) {
       onError(error);
     }

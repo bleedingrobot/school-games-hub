@@ -7,12 +7,14 @@ import { LITERACY_SKILLS } from '../../shared/literacy/skills';
 import { noteLiteracyOpen, useSubject } from './subject';
 import { SubjectHome } from './SubjectHome';
 import { SubjectWords } from './SubjectWords';
+import { literacyWords } from './words';
 import { rightParts, sessionSteps, withSecondGo } from './word-wizards/rules';
 import { WORDS } from './word-wizards/words';
 import { literacyRoutes } from './WordGamePage';
 
 vi.mock('../data/literacy', () => ({ saveMySubject: vi.fn(async () => undefined), fetchLiteracyOpen: vi.fn(async () => false) }));
-vi.mock('../speech', () => ({ speak: vi.fn(), stopSpeaking: vi.fn(), canReadAloud: () => true }));
+const words = vi.hoisted(() => ({ setGameWords: vi.fn(() => () => undefined) }));
+vi.mock('../speech', () => ({ speak: vi.fn(), stopSpeaking: vi.fn(), canReadAloud: () => true, ...words }));
 
 /** Stands in for the one home page. */
 function Home() {
@@ -26,7 +28,7 @@ function open(role: 'student' | 'teacher', path = '/') {
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route index element={<SubjectHome><Home /></SubjectHome>} />
-          <Route path="bite" element={<p aria-label="Maths set">One maths answer in Maths Monsters<SubjectWords /></p>} />
+          <Route path="bite" element={<div aria-label="Maths set">One maths answer in Maths Monsters<div data-own-words><i data-game-words>Maths boost: </i>“Maths is fun.” Fact or opinion?</div><SubjectWords /></div>} />
           {literacyRoutes()}
         </Routes>
       </MemoryRouter>
@@ -36,16 +38,13 @@ function open(role: 'student' | 'teacher', path = '/') {
 
 beforeEach(() => sessionStorage.clear());
 
-it('gives pupils the maths home page as before, from every address, while literacy is off', async () => {
+it('gives pupils the maths home page as before, from every address, until their class has literacy, and again once it closes', async () => {
   for (const path of ['/', '/literacy', '/literacy/word-wizards', '/word-battle']) {
     open('student', path);
     expect(await screen.findByRole('heading', { name: 'Home for maths' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup();
   }
-});
-
-it('opens to a student once their class has it, and closes again', () => {
   open('student');
   act(() => noteLiteracyOpen('made-up-student', true));
   fireEvent.click(screen.getByRole('button', { name: /Literacy/ }));
@@ -69,7 +68,9 @@ it('asks a teacher once, keeps one home page for both subjects, and says literac
   expect(screen.getByRole('heading', { name: 'Home for literacy' })).toBeInTheDocument();
   cleanup();
   open('teacher', '/bite');
-  expect(screen.getByLabelText('Literacy set')).toHaveTextContent('One literacy answer in Maths Monsters');
+  expect(screen.getByLabelText('Literacy set')).toHaveTextContent('One literacy answer in Maths MonstersLiteracy boost: “Maths is fun.” Fact or opinion?');
+  // The voice says it too.
+  expect(words.setGameWords).toHaveBeenCalledWith(literacyWords);
   cleanup();
   open('teacher');
   fireEvent.click(await screen.findByRole('button', { name: 'Maths' }));
