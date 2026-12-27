@@ -5,6 +5,7 @@
  * they're in). Every change goes to the "space-game" server function, which rolls the dice,
  * runs the rules and saves the result. The page never changes a game itself.
  */
+import type { LiteracyEnd, LiteracyShow } from '../../shared/literacy/show';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { BoardChoice } from '../../shared/space/boards';
 import type { Settings, SpaceEvent, SpaceState } from '../../shared/space/engine';
@@ -95,12 +96,14 @@ export async function askSpace(request: SpaceAction): Promise<SpaceGame> {
 export interface SpaceMathsReply {
   game: SpaceGame;
   /** The question to show (an `answer` is never sent with it). */
-  question?: { id: number; skill: string; kind: string; parts: string[]; spoken: string; choices?: number[]; choiceLabels?: string[]; input?: 'whole' | 'decimal'; maxLength?: number };
+  question?: { id: number; skill: string; kind: string; parts: string[]; spoken: string; choices?: number[]; choiceLabels?: string[]; input?: 'whole' | 'decimal'; maxLength?: number; prompt?: string; literacy?: LiteracyShow };
   /** The question after a turn was already answered. */
   done?: boolean;
   /** For an answer: was it right, and what was the answer. */
   right?: boolean;
   answer?: number;
+  /** After a wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 /** Like askSpace, but also returns whatever else the server said (a maths question, or the marking). */

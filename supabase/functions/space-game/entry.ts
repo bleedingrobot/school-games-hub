@@ -2,13 +2,14 @@
 // `npm run build:functions` to rebuild index.ts, the single file that actually gets deployed.
 import { userIdFromToken } from '../_shared/signIn';
 import { inviteServices } from '../_shared/invites';
-import type { FactStats } from '../../../shared/maths/leitner';
-import { packIdOfKey, parseFocus } from '../../../shared/maths/focus';
+import { isLiteracyKey } from '../../../shared/literacy/show';
+import { packIdOfKey } from '../../../shared/maths/focus';
 import { makePlaceSyncer } from '../../../shared/maths/syncPlace';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
-import { recordPackAnswers } from '../_shared/recordAnswers';
+import { recordMathsAnswers, recordPackAnswers } from '../_shared/recordAnswers';
 import { spaceGameHandler, type SpaceGameRow } from './handler';
-import { admin } from '../_shared/admin';
+import { admin, rpcCaller } from '../_shared/admin';
+import { subjectContext } from '../_shared/subject';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -134,23 +135,8 @@ Deno.serve(
       return parseMathsSwitch((data as { space_maths?: string } | null)?.space_maths);
     },
     async loadMathsContext(player) {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        logProblem('maths records', error?.code);
-        return null;
-      }
-      const context = data as {
-        facts: FactStats[];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus: the questions are then the times-table step, as before.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+      const context = await subjectContext(rpcCaller('space-game'), player);
+      return context === 'busy' ? null : context;
     },
     async loadQuestion(game, seat, kind) {
       const { data, error } = await admin
@@ -188,6 +174,7 @@ Deno.serve(
       if (error) logProblem('drop question', error.code);
     },
     async recordAnswer(player, once, answer) {
+      if (isLiteracyKey(answer.key)) return void (await recordMathsAnswers((name, args) => admin.rpc(name, args), player, [answer], once, 'space-game'));
       const pack = packIdOfKey(answer.key) ?? 'times-tables';
       // Saved the shared way, so untimed skills and two-step types are timed as in every other game (and focus results counted).
       const { error } = await recordPackAnswers((name, args) => admin.rpc(name, args), player, pack, await batchIdFor(once), [answer], 'space-game');

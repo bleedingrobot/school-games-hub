@@ -9,6 +9,7 @@ import { step } from '../../../shared/iron/physics';
 import { COUNTDOWN_STEPS } from '../../../shared/iron/config';
 import { newRace, placings, type RaceSetup } from '../../../shared/iron/race';
 import { inputsFor } from '../../../shared/iron/replay';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { parseFocus } from '../../../shared/maths/focus';
 import { LADDER } from '../../../shared/maths/ladder';
 import { markQuestion } from '../../../shared/maths/serverQuestions';
@@ -264,4 +265,21 @@ it('marks crates once, replays the race with its weapons, refuses other pupilsâ€
       }
     }
   }
+});
+
+it('asks a literacy pupil on the crates and in the pit, pays the quick triple, and sends the answer only after a wrong one', async () => {
+  const db = memoryServices();
+  db.mathsContext = async () => ({ facts: [], focus: literacyFocus(), settings: {} });
+  const handler = makeHandler(db);
+  const start = await post(handler, 'ana', { action: 'start', car: 'inferno' });
+  const seed = start.body.seed as number;
+  const sent = start.body.questions as { literacy?: object }[];
+  expect(sent.every((q) => q.literacy)).toBe(true);
+  expect(JSON.stringify(sent)).not.toMatch(/"end"|"answer"|lit:/);
+  const [q0, q1] = db.races[`ana:${seed}`].questions;
+  const wrong = await post(handler, 'ana', { action: 'answer', seed, slot: 0, answer: q0.answer === 0 ? 1 : 0, ms: 900 });
+  expect(wrong.body).toMatchObject({ right: false, end: q0.end });
+  const right = await post(handler, 'ana', { action: 'answer', seed, slot: 1, answer: q1.answer, ms: 1000 });
+  expect(right.body).toEqual({ right: true, quick: true, answer: q1.answer, kind: 'triple' });
+  expect(db.answers[1].answers[0]).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
 });

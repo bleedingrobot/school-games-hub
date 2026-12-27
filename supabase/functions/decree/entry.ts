@@ -1,9 +1,9 @@
 // Connects the decree handler to Supabase. Edit handler.ts (or shared/decree/server.ts) for the logic, then run
 // `npm run build:functions -- decree` to rebuild index.ts, the single file that actually gets deployed.
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Album, StoredReign } from '../../../shared/decree/server';
+import type { Question } from '../../../shared/maths/skillPack';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -30,24 +30,17 @@ Deno.serve(
       }
       return (data as { decree_enabled?: boolean }).decree_enabled === true;
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`decree: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      } as MathsContext;
+    async literacyOn(player) {
+      const on = await call<boolean>('literacy_on', { player });
+      return on === 'busy' ? null : on === true;
+    },
+    async askAgain(player, id, questions) {
+      const kept = await call<Question[] | null>('decree_ask_again', { player, reign: id, questions });
+      return kept === 'busy' ? null : kept;
+    },
+    async mathsContext(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async load(player) {
       const r = await call<{ reign: (StoredReign & { id: number | string }) | null; album: Album; finishedToday: number | string }>('decree_load', { player });

@@ -3,6 +3,7 @@
  * supabase/migrations/20261119000900_goblinstorm.sql (a seed used once, a slot marked once, a run finished once).
  */
 import type { FactAnswer } from '../maths/leitner';
+import type { MathsFocus } from '../maths/focus';
 import type { MathsContext } from '../maths/serverQuestions';
 import { freshSave, newUnlocks, type Answered, type Finished, type GoblinStormServices, type KeptRun, type RunToKeep, type Save } from './server';
 
@@ -16,6 +17,9 @@ export interface MemoryWorld {
   recorded: { player: string; once: string; answers: FactAnswer[] }[];
   clock: number;
 }
+
+/** What the preview's pupil picked: none means its own maths focus. PREVIEW_LITERACY=1 swaps in the literacy ladder. */
+export const PICKED = { focus: null as MathsFocus | null };
 
 export function memoryServices(options: Partial<Pick<MemoryWorld, 'enabled' | 'unlimited' | 'double' | 'context' | 'clock'>> & { random?: () => number } = {}) {
   const world: MemoryWorld = {

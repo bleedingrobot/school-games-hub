@@ -12,6 +12,7 @@ import { encodeInputs, packInput } from '../../../shared/mine/inputs';
 import { gateChoices, questionPlan } from '../../../shared/mine/maths';
 import { Controls } from './controls';
 import { factText } from './factText';
+import { endOf } from '../../maths/shownQuestion';
 import { nextGoal } from './guide';
 import { formatClock, type LevelInfo } from './levels';
 import { MineMap } from './MineMap';
@@ -614,7 +615,7 @@ export function MineRun({
     const asked = question!;
     if (asked.trialQ) {
       const q = asked.trialQ;
-      return { correct: value === q.answer, fact: trialFact(q), boxBefore: 0, boxAfter: 0, answer: q.answer };
+      return { ...(value === q.answer ? {} : endOf(q)), correct: value === q.answer, fact: trialFact(q), boxBefore: 0, boxAfter: 0, answer: q.answer };
     }
     // The server marks it. If the answer was sent and the reply was lost, a retry sends that same answer again (it is
     // answered the same way and counted once).
@@ -622,7 +623,7 @@ export function MineRun({
     pending.current.set(asked.slot, sendValue);
     return answerQuestion(started!, level.id, flight, asked.slot, sendValue, ms).then((r) => {
       pending.current.delete(asked.slot);
-      return { correct: r.correct, fact: factText(asked.q, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer };
+      return { ...endOf(r), correct: r.correct, fact: factText(asked.q, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer };
     });
   }
   function onAnswered(result: MarkedAnswer) {

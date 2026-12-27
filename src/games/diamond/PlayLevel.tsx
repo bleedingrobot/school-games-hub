@@ -6,7 +6,8 @@
  * picture only reads the engine's state. Nugget's guided first go and first-time tips come from ./guide.ts.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { CLAW_R, FIELD_H, FIELD_W, LAST_LEVEL, PIVOT, RARE_TIER_NAME, TICKS_PER_SECOND, chanceWords, gemOf, isRare, levelSpec, rareOf, type DigTier, type GemId, type RareId } from '../../../shared/diamond/config';
 import { TIER_RULES, digTierOf, goalWords, type Caught } from '../../../shared/diamond/caverns';
 import { answer as answerSlip, startLevel, step, type LevelState, type Phase } from '../../../shared/diamond/engine';
@@ -471,12 +472,12 @@ export function PlayLevel({
   }, []);
 
   const q = slot !== null ? started.questions[slot] : undefined;
-  const shown: ShownQuestion | null = q ? { id: started.seed * 10 + q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure } : null;
+  const box = q ? { ...shown(q), id: started.seed * 10 + q.slot } : null;
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const r = await backend.answer(started.seed, slot!, value, ms);
     if (!r.ok) return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 };
-    return { correct: r.value.correct, fact: factText(q!, r.value.answer), boxBefore: 0, boxAfter: 0, answer: r.value.answer, reward: r.value.correct ? 'Firm grip!' : undefined };
+    return { ...endOf(r.value), correct: r.value.correct, fact: factOr(q!, r.value.answer, factText(q!, r.value.answer)), boxBefore: 0, boxAfter: 0, answer: r.value.answer, reward: r.value.correct ? 'Firm grip!' : undefined };
   };
 
   const onAnswered = (result: MarkedAnswer) => {
@@ -614,9 +615,9 @@ export function PlayLevel({
 
       {checking && <p className="dd-checking" role="status">{boss ? 'The referee is checking the fight…' : asteroid ? 'Counting your space finds…' : bed ? 'Counting your fossils…' : 'Counting your gems…'}</p>}
 
-      {shown && (
+      {box && (
         <QuestionModal
-          question={shown}
+          question={box}
           title={boss && stateRef.current.strikeSpot !== null ? 'Strike!' : wriggling ? 'It’s wriggling!' : cracking ? 'It’s cracking!' : wobbling ? 'It’s wobbling loose!' : 'Hold on!'}
           note={boss && stateRef.current.strikeSpot !== null ? `You hit ${boss.name}’s weak spot! Answer right for a big hit. The clock waits for you.` : wobbling ? `The ${spaceName(wobbling)} is wobbling loose in the low gravity! Answer to hold on. The clock waits for you.` : cracking ? `The ${fossilName(cracking)} is cracking! Answer to hold on. The clock waits for you.` : wriggling ? `${monsterName(wriggling.species)} is trying to wriggle free! Answer to hold on. The clock waits for you.` : hud.passed ? 'Answer to keep your grip.' : 'Slippery! Answer to keep your grip. The clock waits for you.'}
           onSubmit={onSubmit}

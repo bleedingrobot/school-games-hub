@@ -12,11 +12,22 @@ import { BANDED_PACKS, type TopicId } from '../../maths/skillPacks';
 import { bandFor, quickSeconds } from '../bands';
 import { cleanParams, solveClaim } from '../../maths/claim';
 import { quickMsForPack } from '../../maths/config';
+import { receiptRight } from '../../literacy/ask';
 import { packIdOfKey } from '../../maths/ladder';
 import { isTopicId } from '../topics';
 
 /** One question a student answered in a battle: from the maths ladder (since 26 Nov 2026), or the old way, from the attack's topic. */
-export type QuestionReport = LadderReport | TopicReport;
+export type QuestionReport = LadderReport | TopicReport | LiteracyReport;
+
+/** A literacy question: the `literacy` function marked and saved it, so only its receipt comes here (monster/handler.ts checks the stamp). */
+export interface LiteracyReport {
+  topic: 'literacy';
+  key: '';
+  receipt: string;
+  given: number;
+  ms: number;
+  at: number;
+}
 
 /**
  * A question from the student's maths ladder (the same questions as the other games, James 26 Nov 2026). The server makes it again
@@ -81,7 +92,8 @@ export function packOfReport(q: QuestionReport): string {
 }
 
 /** How fast counts as quick for this question, in ms: the ladder's own time for the pack, or the old topic and band time. */
-export function quickMsOfReport(q: { topic: TopicId | 'ladder'; band?: number; key: string }): number {
+export function quickMsOfReport(q: { topic: TopicId | 'ladder' | 'literacy'; band?: number; key: string }): number {
+  if (q.topic === 'literacy') return Infinity; // Never timed.
   return q.topic === 'ladder' ? quickMsForPack(packIdOfKey(q.key)) : quickSeconds(q.topic, q.band ?? 1) * 1000;
 }
 
@@ -106,6 +118,7 @@ export function markQuestion(q: unknown, area: number, far: boolean): Marked {
   if (!q || typeof q !== 'object') return { ok: false, problem: 'question' };
   const r = q as Record<string, unknown>;
   if (r.topic === 'ladder') return markLadder(r);
+  if (r.topic === 'literacy') return typeof r.receipt === 'string' ? { ok: true, correct: receiptRight(r.receipt) } : { ok: false, problem: 'question-receipt' };
   if (!isTopicId(r.topic)) return { ok: false, problem: 'question-topic' };
   const topic = r.topic;
   if (typeof r.key !== 'string' || r.key.length > 60) return { ok: false, problem: 'question-key' };

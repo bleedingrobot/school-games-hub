@@ -15,6 +15,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useGameKeys } from '../../kit';
 import { randomAvatar } from '../../avatar/avatarParts';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { markAnswer, type LiteracyAsks, type LiteracyResult } from '../../literacy/asks';
 import { skipRule, spendSkip, useSkipRule } from '../../maths/questionLog';
 import { useSound } from '../../sound';
 import type { BotLevel } from '../../../shared/botGame';
@@ -37,7 +38,7 @@ import {
 import { ITEMS, type ItemKind } from '../../../shared/space/items';
 import { makeSpacePack, pickSpaceQuestion } from '../../../shared/space/mathsQuestion';
 import { randomFromSeed } from '../../../shared/space/random';
-import { encodeAction, type SpaceGameReport } from '../../../shared/space/save';
+import { encodeAction, type SpaceGameReport, type SpaceMathsAnswer } from '../../../shared/space/save';
 import { startSpaceBot, type SpaceBot } from './botThread';
 import { Dice, DieFace } from './Dice';
 import { BoardOverlays, Choice, ItemPicker, ItemTiles, MissionLog, Podium, RocketsPanel, type Picking } from './parts';
@@ -79,6 +80,8 @@ export interface SpaceMaths {
   focus?: MathsFocus;
   /** Asks for the focus again. It is asked as a new game starts, so a change shows up in the next game and never halfway through one. */
   refreshFocus?: () => Promise<MathsFocus>;
+  /** While Literacy is picked: the literacy questions, in place of the maths ones. */
+  literacy?: LiteracyAsks;
 }
 
 const MOMENT_TITLE = { wormhole: 'Wormhole boost', 'black-hole': 'Black hole escape' } as const;
@@ -90,8 +93,15 @@ const MOMENT_NOTE = {
 /** The question on the side card after your turn: waiting to be answered, or answered and waiting for your next turn. */
 interface ChargeCard {
   question: Question;
-  done?: { right: boolean; answer: number; ms: number; at: number };
+  done?: { right: boolean; answer: number; ms: number; at: number; receipt?: string };
 }
+
+/** An answer as the save sends it: how it was asked, or a literacy one's receipt. */
+const reportOf = (q: Question, a: { answer: number; ms: number; at: number; receipt?: string }): SpaceMathsAnswer => ({
+  given: a.answer, ms: Math.round(a.ms), at: a.at,
+  ...(a.receipt ? { parts: [], receipt: a.receipt } : { parts: q.parts, key: q.factKey, ...(q.params?.length ? { params: q.params } : {}) }),
+});
+const receiptOf = (result: MarkedAnswer) => (result as Partial<LiteracyResult>).receipt;
 
 const isOver = (run: SoloRun) => run.state.phase === 'over';
 
@@ -172,6 +182,7 @@ export function SpaceSolo({
   // Pass-and-play gets a fresh pack each game: nobody's records, and nothing is saved.
   const [packFocus, setPackFocus] = useState<MathsFocus>(() => currentFocus(maths?.focus));
   const [pack, setPack] = useState<SkillPack>(() => makeSpacePack(maths?.facts ?? [], packFocus, maths));
+  const asks = maths?.literacy ?? null;
   const passPack = useRef<SkillPack | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
   const [charge, setCharge] = useState<ChargeCard | null>(null);
@@ -364,7 +375,8 @@ export function SpaceSolo({
       return;
     }
     stampRef.current = stamped?.stamp ?? null;
-    passPack.current = pass ? new TimesTables() : null;
+    passPack.current = pass && !asks ? new TimesTables() : null;
+    if (asks) asks.practice = pass;
     setQuestion(null);
     setCharge(null);
     setSaveStatus(stamped ? 'playing' : 'practice');
@@ -526,7 +538,22 @@ export function SpaceSolo({
       setQuestion(null);
       return;
     }
-    setQuestion(pickQuestion());
+    let current = true;
+    const next = () => {
+      const q = pickQuestion();
+      setQuestion(q);
+      // A literacy question still on its way: the board waits for it, asking again every few seconds with no internet.
+      if (!q) asks?.ready().then(() => current && next(), () => {
+        if (!current) return;
+        setHint('We couldn’t get your question. Check the internet.');
+        window.setTimeout(() => current && next(), 4000);
+      });
+      else if (asks) setHint('');
+    };
+    next();
+    return () => {
+      current = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [askingKey]);
 
@@ -535,7 +562,7 @@ export function SpaceSolo({
     const run = runRef.current;
     const done = charge?.done;
     if (!run || !charge || !done || phase !== 'student' || run.passAndPlay || !canCharge(run.state)) return;
-    run.mathsAnswers.push({ parts: charge.question.parts, given: done.answer, ms: done.ms, at: done.at, key: charge.question.factKey, ...(charge.question.params?.length ? { params: charge.question.params } : {}) });
+    run.mathsAnswers.push(reportOf(charge.question, done));
     setCharge(null);
     act({ kind: 'charge', right: done.right });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -544,7 +571,7 @@ export function SpaceSolo({
 
   /** The next question for this student, from their records at the step they're ready for. */
   function pickQuestion(): Question | null {
-    return pickSpaceQuestion(passPack.current ?? pack, maths);
+    return asks ? asks.nextQuestion() : pickSpaceQuestion(passPack.current ?? pack, maths);
   }
 
   // ---------- Settings screen ----------
@@ -766,11 +793,11 @@ export function SpaceSolo({
                 note={`Answer for +${MATHS_CHARGE_STEPS} on your next roll. It’s up to you.`}
                 onSubmit={(answer, ms) => {
                   answered.current = { answer, ms };
-                  return pack.recordAnswer(charge.question, answer, ms);
+                  return markAnswer(asks ?? pack, charge.question, answer, ms);
                 }}
                 onDone={(result: MarkedAnswer) => {
                   const given = answered.current;
-                  if (given) setCharge({ question: charge.question, done: { right: result.correct, answer: given.answer, ms: Math.round(given.ms), at: Date.now() } });
+                  if (given) setCharge({ question: charge.question, done: { right: result.correct, answer: given.answer, ms: Math.round(given.ms), at: Date.now(), receipt: receiptOf(result) } });
                   else setCharge(null);
                 }}
                 onClose={() => setCharge(null)}
@@ -834,14 +861,14 @@ export function SpaceSolo({
           note={MOMENT_NOTE[pending.moment ?? 'wormhole']}
           onSubmit={(answer, ms) => {
             answered.current = { answer, ms };
-            return (passPack.current ?? pack).recordAnswer(question, answer, ms);
+            return markAnswer(asks ?? passPack.current ?? pack, question, answer, ms);
           }}
           onDone={(result: MarkedAnswer) => {
             const given = answered.current;
             const run = runRef.current;
             // The server checks every answer against the question shown (shared/space/save.ts).
             if (given && run && !run.passAndPlay) {
-              run.mathsAnswers.push({ parts: question.parts, given: given.answer, ms: Math.round(given.ms), at: Date.now(), key: question.factKey, ...(question.params?.length ? { params: question.params } : {}) });
+              run.mathsAnswers.push(reportOf(question, { ...given, at: Date.now(), receipt: receiptOf(result) }));
             }
             setQuestion(null);
             act({ kind: 'choose', option: result.correct ? 1 : 0 });

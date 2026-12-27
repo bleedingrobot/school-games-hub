@@ -3,17 +3,19 @@
 import { userIdFromToken } from '../_shared/signIn';
 import { openCoinPouches } from '../_shared/coinPouch';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
-import { parseFocus } from '../../../shared/maths/focus';
+import { subjectContext } from '../_shared/subject';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { ArenaCandidate, Outcome, Settings } from '../../../shared/lord/server';
 import type { ClashRow } from '../../../shared/lord/clashServer';
 import { batchIdFor, makeHandler } from './handler';
-import { admin } from '../_shared/admin';
+import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
+
+const rpc = rpcCaller('lord');
 
 /** Calls a database function. Logs say which one and the error code, never who. */
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {
@@ -47,19 +49,8 @@ Deno.serve(
       return r.failed > 0 && r.saved === 0 ? { ok: false, why: 'busy' } : { ok: true, value: r.saved };
     },
     async mathsContext(player): Promise<Outcome<MathsContext>> {
-      const r = await call<{ facts: MathsContext['facts']; settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean }; focus?: unknown } | null>('space_maths_context', { player });
-      if (!r.ok) return r;
-      if (!r.value) return { ok: false, why: 'busy' };
-      const { enabledTables, division, missingFactor, multipleChoice } = r.value.settings ?? {};
-      return {
-        ok: true,
-        value: {
-          facts: r.value.facts ?? [],
-          // Anything odd counts as no focus.
-          focus: parseFocus(r.value.focus),
-          settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-        } as MathsContext,
-      };
+      const context = await subjectContext(rpc, player);
+      return context === 'busy' ? { ok: false, why: 'busy' } : { ok: true, value: context };
     },
     recordRefusal: (player, reason, action) => call('record_lord_refusal', { player, reason, action }),
     arenaCandidates: (player, season, level) => call<ArenaCandidate[]>('lord_arena_candidates', { player, season, lvl: level }),

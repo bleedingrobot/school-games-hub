@@ -15,6 +15,7 @@ import { drawGalleryPicture } from '../../src/games/trader/forge/galleryPicture'
 import { ProjectorTour } from '../../src/games/trader/forge/ProjectorTour';
 import '../../src/styles.css';
 import './preview.css';
+import { literacyFocus } from '../../shared/literacy/pack';
 import { buildAll, CHEESE_MOON, GLIM_MOON, emptyDesign, newPlanet } from '../../shared/trader/system';
 
 /** Every silly-pack piece and a whale pod (A.8), built. */
@@ -38,7 +39,9 @@ const ALIEN_SYSTEM = buildAll({
 });
 
 const params = new URLSearchParams(location.search);
-const trial = trialBackend({ seed: params.get('seed') ?? 'preview-season' });
+// ?literacy: the pretend pupil has picked Literacy.
+const literacy = params.has('literacy') ? { maths: { facts: [], focus: literacyFocus(), settings: {} } } : {};
+const trial = trialBackend({ seed: params.get('seed') ?? 'preview-season', ...literacy });
 const api = traderApi(trial.transport);
 
 /** Pretend classmates join the gallery, each (but the last) with a picture drawn here as the real game would. */

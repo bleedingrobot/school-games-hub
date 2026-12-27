@@ -8,9 +8,10 @@
  *
  * Questions come from the pupil's maths focus, made and kept on the server (way A); only what to show is sent.
  */
+import { otherSubject } from '../literacy/visit';
 import type { FactAnswer } from '../maths/leitner';
 import { focusKey } from '../maths/focus';
-import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import { nzDate } from '../kit/dayArc';
 import { CAULDRON_EACH, QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, FAST_MAX, GAME_BUBBLES, type GameBubble, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
 import { weekId, advance, chanceCharm, specialBoost, starBoost, shinyOdds, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
@@ -228,7 +229,8 @@ async function newBatch(services: PotionServices, player: string, known?: MathsC
 async function freshBatch(services: PotionServices, player: string, had: Batch | null, slot: number): Promise<Batch | null | 'keep'> {
   const context = await services.maths(player);
   if (!context) return had && slot < had.list.length ? 'keep' : null;
-  if (had && slot < had.list.length && had.focus === focusKey(context.focus)) return 'keep';
+  // Only a literacy focus makes its own pack (shared/literacy): a batch of the other subject is left.
+  if (had && slot < had.list.length && had.focus === focusKey(context.focus) && !otherSubject(had.list, !!context.focus?.makePack)) return 'keep';
   return newBatch(services, player, context);
 }
 
@@ -287,7 +289,12 @@ export async function handlePotion(services: PotionServices, player: string, bod
     let next: Saved = { ...unpaused, shop: advance(unpaused.shop, now, freeUntilOf(had)), guideSeen: had.guideSeen || body.type === 'guide-seen' };
     const batch = await freshBatch(services, player, next.batch, next.slot);
     if (!batch) return BUSY;
-    if (batch !== 'keep') next = { ...next, batch, slot: 0, askedAt: now };
+    if (batch !== 'keep') {
+      // A popped rare bubble or fast fingers still waiting for its question moves on to the new batch's first one.
+      const rare = next.rare && next.rare.slot === next.slot ? { ...next.rare, slot: 0 } : next.rare;
+      const fast = next.fast && next.fast.slot === next.slot ? { ...next.fast, slot: 0 } : next.fast;
+      next = { ...next, batch, slot: 0, askedAt: now, ...(next.batch && otherSubject(next.batch.list, !!batch.list[0]?.literacy) ? { rare, fast } : {}) };
+    }
     // What the shop sold while the pupil was away (shown as "While you were away ...").
     const awayCoins = had.version > 0 ? Math.max(0, next.shop.coins - had.shop.coins) : 0;
     const cauldron = await cauldronOf(services, player, next.shop, nzDate(new Date(now)));
@@ -325,7 +332,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
     }
     const r = await saveAndView(next, {
       done: turn.done,
-      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick, ...(turn.marked.wizard !== undefined ? { wizard: turn.marked.wizard } : {}), ...(turn.marked.rare !== undefined ? { rare: turn.marked.rare } : {}), ...(turn.marked.rares !== undefined ? { rares: turn.marked.rares } : {}), ...(turn.marked.lucky !== undefined ? { lucky: turn.marked.lucky } : {}), ...(turn.marked.fast !== undefined ? { fast: turn.marked.fast, fastBubbles: turn.marked.fastBubbles } : {}), ...(turn.marked.shower !== undefined ? { shower: turn.marked.shower } : {}) } } : {}),
+      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick, ...endIfWrong(had.batch?.list[had.slot], turn.marked.correct), ...(turn.marked.wizard !== undefined ? { wizard: turn.marked.wizard } : {}), ...(turn.marked.rare !== undefined ? { rare: turn.marked.rare } : {}), ...(turn.marked.rares !== undefined ? { rares: turn.marked.rares } : {}), ...(turn.marked.lucky !== undefined ? { lucky: turn.marked.lucky } : {}), ...(turn.marked.fast !== undefined ? { fast: turn.marked.fast, fastBubbles: turn.marked.fastBubbles } : {}), ...(turn.marked.shower !== undefined ? { shower: turn.marked.shower } : {}) } } : {}),
       ...(turn.found ? { found: turn.found } : {}),
       ...(turn.crazy ? { crazyPop: turn.crazy } : {}),
       ...(turn.luckyPop ? { luckyPop: turn.luckyPop } : {}),

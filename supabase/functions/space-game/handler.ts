@@ -14,7 +14,8 @@ import type { FactAnswer, FactStats } from '../../../shared/maths/leitner';
 import { sameAnswer } from '../../../shared/maths/banded';
 import type { Question } from '../../../shared/maths/skillPack';
 import { keptMs } from '../../../shared/maths/config';
-import { isFocusKey, solveParts, type MathsFocus } from '../../../shared/maths/focus';
+import type { MathsFocus } from '../../../shared/maths/focus';
+import { endIfWrong, markQuestion } from '../../../shared/maths/serverQuestions';
 import { canCharge, MAX_PLAYERS, MIN_PLAYERS, placesFor, SpaceRuleError, type SpaceAction, type SpaceEvent, type SpaceState } from '../../../shared/space/engine';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../../../shared/space/mathsQuestion';
 import { isItemKind } from '../../../shared/space/items';
@@ -557,18 +558,8 @@ async function playerTurn({ services, me, body }: Context, action: SpaceAction |
 
 /** What a student sees of a question: everything but the answer. */
 function publicQuestion(q: Question) {
-  const { id, skill, kind, parts, spoken, choices, choiceLabels, input, maxLength } = q;
-  return { id, skill, kind, parts, spoken, ...(choices ? { choices } : {}), ...(choiceLabels ? { choiceLabels } : {}), ...(input === 'decimal' ? { input } : {}), ...(maxLength ? { maxLength } : {}) };
-}
-
-/**
- * The answer and the record of a question this server asked (it keeps the whole question, answer and all). A question
- * saved before the maths focus existed is checked the old way: worked out from how it was shown.
- */
-function markStored(q: Question): { answer: number; key: string } | null {
-  if (q && Number.isFinite(q.answer) && typeof q.factKey === 'string' && isFocusKey(q.factKey)) return { answer: q.answer, key: q.factKey };
-  const solved = solveParts(q?.parts);
-  return solved ? { answer: solved.answer, key: solved.keys[0] } : null;
+  const { id, skill, kind, parts, spoken, choices, choiceLabels, input, maxLength, literacy } = q;
+  return { id, skill, kind, parts, spoken, ...(choices ? { choices } : {}), ...(choiceLabels ? { choiceLabels } : {}), ...(input === 'decimal' ? { input } : {}), ...(maxLength ? { maxLength } : {}), ...(literacy ? { literacy, prompt: q.prompt } : {}) };
 }
 
 const isKind = (value: unknown): value is QuestionKind => value === 'moment' || value === 'charge';
@@ -624,7 +615,7 @@ async function answerQuestion({ services, me, body }: Context): Promise<SpaceGam
   const stored = await services.loadQuestion(game.id, seat, kind);
   if (!stored || stored.stamp !== stamp) throw new Refused('changed');
   if (stored.answered) throw new Refused('illegal', { error: 'You’ve already answered that one.' });
-  const solved = markStored(stored.question);
+  const solved = markQuestion(stored.question);
   if (!solved) throw new Refused('failed');
   const right = sameAnswer(typed, solved.answer);
   const now = services.now();
@@ -633,7 +624,7 @@ async function answerQuestion({ services, me, body }: Context): Promise<SpaceGam
   const ms = keptMs(Math.min(claimed, now - stored.askedAt));
   const answer: FactAnswer = { key: solved.key, correct: right, ms, at: now };
   const once = `${game.id}:${seat}:${kind}:${stamp}`;
-  const reply = { right, answer: solved.answer };
+  const reply = { right, answer: solved.answer, ...endIfWrong(stored.question, right) };
 
   if (kind === 'moment') {
     // The game is waiting on this answer: play it. The version check means it counts once.

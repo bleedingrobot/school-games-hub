@@ -1,18 +1,19 @@
 // Connects the archery handler to Supabase. Edit handler.ts for the logic, then run
 // `npm run build:functions -- archery` to rebuild index.ts, the single file that actually gets deployed.
-import { parseFocus } from '../../../shared/maths/focus';
 import { parseDuel, type DuelRow } from '../../../shared/archery/duel';
-import type { MathsContext } from '../../../shared/archery/speed';
 import { isDiscountFor } from '../../../shared/discountDay';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler, type Outcome } from './handler';
-import { admin } from '../_shared/admin';
+import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
+
+const rpc = rpcCaller('archery');
 
 /** Calls a database function. Logs say which one and the error code, never who. */
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {
@@ -60,24 +61,9 @@ Deno.serve(
       const row = data as { archery_enabled?: boolean; archery_duels?: boolean; discount_days?: unknown };
       return { on: row.archery_enabled === true, duels: row.archery_duels !== false, discount: isDiscountFor(row.discount_days, 'archery') };
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`archery: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus: the questions are then the times-table step.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async mathsContext(player) {
+      const context = await subjectContext(rpc, player);
+      return context === 'busy' ? null : context;
     },
     state: (player) => call('archery_state', { player }),
     shop: (player, request, action, kind, item, price, qty, needSpent, carry) =>

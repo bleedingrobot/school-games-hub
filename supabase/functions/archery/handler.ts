@@ -21,7 +21,8 @@
  * and marks: a won fight, a perfect speed round, a bow bought.
  */
 import type { FactAnswer } from '../../../shared/maths/leitner';
-import { publicQuestion, seededRandom } from '../../../shared/maths/serverQuestions';
+import { isLiteracyKey } from '../../../shared/literacy/show';
+import { endIfWrong, publicQuestion, seededRandom } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import { BOT_LEVELS, botSetup, type BotLevel } from '../../../shared/archery/bot';
 import { judgeBotFight, readShots } from '../../../shared/archery/judge';
@@ -202,7 +203,7 @@ export function makeHandler(services: Services) {
           // The same answer sent again (the first reply was lost): the same reply, counted once.
           const same = timedOut ? before.value === null : before.value !== null && sameAnswer(before.value, value as number);
           if (!same) return reply(400, { error: "You've already answered that one." });
-          return reply(200, answerReply(round, before.right, marked.answer, before.coins, null, nextSlot, rightSoFar, undefined));
+          return reply(200, { ...answerReply(round, before.right, marked.answer, before.coins, null, nextSlot, rightSoFar, undefined), ...endIfWrong(round.questions[at], before.right) });
         }
         const now = services.now();
         const ago = Math.max(0, now - sentAt);
@@ -210,7 +211,8 @@ export function makeHandler(services: Services) {
         const correct = !timedOut && sameAnswer(value as number, marked.answer);
         const kind = round.kind ?? 'speed';
         const earnedBefore = Array.from({ length: at }, (_, i) => round.answered[String(i)]?.coins);
-        const coins = correct && round.earns && inTime(limitMs(at, kind), claimedMs, ago)
+        // A literacy question is never timed.
+        const coins = correct && round.earns && (isLiteracyKey(marked.key) || inTime(limitMs(at, kind), claimedMs, ago))
           ? (round.perRight ?? COINS_PER_RIGHT) + streakBonus(streakBefore(earnedBefore, at))
           : 0;
         const done = await services.roundAnswer(player, seed, at, timedOut ? null : (value as number), correct, coins, nextSlot === null ? null : now);
@@ -228,7 +230,7 @@ export function makeHandler(services: Services) {
           point = true;
           await safely(() => services.awardPoints(player, ROUND_POINTS, `archery-round:${seed}`));
         }
-        return reply(200, { ...answerReply(round, correct, marked.answer, coins, done.coins ?? null, nextSlot, right, point) });
+        return reply(200, { ...answerReply(round, correct, marked.answer, coins, done.coins ?? null, nextSlot, right, point), ...endIfWrong(round.questions[at], correct) });
       }
 
       case 'buy':

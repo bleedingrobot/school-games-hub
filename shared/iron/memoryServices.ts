@@ -64,6 +64,9 @@ interface Progress {
   garage: GarageState;
 }
 
+/** The literacy preview swaps this `null` for a literacy focus (vite.game-preview.config.ts, PREVIEW_LITERACY). */
+const PICKED: { focus: MathsContext['focus'] | null } = { focus: null };
+
 /** Shaped like the function's `Services` (supabase/functions/iron/handler.ts), with what was saved to look at. */
 export function memoryServices(opts: MemoryOptions = {}) {
   const now = opts.now ?? (() => Date.now());
@@ -199,7 +202,7 @@ export function memoryServices(opts: MemoryOptions = {}) {
     },
     async mathsContext(_player: string): Promise<MathsContext | null> {
       if (opts.noContext) return null;
-      return { facts: [], focus: parseFocus(PRETEND_FOCUS), settings: {} };
+      return { facts: [], focus: PICKED.focus ?? parseFocus(PRETEND_FOCUS), settings: {} };
     },
     async storeRace(player: string, seed: number, setup: RaceSetup, questions: Question[]) {
       races[`${player}:${seed}`] ??= { setup: structuredClone(setup), questions: structuredClone(questions), answered: {} };

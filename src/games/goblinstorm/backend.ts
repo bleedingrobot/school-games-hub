@@ -6,14 +6,15 @@
 import { CHOICES, HEROES, LEGENDARY, MAPS, QUESTIONS_PER_RUN, type HeroId, type LegendaryId, type ShopId, type ShopLevels } from '../../../shared/goblinstorm/config';
 import { buy as buyLevel, buyLegend } from '../../../shared/goblinstorm/shop';
 import { replayRun, choicesFor, decodeSteering } from '../../../shared/goblinstorm/replay';
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import type { RunSummary } from '../../../shared/goblinstorm/engine';
 import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import { quickMsForPack } from '../../../shared/maths/config';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 
 import { afterHeroRun, afterRun, type HeroRounds, type RoundsPaid } from '../../../shared/goblinstorm/rounds';
-import { factText, freshSave, newUnlocks, RUNS_A_DAY, type Mark, type Save } from '../../../shared/goblinstorm/server';
+import { factText, freshSave, questionFact, newUnlocks, RUNS_A_DAY, type Mark, type Save } from '../../../shared/goblinstorm/server';
 
 export { factText, type Mark };
 
@@ -68,7 +69,8 @@ export interface BuyReply {
   shop: ShopLevels;
 }
 
-export interface AnswerReply { mark: Mark; correct: boolean; answer: number; fact: string }
+/** `end`: after a wrong literacy answer, the answer and why. */
+export interface AnswerReply { mark: Mark; correct: boolean; answer: number; fact: string; end?: LiteracyEnd }
 
 export interface FinishReply {
   valid: boolean;
@@ -124,7 +126,7 @@ export function standInBackend(focus: MathsFocus = PREVIEW_FOCUS, multipleChoice
       // Only the first answer to a slot counts.
       const mark: Mark = run.marks[slot] ?? (correct ? (ms <= quickMs ? 'quick' : 'right') : 'wrong');
       run.marks[slot] = mark;
-      return { mark, correct: mark !== 'wrong', answer: marked.answer, fact: factText(q.parts, marked.answer) };
+      return { mark, correct: mark !== 'wrong', answer: marked.answer, fact: questionFact(q, marked.answer), ...endIfWrong(q, mark !== 'wrong') };
     },
     async finish(seed, steering, picks) {
       const run = runs.get(seed);

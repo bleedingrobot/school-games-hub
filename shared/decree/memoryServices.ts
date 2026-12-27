@@ -4,6 +4,7 @@
  * it in place of the database.
  */
 import type { FactAnswer } from '../maths/leitner';
+import type { MathsFocus } from '../maths/focus';
 import type { MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import type { Move, Reign } from './engine';
@@ -59,7 +60,15 @@ export function memoryServices(options: MemoryOptions = {}): DecreeServices & { 
     random,
     randomHex: (bytes) => Array.from({ length: bytes }, () => Math.floor(random() * 256).toString(16).padStart(2, '0')).join(''),
     enabled: async () => options.enabled?.() ?? true,
-    mathsContext: async (player) => options.maths?.(player) ?? null,
+    literacyOn: async (player) => !!options.maths?.(player)?.focus?.makePack,
+    async askAgain(player, id, questions) {
+      const r = open(player);
+      if (!r || r.id !== id || r.questions.length !== questions.length) return null;
+      r.questions = questions.map((q, slot) => (r.answered[String(slot)] ? r.questions[slot] : copy(q)));
+      saved();
+      return copy(r.questions);
+    },
+    mathsContext: async (player) => (options.maths ? options.maths(player) : { facts: [], focus: null as MathsFocus | null, settings: {} }) as MathsContext | null,
     async load(player) {
       const mine = data.reigns.filter((r) => r.player === player);
       const o = open(player);

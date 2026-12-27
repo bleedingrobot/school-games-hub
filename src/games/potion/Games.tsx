@@ -243,12 +243,17 @@ function Double({ shop, ladder, finish }: GameProps) {
 
 const RIVAL_N = 5;
 const RIVAL_TIME = 90; // ladder questions show their answer after each one, so more time than the old quick sums (45 s)
+/** Literacy is never timed: Grizzle gets ahead with each miss instead, and this many and she wins. */
+const RIVAL_MISSES = 3;
 /** Rival witch: get RIVAL_N ladder questions right before Madam Grizzle's brew is done. */
 function Rival({ ladder, finish }: GameProps) {
   const [right, setRight] = useState(0);
   const [left, setLeft] = useState(RIVAL_TIME);
   const over = useRef(false);
+  const untimed = !!ladder.question.literacy;
+  const [misses, setMisses] = useState(0);
   useEffect(() => {
+    if (untimed) return;
     const t0 = performance.now();
     const id = window.setInterval(() => {
       const l = RIVAL_TIME - (performance.now() - t0) / 1000;
@@ -260,14 +265,19 @@ function Rival({ ladder, finish }: GameProps) {
   return (
     <>
       {gameArt('grizzle') && <img className="pg-grizzle" src={gameArt('grizzle')} alt="Madam Grizzle" />}
-      <p className="pg-note">🧹 Madam Grizzle bets she can brew faster than you! Get {RIVAL_N} right before her potion is done to win her secret ingredient.</p>
+      <p className="pg-note">🧹 Madam Grizzle bets she can brew faster than you! Get {RIVAL_N} right before her potion is done to win her secret ingredient.{untimed && ` No clock: ${RIVAL_MISSES} misses and she wins.`}</p>
       <div className="pg-race">
         <span>You {'🧪'.repeat(right)}{'⚪'.repeat(RIVAL_N - right)}</span>
-        <span>Grizzle <i className="pg-race__bar"><i style={{ width: `${(1 - left / RIVAL_TIME) * 100}%` }} /></i></span>
+        <span>Grizzle <i className="pg-race__bar"><i style={{ width: `${(untimed ? misses / RIVAL_MISSES : 1 - left / RIVAL_TIME) * 100}%` }} /></i></span>
       </div>
       <LadderAsk ladder={ladder} title={`Question ${right + 1} of ${RIVAL_N}`} onMarked={(ok) => {
-        if (over.current || !ok) return;
-        if (right + 1 >= RIVAL_N) { over.current = true; return finish(1, `You beat her with ${Math.ceil(left)} s to spare!`); }
+        if (over.current) return;
+        if (!ok) {
+          if (untimed && misses + 1 >= RIVAL_MISSES) { over.current = true; finish(0, 'Madam Grizzle finished first. Cackle cackle!'); }
+          else setMisses(misses + 1);
+          return;
+        }
+        if (right + 1 >= RIVAL_N) { over.current = true; return finish(1, untimed ? 'You beat her!' : `You beat her with ${Math.ceil(left)} s to spare!`); }
         setRight(right + 1);
       }} />
     </>

@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { GoblinStormGame } from '../../src/games/goblinstorm/GoblinStormGame';
 import { HEROES, LEGENDARY, LEGENDARY_IDS, MAPS, SHOP_IDS, STORM_FIRST } from '../../shared/goblinstorm/config';
 import { shopTop } from '../../shared/goblinstorm/shop';
+import { PICKED } from '../../shared/goblinstorm/memoryServices';
 import { emptySave, standInBackend } from '../../src/games/goblinstorm/backend';
 import { SoundProvider } from '../../src/sound';
 import '../../src/styles.css';
@@ -34,7 +35,7 @@ const start = { ...base, ...(storm ? { shop: stormShop, bosses: openAll ? base.b
 // ?beats=3,1,2,1,1: boss wins per map, to see the round bonus strip and the "beaten 3×" cards.
 const beats = (params.get('beats') ?? '').split(',').filter(Boolean).map((n) => Math.max(0, Math.floor(Number(n)) || 0));
 if (beats.length) Object.assign(start, { beats, roundsPaid: { kingdom: Math.min(...beats.slice(0, STORM_FIRST).concat(Array(STORM_FIRST).fill(0)).slice(0, STORM_FIRST)) } });
-const backend = standInBackend(undefined, multipleChoice, start);
+const backend = standInBackend(PICKED.focus ?? undefined, multipleChoice, start);
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

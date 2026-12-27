@@ -13,7 +13,7 @@
  * The same seed can only be saved once.
  */
 import type { FactAnswer } from '../../../shared/maths/leitner';
-import { publicQuestion, seededRandom } from '../../../shared/maths/serverQuestions';
+import { endIfWrong, publicQuestion, seededRandom } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import { MINE_POINTS_BEST, MINE_POINTS_FIRST } from '../../../shared/mine/config';
 import { makeLevel, recipeById } from '../../../shared/mine/level';
@@ -205,7 +205,7 @@ export function makeHandler(services: Services) {
       // The same answer sent again (the first reply was lost) gets the same reply, and is not counted twice.
       const before = run.answered[String(at)];
       if (before) {
-        if (sameAnswer(before.value, value)) return reply(200, { correct: before.right, answer: marked.answer });
+        if (sameAnswer(before.value, value)) return reply(200, { correct: before.right, answer: marked.answer, ...endIfWrong(run.questions[at], before.right) });
         return reply(400, { error: "You've already answered that one." });
       }
       const correct = sameAnswer(value, marked.answer);
@@ -215,7 +215,7 @@ export function makeHandler(services: Services) {
       const claimedMs = typeof body.ms === 'number' && Number.isFinite(body.ms) && body.ms >= 0 ? body.ms : MAX_ANSWER_MS;
       const ms = Math.round(Math.min(claimedMs, MAX_ANSWER_MS));
       await safeRecord(services, player, `${seed}:${at}`, [{ key: marked.key, correct, ms, at: services.now() }]);
-      return reply(200, { correct, answer: marked.answer });
+      return reply(200, { correct, answer: marked.answer, ...endIfWrong(run.questions[at], correct) });
     }
 
     if (body.action === 'finish') {

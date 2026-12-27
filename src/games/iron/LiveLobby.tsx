@@ -10,6 +10,7 @@ import { carById } from '../../../shared/iron/config';
 import { LIVE_MAX, loadOf, PIT_QUESTIONS } from '../../../shared/iron/live';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr } from '../../maths/shownQuestion';
 import { factText } from '../archery/factText';
 import type { IronBackend, LiveJoinReply } from './backend';
 import { openRoom, type LinkState, type RoomLink } from './liveLink';
@@ -153,8 +154,9 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
     setLoads((l) => l.map((x, i) => (i === q.slot ? load : x)));
     play(load === 0 ? 'oops' : 'arm');
     return {
+      ...endOf(reply),
       correct: reply.right,
-      fact: `${factText(q, reply.answer)}. An oil slick loaded.`,
+      fact: factOr(q, reply.answer, `${factText(q, reply.answer)}. An oil slick loaded.`),
       boxBefore: 0,
       boxAfter: 0,
       answer: reply.answer,
@@ -253,7 +255,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
             {next >= 0 ? (
               <button type="button" className="ir-bigbtn" onClick={() => setAsking(join.questions[next])}>
                 Answer question {next + 1} of {join.questions.length}
-                <small>right: a weapon · quick: three! · wrong: an oil slick</small>
+                <small>right: {join.questions[next].literacy ? 'three weapons' : 'a weapon · quick: three!'} · wrong: an oil slick</small>
               </button>
             ) : (
               <p>All loaded! Each crate in the race gives you the next one.</p>
@@ -289,7 +291,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
           key={asking.slot}
           question={{ ...asking, id: asking.slot }}
           title={`Pit crew ${asking.slot + 1} of ${join.questions.length}`}
-          note="Right: a weapon loaded (quick: three!). Wrong: an oil slick."
+          note={`Right: ${asking.literacy ? 'three weapons' : 'a weapon'} loaded${asking.literacy ? '' : ' (quick: three!)'}. Wrong: an oil slick.`}
           onSubmit={mark}
           onDone={() => setAsking(null)}
           spot="iron-pit"

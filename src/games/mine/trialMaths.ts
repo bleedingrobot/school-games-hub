@@ -8,6 +8,8 @@
  * Nothing here is used by the real game, nothing is recorded, and nothing counts towards a pupil's maths. Do not copy it.
  */
 import type { Question } from '../../../shared/maths/skillPack';
+import { previewQuestion } from '../../../shared/mine/memoryServices';
+import { factText } from './factText';
 
 /** The words shown on every trial question, so it can't be mistaken for the real thing. */
 export const TRIAL_NOTE = 'Trial question (preview only). It is not saved.';
@@ -16,6 +18,8 @@ let counter = 0;
 
 /** A simple sum: adding, taking away, or a times table. `random` gives a number from 0 up to (not including) 1. */
 export function trialQuestion(random: () => number = Math.random): Question {
+  const literacy = previewQuestion(random);
+  if (literacy) return literacy;
   const pick = (n: number) => Math.floor(random() * n);
   const kind = pick(3);
   let parts: string[];
@@ -47,5 +51,6 @@ export function trialQuestion(random: () => number = Math.random): Question {
 
 /** The whole fact for a wrong answer: "7 × 8 = 56". */
 export function trialFact(q: Question): string {
+  if (q.literacy) return factText(q, q.answer);
   return q.parts.map((p) => (p === '?' ? String(q.answer) : p)).join(' ');
 }

@@ -4,6 +4,7 @@
  * trial backend saves this in the browser; the server function's tests use it in place of the database.
  */
 import type { FactAnswer } from '../maths/leitner';
+import type { MathsFocus } from '../maths/focus';
 import type { MathsContext } from '../maths/serverQuestions';
 import type { LevelResult } from './engine';
 import type { Player } from './progress';
@@ -35,6 +36,9 @@ export interface MemoryOptions {
   /** Everything recorded or awarded, for tests. */
   log?: { answers: { player: string; once: string; answers: FactAnswer[] }[]; points: { player: string; points: number; once: string }[] };
 }
+
+/** What the preview's pupil picked: none means its own maths focus. PREVIEW_LITERACY=1 swaps in the literacy ladder. */
+export const PICKED = { focus: null as MathsFocus | null };
 
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 

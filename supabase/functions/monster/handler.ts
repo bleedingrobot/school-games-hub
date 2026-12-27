@@ -55,6 +55,8 @@ export interface Services {
   knownSaves(player: string, ids: string[]): Promise<Outcome<string[]>>;
   /** Adds answers to the records. 0 if this batch was counted before. */
   recordAnswers(player: string, pack: string, batchId: string, answers: FactAnswer[]): Promise<Outcome<number>>;
+  /** Did the `literacy` function give this player this receipt (../_shared/literacyTokens.ts)? */
+  receiptGood(player: string, receipt: unknown): Promise<boolean>;
   recordSave(player: string, save: SaveRow): Promise<Outcome<{ status: SaveStatus; version: number; points: number | null }>>;
   recordRefusal(player: string, reason: string, seq: number | null): Promise<Outcome<null>>;
   /** Keeps the student's furthest place on the maths ladder up to date after new answers are saved. Never throws. */
@@ -135,7 +137,8 @@ export function makeHandler(services: Services) {
         results.push({ type: 'save', status: 'duplicate', version: first.value?.version ?? 0, points: null });
         continue;
       }
-      const checked = checkSave(prev, raw, services.now(), player);
+      // Literacy answers were marked by the `literacy` function: its receipts must be this player's own.
+      const checked = (await receiptsGood(player, raw, services)) ? checkSave(prev, raw, services.now(), player) : ({ ok: false, problem: 'question-receipt' } as const);
       if (!checked.ok) {
         refused = checked.problem;
         await refuse(player, checked.problem, raw, services);
@@ -190,6 +193,13 @@ export function makeHandler(services: Services) {
     if (results.length === 0) return reply(503, { error: "We couldn't save your game just now." });
     return reply(200, { handled: results.length, results } satisfies SaveResponse);
   };
+}
+
+/** Are all the literacy receipts in this save real, and this player's? */
+async function receiptsGood(player: string, raw: unknown, services: Services): Promise<boolean> {
+  const list = (x: unknown): { steps?: unknown; q?: { topic?: unknown; receipt?: unknown } }[] => (Array.isArray(x) ? x.filter((y) => y && typeof y === 'object') : []);
+  const asked = list((raw as { battles?: unknown } | null)?.battles).flatMap((b) => list(b.steps)).flatMap((s) => (s.q?.topic === 'literacy' ? [s.q.receipt] : []));
+  return (await Promise.all(asked.map((r) => services.receiptGood(player, r)))).every(Boolean);
 }
 
 /** Logs what was wrong (a code, never who sent it) and leaves a note for the teacher page. */

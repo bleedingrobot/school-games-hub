@@ -8,6 +8,7 @@ import { HARD_TIMES, RATINGS, YEARS } from '../../../shared/kingdom/config';
 import { averageHungry, citySize, ratingName, type Adviser, type City, type Decisions, type YearReport } from '../../../shared/kingdom/engine';
 import { LOOKS, type KingdomRecord, type Look, type PublicReign } from '../../../shared/kingdom/reign';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { liveKingdom } from '../../data/kingdom';
 import { PEOPLE, rulerThumb, type SceneId } from './art';
 import type { AnswerReply, KingdomBackend, LoadReply, ReignReply } from './backend';
@@ -206,8 +207,9 @@ export function KingdomPlay({ backend = liveKingdom }: { backend?: KingdomBacken
     );
     const q = council.questions[slot];
     return {
+      ...endOf(r),
       correct: r.right,
-      fact: factText(q, r.answer),
+      fact: factOr(q, r.answer, factText(q, r.answer)),
       boxBefore: 0,
       boxAfter: 0,
       answer: r.answer,
@@ -374,7 +376,7 @@ export function KingdomPlay({ backend = liveKingdom }: { backend?: KingdomBacken
         </div>
         {asking !== null && council && (
           <QuestionModal
-            question={{ ...council.questions[asking], id: council.questions[asking].slot }}
+            question={shown(council.questions[asking])}
             title={`${PEOPLE[council.advisers[asking]].title} asks`}
             note={`A right answer wins ${BOONS[council.advisers[asking]].short}.`}
             spot="Council"

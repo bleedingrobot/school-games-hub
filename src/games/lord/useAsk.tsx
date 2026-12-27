@@ -3,6 +3,7 @@ import type { MomentId } from '../../../shared/lord/maths';
 import type { AskTicket, LordAction, LordReply } from '../../../shared/lord/server';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal } from '../../maths/QuestionModal';
+import { endOf, factOr } from '../../maths/shownQuestion';
 
 /** How a question went: the ticket naming the question the server marked, and whether it was right (for the pupil's own feedback). */
 export interface Answer {
@@ -76,7 +77,8 @@ export function useAsk(send: RefObject<Send | null>) {
       question={{ ...pending.shown, id: pending.id }}
       title={pending.options.title}
       spot={pending.moment}
-      note={pending.options.note}
+      // The forest's treasure stories are about numbers.
+      note={pending.shown.literacy && pending.moment === 'treasure' ? 'A right answer earns you a reward.' : pending.options.note}
       closeLabel={pending.options.closeLabel}
       onClose={pending.options.closeLabel ? () => finish(null) : undefined}
       onSubmit={async (given, ms) => {
@@ -84,8 +86,8 @@ export function useAsk(send: RefObject<Send | null>) {
         const r = reply?.result as { correct?: boolean; answer?: number } | undefined;
         if (!r || typeof r.correct !== 'boolean' || typeof r.answer !== 'number') throw new Error('We couldn’t check that one. Try again.');
         pending.marked = { correct: r.correct };
-        const fact = pending.shown.parts.join(' ').replace('?', String(r.answer));
-        return { correct: r.correct, boxBefore: 0, boxAfter: 0, fact, answer: r.answer };
+        const fact = factOr(pending.shown, r.answer, pending.shown.parts.join(' ').replace('?', String(r.answer)));
+        return { ...endOf(r), correct: r.correct, boxBefore: 0, boxAfter: 0, fact, answer: r.answer };
       }}
       onDone={() => {
         const marked = pending.marked;

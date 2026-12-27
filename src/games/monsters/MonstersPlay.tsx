@@ -25,6 +25,8 @@ import { StartScreen } from './StartScreen';
 import { loadWorldSettings, saveWorldSettings, type WorldSettings } from './world/settings';
 import { WorldGame } from './world/WorldGame';
 import type { LadderMaths } from './BattleScreen';
+import { fetchLiteracyAsks } from '../../data/literacyAsks';
+import { useSubject } from '../../literacy/subject';
 import { fetchMyLadder, type MyLadder } from '../../data/ladder';
 import { currentFocus, makeFocusPack } from '../../../shared/maths/focus';
 
@@ -211,9 +213,13 @@ export function MonstersPlay() {
     };
   }, []);
   // One ladder pack for the visit, so the records carry from battle to battle.
+  const subject = useSubject();
+  const literacy = useMemo(() => (subject === 'literacy' ? fetchLiteracyAsks() : undefined), [subject]);
+  // The first questions come while they walk to a battle. If they can't, the battle says so.
+  useEffect(() => void literacy?.ready().catch(() => undefined), [literacy]);
   const ladderMaths = useMemo<LadderMaths | undefined>(
-    () => (ladder ? { pack: makeFocusPack(ladder.facts, currentFocus(ladder.focus), ladder.settings), ...ladder.settings } : undefined),
-    [ladder],
+    () => literacy ? { pack: literacy } : (ladder ? { pack: makeFocusPack(ladder.facts, currentFocus(ladder.focus), ladder.settings), ...ladder.settings } : undefined),
+    [ladder, literacy],
   );
 
   if (!data) {

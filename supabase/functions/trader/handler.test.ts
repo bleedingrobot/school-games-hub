@@ -6,6 +6,7 @@ import { questPlanets } from '../../../shared/trader/quests';
 import { DEFAULT_SETTINGS, newGame, type Game } from '../../../shared/trader/server';
 import type { MathsContext } from '../../../shared/trader/questions';
 import { SchoolMarket } from '../../../shared/trader/schoolMarket';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { nzDay, makeHandler, type ClassSettings, type Saved, type SaveArgs, type SeasonSystem, type Services, type StoredDay } from './handler';
 import { buildAll, emptyDesign, newPlanet } from '../../../shared/trader/system';
 import { CARRY_MAX_CREDITS } from '../../../shared/trader/config';
@@ -16,7 +17,7 @@ const NOW = Date.UTC(2026, 9, 22, 1, 0, 0);
 const TODAY = nzDay(NOW);
 
 /** An in-memory stand-in for the database, with the same rules as the SQL (versions, claims saved with the game, repeats). */
-function world(opts: { settings?: Partial<ClassSettings>; now?: () => number } = {}) {
+function world(opts: { settings?: Partial<ClassSettings>; now?: () => number; context?: () => MathsContext } = {}) {
   const state = {
     games: new Map<string, Saved>(),
     days: new Map<string, StoredDay>(),
@@ -58,7 +59,8 @@ function world(opts: { settings?: Partial<ClassSettings>; now?: () => number } =
       if (!state.days.has(`${p}:${d}`)) state.days.set(`${p}:${d}`, { questions, answered: {} });
       return true;
     },
-    mathsContext: async () => context,
+    mathsContext: async () => opts.context?.() ?? context,
+    literacyOn: async () => !!opts.context?.().focus?.makePack,
     seasonSystem: async (p) => structuredClone(state.waiting.get(p) ?? null),
     chooseSeason: async (p, choice, picture) => {
       state.waiting.delete(p);
@@ -215,7 +217,7 @@ describe('the Star Trader server function', () => {
     }
   });
 
-  it('marks an answer on the server, uses the question once, and records it for the maths ladder', async () => {
+  it('marks an answer on the server, uses the question once, and records it for the maths ladder; literacy ones too', async () => {
     const w = world();
     const first = await w.call({ action: 'load' });
     const line = (first.body.game as Game).t.market.find((m) => m.buy > 0 && m.stock > 5)!;
@@ -252,6 +254,34 @@ describe('the Star Trader server function', () => {
     expect(end.body.junk.done).toBe(true);
     expect(end.body.junk.hullLost).toBeLessThanOrEqual(15);
     expect(end.body.junk.crates).toBeLessThanOrEqual(3);
+
+    // The same for a player on Literacy.
+    {
+      let literacy = true;
+      const w = world({ context: () => ({ facts: [], settings: {}, ...(literacy ? { focus: literacyFocus() } : {}) }) });
+      const first = await w.call({ action: 'load' });
+      expect(first.body.questions).toHaveLength(45);
+      expect(first.body.questions[0].literacy).toBeDefined();
+      expect(JSON.stringify(first.body.questions)).not.toMatch(/"end"|"answer"|lit:/);
+      const saved = w.state.games.get('ana')!;
+      w.state.games.set('ana', { ...saved, game: { ...saved.game, pending: { kind: 'junk' } } });
+      const junk = await w.call({ action: 'load' });
+      const [a, b] = junk.body.gates as { slot: number; options: number[]; question: any }[];
+      expect(a.question.choiceLabels.every((l: string) => l.length <= 5)).toBe(true);
+      const stored = w.state.days.get(`ana:${TODAY}`)!.questions;
+      const answerAt = (slot: number) => stored[45 + (slot % 15)].answer;
+      const wrong = a.options.find((o) => o !== answerAt(a.slot))!;
+      const one = await w.call({ action: 'junk', run: 'gate', requestId: w.id(), version: junk.body.version, ask: { slot: a.slot, value: wrong, ms: 900 } });
+      expect(one.body.answers[0]).toMatchObject({ right: false, end: { why: expect.any(String) } });
+      const two = await w.call({ action: 'junk', run: 'gate', requestId: w.id(), version: one.body.version, ask: { slot: b.slot, value: answerAt(b.slot), ms: 900 } });
+      expect(two.body.answers[0].right).toBe(true);
+      expect(w.state.records[1].answers).toMatchObject([{ correct: true, key: expect.stringMatching(/^lit:/) }]);
+      literacy = false;
+      const maths = await w.call({ action: 'load' });
+      expect(maths.body.questions[0].literacy).toBeUndefined();
+      expect(maths.body.game.asked).toBe(2);
+      expect(Object.keys(w.state.days.get(`ana:${TODAY}`)!.answered)).toEqual(['0', '1']);
+    }
   });
 });
 

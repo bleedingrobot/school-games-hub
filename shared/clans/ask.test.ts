@@ -3,6 +3,7 @@ import { applyAction, clanDay, parseAction, type Action, type Applied, type Cont
 import { startingDrafts } from './create';
 import { itemAt } from './items';
 import { todaysQuest } from './quests';
+import { literacyFocus } from '../literacy/pack';
 import { parseFocus } from '../maths/focus';
 import { DEFAULT_PRACTICAL_SETTINGS } from '../maths/practical';
 import { markQuestion, type MathsContext } from '../maths/serverQuestions';
@@ -328,5 +329,28 @@ describe('ask questions', () => {
       expect(out.result).toMatchObject({ right: true, answer });
       expect(out.effects).toBeUndefined();
     }
+    literacyChecks();
   });
 });
+
+/** Literacy: nothing given away, why when wrong, lit: keys, and kept questions left only when unanswered (run inside a test above, for the test budget). */
+function literacyChecks() {
+  const literacy: Partial<Context> = { maths: { facts: [], focus: literacyFocus(), settings: {} } };
+  const maths = ok(created(), { type: 'ask', for: 'quest' }).state;
+  // Nothing answered: fresh ones of the subject picked now. One answered: the same ones.
+  const swapped = ok(maths, { type: 'ask', for: 'quest' }, literacy);
+  expect(swapped.state.ask!.questions.every((q) => q.literacy)).toBe(true);
+  expect(JSON.stringify(swapped.result)).not.toMatch(/"end"|"answer"|lit:/);
+  const half = ok(maths, { type: 'askCheck', slot: 0, answer: -1, ms: 500 }).state;
+  expect(ok(half, { type: 'ask', for: 'quest' }, literacy).state.ask).toEqual(half.ask);
+
+  const answer = answersOf(swapped.state)[0];
+  const wrong = ok(swapped.state, { type: 'askCheck', slot: 0, answer: answer + 1, ms: 500 }, literacy);
+  expect(wrong.result).toMatchObject({ correct: false, end: expect.anything() });
+  expect(wrong.effects?.ladder?.answers[0].key).toMatch(/^lit:/);
+  // A fight's Battle Cry: recorded as literacy, never in the Clan Quest records.
+  const fight = ok(created(), { type: 'fightStart', depth: 1, boss: false }, literacy).state;
+  const right = ok(fight, { type: 'cryCheck', round: 1, answer: markQuestion(fight.fight!.questions![0])!.answer, ms: 500 }, literacy);
+  expect(right.effects?.ladder?.answers[0].key).toMatch(/^lit:/);
+  expect(right.effects?.answers).toBeUndefined();
+}

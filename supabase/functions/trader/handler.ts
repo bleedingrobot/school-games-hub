@@ -26,8 +26,9 @@
  */
 import { turnsToday } from '../../../shared/unlimited';
 import type { Question } from '../../../shared/maths/skillPack';
-import { publicQuestion, seededRandom, type PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QUESTIONS_PER_DAY, gateOptions, makeDayQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/trader/questions';
+import { endIfWrong, publicQuestion, seededRandom, type PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { otherSubject } from '../../../shared/literacy/visit';
+import { OTHER_SUBJECT_DAY, QUESTIONS_PER_DAY, gateOptions, gateQuestion, makeDayQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/trader/questions';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import { CARRY_MAX_CREDITS } from '../../../shared/trader/config';
 import { makeGalaxy, type Galaxy } from '../../../shared/trader/galaxy';
@@ -112,6 +113,8 @@ export interface Services {
   loadDay(player: string, day: number): Promise<StoredDay | null | 'busy'>;
   storeDay(player: string, day: number, questions: Question[]): Promise<boolean>;
   mathsContext(player: string): Promise<MathsContext | null>;
+  /** Has the player picked Literacy? Null if it can't be read. */
+  literacyOn(player: string): Promise<boolean | null>;
   /** The school's market today (pushes and recent news rows). Null if it can't be read: prices are then normal. */
   market(player: string, day: number): Promise<SchoolView | null>;
   /** The pupil's system from last season, if they have not chosen what to do with it yet. 'busy' if it can't be read. */
@@ -180,12 +183,14 @@ function parseAsk(raw: unknown): Ask | undefined | 'bad' {
  * A junk run's answer gates (F.1): the numbers on the gates for the next few questions, sent only while a run is waiting,
  * so the run can put them in the lanes. The server still marks each one when it is flown through.
  */
-function junkGates(game: Game, day: StoredDay | null | 'busy'): { slot: number; options: number[] }[] | null {
+function junkGates(game: Game, day: StoredDay | null | 'busy'): { slot: number; options: number[]; question?: PublicQuestion }[] | null {
   if (game.pending?.kind !== 'junk' || !day || day === 'busy') return null;
-  const out: { slot: number; options: number[] }[] = [];
-  for (let slot = game.asked; slot < Math.min(day.questions.length, game.asked + 3); slot++) {
-    const options = gateOptions(day.questions[slot], seededRandom(`trader-gates:${game.t.day}:${game.t.jumpNo}:${slot}`));
-    if (options) out.push({ slot, options });
+  const out: { slot: number; options: number[]; question?: PublicQuestion }[] = [];
+  for (let slot = game.asked; slot < Math.min(QUESTIONS_PER_DAY, day.questions.length, game.asked + 3); slot++) {
+    const q = gateQuestion(day.questions, slot);
+    const options = gateOptions(q, seededRandom(`trader-gates:${game.t.day}:${game.t.jumpNo}:${slot}`));
+    // A literacy gate asks its own short question, so it goes with its numbers.
+    if (options) out.push({ slot, options, ...(q && q !== day.questions[slot] ? { question: publicQuestion(q, slot) } : {}) });
   }
   return out;
 }
@@ -431,16 +436,22 @@ export function makeHandler(services: Services) {
     /** Today's question list, made on first use. Null when maths is off or can't be made. */
     const dayQuestions = async (): Promise<StoredDay | null | 'busy'> => {
       if (!settings.maths) return null;
-      let stored = await services.loadDay(player, today);
-      if (stored === 'busy') return 'busy';
-      if (!stored) {
-        const context = await services.mathsContext(player);
+      let context: MathsContext | null | undefined;
+      const listAt = async (key: number): Promise<StoredDay | null | 'busy'> => {
+        const stored = await services.loadDay(player, key);
+        if (stored) return stored;
+        context ??= await services.mathsContext(player);
         const list = context ? makeDayQuestions(context, QUESTIONS_PER_DAY, () => services.random()) : [];
-        if (!list.length || !(await services.storeDay(player, today, list))) return null;
-        stored = await services.loadDay(player, today);
-        if (stored === 'busy') return 'busy';
-      }
-      return stored;
+        if (!list.length || !(await services.storeDay(player, key, list))) return null;
+        return services.loadDay(player, key);
+      };
+      const day = await listAt(today);
+      if (day === 'busy' || !day) return day;
+      const literacy = context ? !!context.focus?.makePack : await services.literacyOn(player);
+      if (literacy === null || !otherSubject(day.questions, literacy)) return day;
+      // Switched Maths or Literacy today: the other list, with what has been answered still kept (and saved) on the day's own.
+      const other = await listAt(today + OTHER_SUBJECT_DAY);
+      return other === 'busy' || !other ? other : { questions: other.questions, answered: day.answered };
     };
 
     if (body.action === 'load') {
@@ -505,7 +516,7 @@ export function makeHandler(services: Services) {
         }
         const day = await dayQuestions();
         if (day === 'busy') return reply(503, { error: "We couldn't load your game just now." });
-        const questions: PublicQuestion[] = day ? day.questions.map((q, slot) => publicQuestion(q, slot)) : [];
+        const questions: PublicQuestion[] = day ? day.questions.slice(0, QUESTIONS_PER_DAY).map((q, slot) => publicQuestion(q, slot)) : [];
         const gates = junkGates(game, day);
         const questLog = await services.questLog(player);
         return reply(200, {
@@ -589,12 +600,16 @@ export function makeHandler(services: Services) {
     if (day === 'busy') return reply(503, { error: "We couldn't check your answer just now." });
     const claims: Record<string, { value: number; right: boolean }> = {};
     const marked: { key: string; right: boolean; ms: number; slot: number }[] = [];
+    // The question each slot was marked on: a literacy junk gate's is not the list's own.
+    const asked = new Map<number, Question>();
+    const gate = wanted === 'junk' && body.run === 'gate';
     const mark: Mark = (slot, value) => {
-      const q = day?.questions[slot];
+      const q = day && slot < QUESTIONS_PER_DAY ? (gate ? gateQuestion(day.questions, slot) : day.questions[slot]) : undefined;
       const m = markQuestion(q);
       if (!day || !q || !m || day.answered[String(slot)] || claims[String(slot)]) return null;
       const right = sameAnswer(value, m.answer);
       claims[String(slot)] = { value, right };
+      asked.set(slot, q);
       marked.push({ key: m.key, right, ms: 0, slot });
       return { right, answer: m.answer };
     };
@@ -646,6 +661,7 @@ export function makeHandler(services: Services) {
     // A save always makes the next version, so the reply kept for a repeated request already has the right one.
     const { ok: _ok, pushes: market = [], ...outcome } = result;
     void _ok;
+    outcome.answers = outcome.answers.map((a) => ({ ...a, ...endIfWrong(asked.get(a.slot), a.right) }));
     // The gates go with the jump that met the junk (and the load); a gate's own reply doesn't move them on.
     const gates = wanted === 'act' ? junkGates(result.game, day) : null;
     const finalReply = { ...outcome, version: saved.version + 1, ...(landed ? { news: news(landed), prices: prices(landed) } : {}), ...(gates ? { gates } : {}) };

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { memoryServices, type MemoryOptions } from '../../../shared/potion/memoryServices';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { makeHandler } from './handler';
 import { EGG_WARMTH, RARE_BUBBLES, SHOP_SPELLS, SUN_UPGRADES } from '../../../shared/potion/config';
 import { crazyChance, gamePrize, parseShop, specialAt, type Special } from '../../../shared/potion/engine';
@@ -25,7 +26,7 @@ function setup(over: MemoryOptions = {}) {
   return { send, log, rightAnswer, data: services.data, wait: (s: number) => { clock += s * 1000; } };
 }
 
-it('marks answers on the server, gives coins only for right, unhurried ones, points once per 3 right, and 100 right a day at most', async () => {
+it('marks answers on the server, gives coins only for right, unhurried ones, points once per 3 right, and 100 right a day at most; literacy ones too', async () => {
   const { send, log, rightAnswer, wait, data } = setup();
   expect((await send(null, { type: 'load' })).status).toBe(401);
   let v = (await send('pupil-a', { type: 'load' })).body;
@@ -114,6 +115,26 @@ it('marks answers on the server, gives coins only for right, unhurried ones, poi
   expect(v.rightToday).toBe(0);
   wait(3);
   expect((await send('pupil-b', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-b') } })).body.marked).toMatchObject({ correct: true });
+
+  // The same for a player on Literacy.
+  {
+    let literacy = true;
+    const { send, log, rightAnswer, wait } = setup({ focus: () => (literacy ? literacyFocus() : undefined) });
+    let v = (await send('pupil-a', { type: 'load' })).body;
+    expect(v.question.literacy).toBeDefined();
+    expect(JSON.stringify(v.question)).not.toMatch(/"end"|"answer"|lit:/);
+    wait(3);
+    v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: 0, value: (rightAnswer('pupil-a') + 1) % 2 } })).body;
+    expect(v.marked).toMatchObject({ correct: false, end: { why: expect.any(String) } });
+    wait(3);
+    v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: 1, value: rightAnswer('pupil-a') } })).body;
+    expect(log.answers[1].answer).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
+    literacy = false;
+    const back = (await send('pupil-a', { type: 'load' })).body;
+    expect(back.question).toMatchObject({ slot: 0 });
+    expect(back.question.literacy).toBeUndefined();
+    expect(back.shop.week).toEqual(v.shop.week);
+  }
 });
 
 it('does buys in order and refuses what it can’t afford, keeps the shop working while closed, and stops a stale tab', async () => {

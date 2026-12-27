@@ -53,7 +53,11 @@ export function memoryServices(options: MemoryOptions = {}): PotionServices & { 
       options.changed?.(data);
       return true;
     },
-    maths: async () => ({ facts: options.facts?.() ?? [], settings: {}, focus: options.focus?.() }),
+    async maths() {
+      // The literacy preview fills in this focus.
+      const picked = { focus: null as MathsFocus | null };
+      return { facts: options.facts?.() ?? [], settings: {}, focus: options.focus?.() ?? picked.focus ?? undefined };
+    },
     async recordAnswers(_player, once, list) {
       if (answers.has(once)) return;
       answers.add(once);

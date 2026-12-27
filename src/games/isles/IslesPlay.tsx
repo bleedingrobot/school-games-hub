@@ -13,6 +13,7 @@ import { nextStep } from '../../../shared/isles/nextStep';
 import { GULL_RIDERS, raceProblem } from '../../../shared/isles/race';
 import { PROBLEM_TEXT } from '../../../shared/isles/server';
 import { QuestionModal } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { liveIsles } from '../../data/isles';
 import { keeperArt, pipArt, sceneArt, weatherArt } from './art';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -761,7 +762,7 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
 
       {turnStep === Step.Question && asking && view.question && (
         <QuestionModal
-          question={{ ...view.question, id: island.turn * 10 + view.question.slot }}
+          question={{ ...shown(view.question), id: island.turn * 10 + view.question.slot }}
           title="The sky pilot's question"
           note="Get it right for a fair wind: more coins this turn!"
           spot="isles-turn"
@@ -774,7 +775,7 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
               const right = r.right === true;
               setWindy(right);
               setView((v) => (v && v.question ? { ...v, question: { ...v.question, answered: { value, right } } } : v));
-              return { correct: right, fact: q.spoken, boxBefore: 0, boxAfter: 0, answer: r.answer as number, reward: right ? 'A fair wind for this turn!' : undefined };
+              return { ...endOf(r), correct: right, fact: factOr(q, r.answer as number, q.spoken), boxBefore: 0, boxAfter: 0, answer: r.answer as number, reward: right ? 'A fair wind for this turn!' : undefined };
             } catch {
               return { correct: false, fact: q.spoken, boxBefore: 0, boxAfter: 0 };
             }

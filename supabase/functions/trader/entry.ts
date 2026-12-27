@@ -1,19 +1,18 @@
 // Connects the trader handler to Supabase. Edit handler.ts for the logic, then run
 // `npm run build:functions -- trader` to rebuild index.ts, the single file that actually gets deployed.
-import { parseFocus } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import type { Question } from '../../../shared/maths/skillPack';
-import type { MathsContext } from '../../../shared/trader/questions';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { MARKET_DEPTH_DAYS } from '../../../shared/trader/config';
 import { MARKET_RULES, type SchoolView } from '../../../shared/trader/schoolMarket';
 import { turnDay } from '../../../shared/unlimited';
 import { openCoinPouches } from '../_shared/coinPouch';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { PICTURE_GAP_MINUTES } from '../../../shared/trader/gallery';
 import { makeHandler, type ClassSettings, type GalleryRow, type Saved, type SeasonSystem, type StoredDay } from './handler';
-import { admin } from '../_shared/admin';
+import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -25,6 +24,8 @@ const GALLERY_BUCKET = 'trader-gallery';
 
 /** Logs say which database function failed and the error code, never who. */
 const fail = (name: string, code: string | undefined) => console.error(`trader: ${name} failed (${code ?? 'unknown'})`);
+
+const call = rpcCaller('trader');
 
 Deno.serve(
   makeHandler({
@@ -111,23 +112,13 @@ Deno.serve(
       if (error) fail('trader_store_day', error.code);
       return !error;
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        fail('space_maths_context', error?.code);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async literacyOn(player) {
+      const on = await call<boolean>('literacy_on', { player });
+      return on === 'busy' ? null : on === true;
+    },
+    async mathsContext(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async market(player, day): Promise<SchoolView | null> {
       const { data, error } = await admin.rpc('trader_market', { player, today: day, keep_pct: MARKET_RULES.keep });

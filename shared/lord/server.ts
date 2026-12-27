@@ -23,7 +23,9 @@
  */
 import type { FactAnswer } from '../maths/leitner';
 import { packIdOfKey } from '../maths/ladder';
-import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
+import { isLiteracyKey } from '../literacy/show';
+import { otherSubject } from '../literacy/visit';
+import { endIfWrong, makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { CLASSES, FOREST_FIGHTS_PER_DAY, isLook, MAX_LEVEL, SEASON_DAYS, WEAPONS, ARMOURS, baseStats, expNeeded, friendly, masterFor, tierPower } from './data';
 import { EXTRA_TURN_POINTS } from '../unlimited';
@@ -404,6 +406,9 @@ function mark(c: Ctx, raw: unknown, moment: MomentId) {
   return out(m.correct ? (t.hinted === true ? 'hint' : 'right') : 'wrong');
 }
 
+/** The pack an answer is batched under: literacy ones have their own (recordMathsAnswers routes them by key). */
+const packOf = (key: string) => (isLiteracyKey(key) ? 'literacy' : packIdOfKey(key));
+
 /** Ladder questions for a moment, from the pupil's maths focus. Asking again before answering gives the same ones back. */
 async function ask(c: Ctx): Promise<Done | Refuse> {
   const moment = c.req.moment;
@@ -411,12 +416,13 @@ async function ask(c: Ctx): Promise<Done | Refuse> {
   if (count <= 0) return { refuse: 'bad-request' };
   const { extra } = c.w;
   const waiting = extra.ask;
-  if (waiting && waiting.moment === moment && waiting.marks.every((m) => !m)) {
+  const context = await c.s.mathsContext(c.player);
+  // Unanswered ones of the other subject are left behind (if the subject can't be read, they stay).
+  if (waiting && waiting.moment === moment && waiting.marks.every((m) => !m) && !(context.ok && otherSubject(waiting.questions, !!context.value.focus?.makePack))) {
     // Never swapped for an easier one by asking again; it just counts as asked now.
     const again = { ...waiting, at: c.now };
     return { extra: { ...extra, ask: again }, summary: { ask: moment, again: true }, result: { no: again.no, questions: again.questions.map((q, i) => publicQuestion(q, i)) } };
   }
-  const context = await c.s.mathsContext(c.player);
   if (!context.ok) return { refuse: 'busy' };
   const no = extra.askNo + 1;
   const questions = makeRunQuestions(context.value, count, seededRandom(`lord-ask:${c.player}:${no}:${c.s.seed()}`));
@@ -436,15 +442,15 @@ function askCheck(c: Ctx): Done | Refuse {
   const marked = markQuestion(set.questions[slot]);
   if (!marked) return rule('There is no question to answer.');
   const before = set.marks[slot];
-  if (before) return { summary: { check: set.no, again: true }, result: { correct: before.correct, answer: marked.answer } };
+  if (before) return { summary: { check: set.no, again: true }, result: { correct: before.correct, answer: marked.answer, ...endIfWrong(set.questions[slot], before.correct) } };
   const correct = sameAnswer(given, marked.answer);
   const marks = set.marks.map((m, i) => (i === slot ? { correct, given } : m));
-  const pack = packIdOfKey(marked.key);
+  const pack = packOf(marked.key);
   const ms = typeof c.req.ms === 'number' && Number.isFinite(c.req.ms) && c.req.ms >= 0 ? Math.round(Math.min(c.req.ms, 120_000)) : 120_000;
   return {
     extra: { ...extra, ask: { ...set, marks } },
     answers: pack ? [{ key: marked.key, correct, ms, at: c.now, pack, ...(correct ? {} : { given }) }] : [],
-    summary: { check: set.no, slot, correct }, result: { correct, answer: marked.answer },
+    summary: { check: set.no, slot, correct }, result: { correct, answer: marked.answer, ...endIfWrong(set.questions[slot], correct) },
   };
 }
 
@@ -698,9 +704,9 @@ async function bank(c: Ctx): Promise<Done | Refuse> {
   if (extra.interestDay === c.today) return rule('You have already asked about interest today.');
   const asked = extra.interestAsk?.day === c.today ? extra.interestAsk.question : null;
   if (op === 'interest-ask') {
-    // The same question all day: asking again (or reloading) never swaps it for an easier one.
-    if (asked) return { summary: { interest: 'ask-again' }, result: { question: publicQuestion(asked, 0) } };
+    // The same question all day: asking again (or reloading) never swaps it for an easier one. Only picking the other subject does.
     const context = await c.s.mathsContext(c.player);
+    if (asked && !(context.ok && otherSubject([asked], !!context.value.focus?.makePack))) return { summary: { interest: 'ask-again' }, result: { question: publicQuestion(asked, 0) } };
     if (!context.ok) return { refuse: 'busy' };
     const [question] = makeRunQuestions(context.value, 1, seededRandom(`lord-interest:${c.s.seed()}`));
     if (!question || !markQuestion(question)) return rule('The banker has no question for you today. Try again tomorrow!');
@@ -717,12 +723,12 @@ async function bank(c: Ctx): Promise<Done | Refuse> {
   if (!marked) return rule('The banker has no question for you today. Try again tomorrow!');
   const right = sameAnswer(answer, marked.answer);
   const extraGold = interestFor(hero.bank, right ? 'right' : 'wrong');
-  const pack = packIdOfKey(marked.key);
+  const pack = packOf(marked.key);
   const ms = typeof c.req.ms === 'number' && Number.isFinite(c.req.ms) && c.req.ms >= 0 ? Math.round(Math.min(c.req.ms, 120_000)) : 120_000;
   return {
     hero: { ...hero, bank: hero.bank + extraGold }, extra: { ...extra, interestDay: c.today, interestAsk: null },
     answers: pack ? [{ key: marked.key, correct: right, ms, at: c.now, pack, ...(right ? {} : { given: answer }) }] : [],
-    summary: { interest: extraGold, right }, result: { interest: extraGold, due: interestDue(hero.bank), right, answer: marked.answer },
+    summary: { interest: extraGold, right }, result: { interest: extraGold, due: interestDue(hero.bank), right, answer: marked.answer, ...endIfWrong(asked, right) },
   };
 }
 

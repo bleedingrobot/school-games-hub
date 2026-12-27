@@ -9,6 +9,7 @@ import { GOODS, RUN_ROCK_DAMAGE, SHIPS } from '../../../../shared/trader/config'
 import type { JunkRunPlan, RunThing } from '../../../../shared/trader/flight';
 import type { PublicQuestion } from '../../../../shared/maths/serverQuestions';
 import { Figure } from '../../../maths/Figure';
+import { factOr } from '../../../maths/shownQuestion';
 import { Fx } from '../art/fx';
 import { goodArt } from '../art/paint';
 import { TAU, clamp, lerp } from '../art/util';
@@ -158,7 +159,9 @@ export function JunkRun(props: JunkRunProps) {
           .then((v) => {
             if (!v || finished) return;
             if (v.right) say('medal');
-            patch({ verdict: { ok: v.right, text: v.right ? 'RIGHT GATE! ✓' : `Not quite: it was ${v.answer}` } });
+            const q = ref.current.gates[gt.index].question;
+            // A literacy answer is a choice number: show the finished word.
+            patch({ verdict: { ok: v.right, text: v.right ? 'RIGHT GATE! ✓' : `Not quite: it was ${factOr(q, v.answer, String(v.answer))}` } });
             window.clearTimeout(verdictTimer);
             verdictTimer = window.setTimeout(() => patch({ verdict: null }), 3800);
           })

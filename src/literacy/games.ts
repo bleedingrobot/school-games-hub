@@ -7,12 +7,14 @@ import type { ComponentType } from 'react';
 import { HUB_GAMES } from '../../shared/hubGames';
 
 export const OLDER_LITERACY_GAMES = [
-  'attic', 'bashers', 'blob', 'blocky', 'boat', 'bonkers', 'boostball', 'brawl', 'catduck', 'cinderwatch', 'citty', 'claw',
-  'clay', 'cozy', 'cranky', 'crayon', 'deepglow', 'derby', 'discdogs', 'doodle', 'falcon', 'fluff', 'fruit', 'golf', 'halfpipe',
-  'hearthlight', 'hivebound', 'hockey', 'hollow', 'hotair', 'hyperforge', 'kaiju', 'klepto', 'magicstar', 'match', 'menagerie',
-  'merry', 'mist', 'moon', 'neonjump', 'overdrive', 'parkour', 'pelico', 'pingpong', 'pizza', 'plane', 'pulsegrid', 'quimble',
-  'rails', 'reel', 'roadster', 'rugby', 'safari', 'salvage', 'skijump', 'skybreak', 'skyway', 'slime', 'snack', 'snowdrift',
-  'spout', 'squirm', 'tanks', 'thrill', 'tinytown', 'toonflap', 'wand', 'waveriders', 'whisker', 'wobble',
+  'archery', 'attic', 'bashers', 'blob', 'blocky', 'boat', 'bonkers', 'boostball', 'brawl', 'catduck', 'cinderwatch',
+  'circuit', 'citty', 'clans', 'claw', 'clay', 'cozy', 'cranky', 'crayon', 'decree', 'deepglow', 'derby', 'diamond',
+  'discdogs', 'doodle', 'falcon', 'fluff', 'fruit', 'gem-keep', 'goblinstorm', 'golf', 'halfpipe', 'hearthlight', 'hivebound',
+  'hockey', 'hollow', 'hotair', 'hyperforge', 'iron', 'isles', 'kaiju', 'kingdom', 'klepto', 'lord', 'magicstar', 'marble',
+  'match', 'menagerie', 'merry', 'mine', 'mist', 'monsters', 'moon', 'neonjump', 'overdrive', 'parkour', 'pelico', 'pingpong',
+  'pizza', 'plane', 'potion', 'pulsegrid', 'quimble', 'rails', 'reel', 'roadster', 'rugby', 'safari', 'salvage', 'skijump',
+  'skybreak', 'skyway', 'slime', 'snack', 'snowdrift', 'space', 'spout', 'squirm', 'tanks', 'thrill', 'tinytown', 'toonflap',
+  'trader', 'wand', 'waveriders', 'whisker', 'wobble',
 ];
 
 const ASKS = new Set([...HUB_GAMES.map((g) => g.id), ...OLDER_LITERACY_GAMES]);

@@ -13,6 +13,7 @@ import { DECK, LOOKS, type Album, type Look, type PublicReign } from '../../../s
 import type { Choice } from '../../../shared/decree/types';
 import { liveDecree } from '../../data/decree';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { KeyBadge, useGameKeys } from '../../kit';
 import { playSound } from '../sounds';
 import { personArt, rulerArt, rulerThumb, sceneArt, type SceneId } from './art';
@@ -373,7 +374,7 @@ export function DecreePlay({ backend = liveDecree }: { backend?: DecreeBackend; 
     const q = pub.questions[slot];
     const meter = next?.kind === 'riddle' ? next.riddle.meter : 'happy';
     return {
-      correct: r.right, fact: factText(q, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+      ...endOf(r), correct: r.right, fact: factOr(q, r.answer, factText(q, r.answer)), boxBefore: 0, boxAfter: 0, answer: r.answer,
       ...(r.right ? { reward: `+${RIDDLE_BONUS} ${METER_NAME[meter]}!` } : {}),
     };
   }
@@ -578,7 +579,7 @@ export function DecreePlay({ backend = liveDecree }: { backend?: DecreeBackend; 
             <div className="rd-card rd-card--riddle">
               <Portrait who={next.riddle.who} big />
               <p className="rd-card__who"><strong>{villager(next.riddle.who)?.name}</strong>, {villager(next.riddle.who)?.role}</p>
-              <p className="rd-card__text">{q ? next.riddle.ask : 'I was going to ask you a puzzle, but I’ve worked it out myself!'}</p>
+              <p className="rd-card__text">{q ? (q.literacy ? 'Can you help me with this one?' : next.riddle.ask) : 'I was going to ask you a puzzle, but I’ve worked it out myself!'}</p>
               {q && <p className="rd-soft">A right answer: +{RIDDLE_BONUS} {METER_NAME[next.riddle.meter]}</p>}
             </div>
             <div className="rd-choices">
@@ -602,7 +603,7 @@ export function DecreePlay({ backend = liveDecree }: { backend?: DecreeBackend; 
 
       {asking && q && next?.kind === 'riddle' && (
         <QuestionModal
-          question={{ ...q, id: q.slot }}
+          question={shown(q)}
           title={`${villager(next.riddle.who)?.name} asks`}
           note={`A right answer gives +${RIDDLE_BONUS} ${METER_NAME[next.riddle.meter]}.`}
           spot="Throne room"

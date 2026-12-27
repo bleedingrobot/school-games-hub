@@ -3,6 +3,7 @@
  * one posts to the school's server (`liveCircuit` in liveBackend.ts); the preview runs the very same handler in the page on
  * a pretend database (`pretendCircuit` in pretend.ts), so it never calls the live site.
  */
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import type { CircuitSave, Medal, RacerId, TipId } from '../../../shared/circuit/game';
 import type { RunMaths } from '../../../shared/circuit/maths';
 
@@ -19,6 +20,8 @@ export interface StartReply {
 export interface AnswerReply {
   right: boolean;
   answer: number;
+  /** A wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
 }
 
 export interface FinishReply {

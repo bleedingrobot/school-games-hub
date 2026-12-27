@@ -8,6 +8,7 @@
  * In a ladder fight (the server gave it questions) the Battle Cry is the child's own maths, shown in the hub's question
  * box and marked by the server (`onCheck`); the marks it gives back decide each round's bonus, just as on the server.
  */
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import { useEffect, useRef, useState } from 'react';
 import { fightOf, type ShownFight } from '../../../shared/clans/actions';
 import { cryAsked, cryLastsTheFight, markCry, nextCryQuestion, playCryRound, type CryAnswer, type CryMark, type CryReward, type FightMaths, type RecordedRound } from '../../../shared/clans/battleCry';
@@ -19,7 +20,8 @@ import type { Member } from '../../../shared/clans/types';
 import type { PracticalQuestion } from '../../../shared/maths/practical';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { PracticalAsk, Working } from '../../maths/PracticalAsk';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import { ACTION_HELP, spellHelp } from './abilities';
 import { Bar } from './Bars';
 import { BigMove, BossBar, BossFigure, BossIntro, BossWeather, arenaBackdrop } from './BossStage';
@@ -52,6 +54,7 @@ export interface CryChecked {
   answer: number;
   /** The first answer sent for this question: a second try (after a refresh or a dropped connection) is marked as the first. */
   given: number;
+  end?: LiteracyEnd;
 }
 
 /** How many actions a floating number stays for (it floats away in about 0.9 seconds). */
@@ -61,7 +64,6 @@ const BATTLE_CRY_NOTE = 'A right answer powers up the whole clan. No timer, noth
 /** A mine fight's one question: its power-up lasts every round after. */
 const BATTLE_CRY_NOTE_LASTS = 'A right answer powers up the whole clan for the rest of the fight. No timer, nothing lost.';
 
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 type Mode = 'action' | 'spell' | 'target';
 
 /**
@@ -181,7 +183,8 @@ export function Fight({ session, boss = false, open, onRound, onCheck, onFinish 
     setPendingAnswer(checked.given);
     const q = ladderQuestion;
     const label = q?.choices && q.choiceLabels ? q.choiceLabels[q.choices.indexOf(checked.answer)] ?? String(checked.answer) : String(checked.answer);
-    return { correct: checked.correct, fact: `The answer was ${label}.`, boxBefore: 0, boxAfter: 0, answer: checked.answer };
+    const fact = `The answer was ${label}.`;
+    return { ...endOf(checked), correct: checked.correct, fact: q ? factOr(q, checked.answer, fact) : fact, boxBefore: 0, boxAfter: 0, answer: checked.answer };
   };
   const ladderDone = (result: MarkedAnswer) => {
     if (result.correct) return setPhase('reward');

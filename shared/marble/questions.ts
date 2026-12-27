@@ -6,4 +6,4 @@
  * focus, a student's own pick or the whole ladder (auto) all decide what the gates, pit stops and rescues ask.
  * The code now lives in shared/maths/serverQuestions.ts, which Clan Quest's Battle Cry uses too.
  */
-export { makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../maths/serverQuestions';
+export { endIfWrong, makeRunQuestions, markQuestion, sameAnswer, type MathsContext } from '../maths/serverQuestions';

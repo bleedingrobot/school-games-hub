@@ -1,9 +1,8 @@
 // Connects the kingdom handler to Supabase. Edit handler.ts (or shared/kingdom/server.ts) for the logic, then run
 // `npm run build:functions -- kingdom` to rebuild index.ts, the single file that actually gets deployed.
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { KingdomRecord, StoredReign } from '../../../shared/kingdom/reign';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -30,24 +29,9 @@ Deno.serve(
       }
       return (data as { kingdom_enabled?: boolean }).kingdom_enabled === true;
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`kingdom: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      } as MathsContext;
+    async mathsContext(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async load(player) {
       const r = await call<{ reign: (StoredReign & { id: number | string }) | null; record: KingdomRecord; finishedToday: number }>('kingdom_load', { player });

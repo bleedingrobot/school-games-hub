@@ -8,6 +8,7 @@
  * means the result really came from that seed. Points are the same win or lose, so there's
  * nothing to gain from cheating anyway.
  */
+import { receiptId, receiptRight } from '../literacy/ask';
 import { isBotLevelId, isClaimedEnding, type BotLevel, type ClaimedEnding, type Outcome } from '../botGame';
 import { STAR_KINDS, type StarKind } from './board';
 import { isDesignedBoardId, type BoardChoice } from './boards';
@@ -87,6 +88,8 @@ export interface SpaceMathsAnswer {
    * checks it comes out exactly as `parts` shows it (maths/claim.ts). Needed for pick-one questions; older browsers leave it out.
    */
   params?: number[];
+  /** A literacy question: the `literacy` function marked and saved it, and this is its receipt. Its `parts` are empty. */
+  receipt?: string;
 }
 
 /** The most parts a question can have (the order-of-operations ones are the longest) and the longest part ('Biggest number that goes into'). */
@@ -106,7 +109,9 @@ function parseAnswers(input: unknown): SpaceMathsAnswer[] | null {
   const answers: SpaceMathsAnswer[] = [];
   for (const raw of input) {
     const a = (raw ?? {}) as Record<string, unknown>;
-    if (!Array.isArray(a.parts) || a.parts.length < 1 || a.parts.length > MAX_QUESTION_PARTS || !a.parts.every((p) => typeof p === 'string' && p.length <= MAX_PART_LENGTH)) return null;
+    const receipt = a.receipt;
+    if (receipt !== undefined && (typeof receipt !== 'string' || receipt.length > 100)) return null;
+    if (!Array.isArray(a.parts) || (a.parts.length < 1 && receipt === undefined) || a.parts.length > MAX_QUESTION_PARTS || !a.parts.every((p) => typeof p === 'string' && p.length <= MAX_PART_LENGTH)) return null;
     if (a.key !== undefined && (typeof a.key !== 'string' || !RECORD_KEY.test(a.key))) return null;
     const whole = (n: unknown, max: number): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= max;
     // An answer can be a decimal (4.3) or big (3 000 000) since the rounding skills: any number from 0 up to a billion.
@@ -117,7 +122,7 @@ function parseAnswers(input: unknown): SpaceMathsAnswer[] | null {
       if (!clean) return null;
       params = clean;
     }
-    answers.push({ parts: a.parts as string[], given: a.given, ms: a.ms, at: a.at, ...(typeof a.key === 'string' ? { key: a.key } : {}), ...(params ? { params } : {}) });
+    answers.push({ parts: a.parts as string[], given: a.given, ms: a.ms, at: a.at, ...(typeof a.key === 'string' ? { key: a.key } : {}), ...(params ? { params } : {}), ...(typeof receipt === 'string' ? { receipt } : {}) });
   }
   return answers;
 }
@@ -247,11 +252,19 @@ export function judgeSpaceGame(report: SpaceGameReport): SpaceJudgement {
   const given = report.answers ?? [];
   const answers: FactAnswer[] = [];
   let mathsProblem: string | null = null;
+  let checked = 0;
+  const receiptsUsed = new Set<string>();
   const checkAnswer = (before: SpaceState, action: SpaceAction) => {
     const asked = action.kind === 'choose' && before.pending?.kind === 'question';
     if (mathsProblem || (!asked && action.kind !== 'charge')) return;
     const claimedRight = action.kind === 'charge' ? action.right : action.kind === 'choose' && action.option === 1;
-    const a = given[answers.length];
+    const a = given[checked++];
+    if (a?.receipt !== undefined) {
+      // Saved when it was marked; the server has checked the receipt's stamp. One answer counts for one question.
+      if (receiptRight(a.receipt) !== claimedRight || receiptsUsed.has(receiptId(a.receipt))) mathsProblem = 'maths answer does not match';
+      receiptsUsed.add(receiptId(a.receipt));
+      return;
+    }
     const solved = a ? solveClaim(a) : null;
     if (!a || !solved) mathsProblem = 'missing maths answer';
     else if (sameAnswer(a.given, solved.answer) !== claimedRight) mathsProblem = 'maths answer does not match';
@@ -265,7 +278,7 @@ export function judgeSpaceGame(report: SpaceGameReport): SpaceJudgement {
   }
   if (!replayed.ok) return { ok: false, problem: replayed.reason };
   if (mathsProblem) return { ok: false, problem: mathsProblem };
-  if (answers.length !== given.length) return { ok: false, problem: 'extra maths answers' };
+  if (checked !== given.length) return { ok: false, problem: 'extra maths answers' };
   const { state, studentSeat, studentTurns, finished } = replayed;
   // A game the student says they finished must really be over. One they say they left
   // may have ended anyway (e.g. the page closed during the last animation): then it's finished.

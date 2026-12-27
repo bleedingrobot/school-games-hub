@@ -23,7 +23,6 @@ export function createTrialBackend(name = 'preview', options: { save?: boolean; 
   const save = options.save ?? true;
   const services = memoryServices({
     data: save ? loadData(key) : undefined,
-    maths: () => ({ facts: [], settings: {} }),
     random: options.random,
     changed: (data) => {
       if (!save) return;

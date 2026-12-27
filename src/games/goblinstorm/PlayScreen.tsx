@@ -9,7 +9,8 @@ import { BOSS_AT, MINIBOSS_AT, PASSIVES, QUESTIONS_PER_RUN, RUN_STEPS, STEPS_PER
 import { applyPick, makeOffer, newRun, stepRun, waiting, type RunState, type Upgrade } from '../../../shared/goblinstorm/engine';
 import { choicesFor, encodeSteering } from '../../../shared/goblinstorm/replay';
 import { STILL } from '../../../shared/goblinstorm/trig';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, shown } from '../../maths/shownQuestion';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { FinishReply, GoblinStormBackend, Mark, StartReply } from './backend';
 import { HubButtons } from './HubButtons';
@@ -36,7 +37,6 @@ export function dragDirection(dx: number, dy: number, deadZone: number): number 
   return ((Math.round(a / (TAU / 16)) % 16) + 16) % 16;
 }
 
-const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
 type Stage = 'play' | 'ask' | 'cards' | 'codex' | 'leave' | 'end';
 
@@ -161,7 +161,8 @@ export function PlayScreen({ backend, start, hero, map, onEnd, guided = false, q
       askedAt.current = performance.now();
       heardAt.current = null;
       const heard = () => { heardAt.current = performance.now(); };
-      const read = () => (soundRef.current ? sayQuestion(q.spoken, heard) : heard());
+      // A literacy question has its own Hear it, with recorded clips: Bella doesn't read it too.
+      const read = () => (soundRef.current && !q.literacy ? sayQuestion(q.spoken, heard) : heard());
       if (!tell('levelUp', read, 0)) read();
     } else offerCards(null);
   };
@@ -501,7 +502,7 @@ export function PlayScreen({ backend, start, hero, map, onEnd, guided = false, q
           <QuestionModal
             question={shown(question)}
             title="Level up!"
-            note="Answer to power up. Right: 3 choices. Right and quick: 4."
+            note={`Answer to power up. Right: ${question.literacy ? '4 choices.' : '3 choices. Right and quick: 4.'}`}
             spot="goblinstorm"
             onSubmit={async (value, ms): Promise<MarkedAnswer> => {
               // The clock starts when Bella has finished reading (an answer while she's still reading counts from 0).
@@ -511,7 +512,7 @@ export function PlayScreen({ backend, start, hero, map, onEnd, guided = false, q
               hush();
               const r = await backend.answer(start.seed, question.slot, value, Math.max(0, Math.round(ms - wait)));
               markRef.current = r.mark;
-              return { correct: r.correct, fact: r.fact, boxBefore: 0, boxAfter: 0, answer: r.answer, reward: r.mark === 'quick' ? 'Quick! 4 choices' : r.mark === 'right' ? '3 choices' : undefined };
+              return { ...endOf(r), correct: r.correct, fact: r.fact, boxBefore: 0, boxAfter: 0, answer: r.answer, reward: r.mark === 'quick' ? `${question.literacy ? '' : 'Quick! '}4 choices` : r.mark === 'right' ? '3 choices' : undefined };
             }}
             onDone={() => {
               setQuestion(null);
@@ -694,7 +695,7 @@ function LevelUpCards({ s, offer, mark, onPick, coach, paused = false, onCodex }
   useEffect(() => {
     (document.querySelector(`.gs-cards [data-card="${sel}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
   }, [sel]);
-  const title = mark === 'quick' ? 'Quick and right! Pick from 4 powers or gold' : mark === 'right' ? 'Right! Pick from 3 powers or gold' : mark === 'wrong' ? 'Pick from 2 powers or gold' : 'Pick a power or gold';
+  const title = mark === 'quick' ? 'Right! Pick from 4 powers or gold' : mark === 'right' ? 'Right! Pick from 3 powers or gold' : mark === 'wrong' ? 'Pick from 2 powers or gold' : 'Pick a power or gold';
   return (
     <div className="gs-dim gs-dim--cards" data-nostick role="dialog" aria-label={title}>
       <div className="gs-cards">

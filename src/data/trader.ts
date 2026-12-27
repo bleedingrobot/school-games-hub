@@ -60,7 +60,7 @@ export interface Loaded {
 }
 
 /** The numbers on a junk run's answer gates, for the next few questions (the right one and two near misses each). */
-export type JunkGates = { slot: number; options: number[] }[];
+export type JunkGates = { slot: number; options: number[]; question?: PublicQuestion }[];
 
 /** The New Season choice (docs/TRADER-SYSTEM-PLAN.md, 1.2): last season's system, and what starting fresh would keep (credits already capped). */
 export interface SeasonChoice {

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { seeded } from '../../../shared/seededRandom';
 import { applyMove, boardResult, legalMoves, startPosition } from '../../../shared/checkers/rules';
+import { solveClaim } from '../../../shared/maths/claim';
+import { sameAnswer } from '../../../shared/maths/serverQuestions';
+import { receipts } from '../_shared/literacyTokens';
 import { botAction } from '../../../shared/space/bot';
 import { DEFAULT_SETTINGS, play } from '../../../shared/space/engine';
 import { randomFromSeed } from '../../../shared/space/random';
@@ -173,7 +176,7 @@ const NEBULA = { board: { id: 'nebula' as const }, settings: DEFAULT_SETTINGS, b
 describe('Mission Control maths in space games against bots', () => {
   const MATHS = { ...NEBULA, settings: { ...DEFAULT_SETTINGS, maths: true } };
 
-  it('checks every answer, refuses a wrong, missing or extra one, and adds the answers to the records once', async () => {
+  it('checks every answer, refuses a wrong, missing or extra one, and adds the answers to the records once; literacy answers by their receipts', async () => {
     const recordAnswers = vi.fn(async () => {});
     const { s, savedSpace } = services({ recordAnswers });
     const { report } = await spaceGame(s, MATHS);
@@ -190,6 +193,19 @@ describe('Mission Control maths in space games against bots', () => {
     expect(player).toBe('student-1');
     expect(batch).toBe(await batchIdFor(`space:${report.seed}`));
     expect(answers).toHaveLength(report.answers!.length);
+
+    // Literacy answers were marked and saved by another function: each comes with its own receipt, given to this player.
+    const receipt = receipts('key');
+    const other = services({ recordAnswers, receiptGood: receipt.good });
+    const literacy = (player: string, flip = -1) =>
+      Promise.all(report.answers!.map(async ({ parts, given, ms, at }, n) => ({ parts: [], given, ms, at, receipt: await receipt.make(player, n.toString(16).padStart(32, '0'), sameAnswer(given, solveClaim({ parts, given } as never)!.answer) !== (n === flip)) })));
+    const good = await literacy('student-1');
+    for (const bad of [await literacy('student-2'), await literacy('student-1', 0), good.map((a) => ({ ...a, receipt: good[0].receipt })), good.slice(1)]) {
+      expect((await handleSaveBotGame(post({ ...report, answers: bad }), other.s)).status).toBe(400);
+    }
+    recordAnswers.mockClear();
+    expect((await handleSaveBotGame(post({ ...report, answers: good }), other.s)).status).toBe(200);
+    expect(recordAnswers.mock.calls.flatMap((c) => (c as unknown as unknown[])[2] as object[])).toEqual([]);
   });
 });
 

@@ -3,6 +3,7 @@
  * (src/data/diamond.ts) and the preview's trial backend (./trialBackend.ts) both answer through the same shared rules
  * (shared/diamond/server.ts), so `fromServer` turns either one's replies into what the screens use.
  */
+import type { LiteracyEnd } from '../../../shared/literacy/show';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { BoostId, RareId, Slot } from '../../../shared/diamond/config';
 import type { LevelResult } from '../../../shared/diamond/engine';
@@ -40,6 +41,8 @@ export interface Started {
 }
 
 export interface Marked {
+  /** After a wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
   correct: boolean;
   /** The right answer, so a wrong one can be shown kindly. */
   answer: number;
@@ -92,6 +95,8 @@ export interface PolishAsked {
 }
 
 export interface PolishMarked {
+  /** After a wrong literacy answer: the answer and why. */
+  end?: LiteracyEnd;
   correct: boolean;
   answer: number;
   /** The piece's sparkles now (its best round). */

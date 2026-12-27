@@ -9,7 +9,8 @@ import {
   JEWEL_PERK_PERCENT, MAX_SPARKLES, PIECES, POLISH_COST, canCraft, jewelKinds, needsHave, polishCost, pouchCount, pouchRares, type Piece,
 } from '../../../shared/diamond/jeweller';
 import type { Player } from '../../../shared/diamond/progress';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { DiamondBackend } from './backend';
 import { drawGem, drawNugget } from './art/draw';
@@ -221,22 +222,22 @@ function PolishPopup({ piece, backend, onPlayer, onClose }: { piece: string; bac
 
   const slot = marks.findIndex((m) => m === null);
   const q = !trouble && questions && slot >= 0 ? questions[slot] : undefined;
-  const shown: ShownQuestion | null = q ? { id: 9000 + slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure } : null;
+  const box = q ? { ...shown(q), id: 9000 + slot } : null;
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const r = await backend.polishAnswer(piece, slot, value, ms);
     if (!r.ok) { setTrouble(r.message); return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 }; }
     setSparkles(r.value.sparkles);
     onPlayer(r.value.player);
-    return { correct: r.value.correct, fact: factText(q!, r.value.answer), boxBefore: 0, boxAfter: 0, answer: r.value.answer, reward: r.value.correct ? '✨ A sparkle!' : undefined };
+    return { ...endOf(r.value), correct: r.value.correct, fact: factOr(q!, r.value.answer, factText(q!, r.value.answer)), boxBefore: 0, boxAfter: 0, answer: r.value.answer, reward: r.value.correct ? '✨ A sparkle!' : undefined };
   };
   const onDone = (result: MarkedAnswer) => setMarks((m) => m.map((x, i) => (i === slot ? result.correct : x)));
 
-  if (shown) {
+  if (box) {
     return (
       <QuestionModal
         key={slot}
-        question={shown}
+        question={box}
         title={`Polish! ${slot + 1} of ${marks.length}`}
         note={`Each right answer adds a sparkle to your ${name}. A wrong one never takes it away.`}
         onSubmit={onSubmit}

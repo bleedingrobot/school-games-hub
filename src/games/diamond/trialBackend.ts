@@ -9,7 +9,7 @@ import { ASTEROIDS, BEDS, BOSS_IDS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CA
 import { SPACE_FINDS } from '../../../shared/diamond/space';
 import { DIG_MONSTERS } from '../../../shared/diamond/caverns';
 import { RARE_FINDS, SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
-import { emptyData, memoryServices, type MemoryData } from '../../../shared/diamond/memoryServices';
+import { emptyData, memoryServices, PICKED, type MemoryData } from '../../../shared/diamond/memoryServices';
 import { nzDate, newPlayer } from '../../../shared/diamond/progress';
 import { handleDiamond } from '../../../shared/diamond/server';
 import { EGG_LEVEL, PET_LEVEL_XP } from '../../../shared/diamond/pets';
@@ -17,7 +17,7 @@ import { fromServer, type DiamondBackend, type HallRow } from './backend';
 
 /** The preview's pretend pupil works on times tables (with a little review), whatever the real class does. */
 export const PREVIEW_FOCUS: MathsFocus = { ...AUTO_FOCUS, source: 'teacher-class', skills: ['times-tables'], onlyThese: false };
-const PREVIEW_MATHS: MathsContext = { facts: [], settings: { multipleChoice: false }, focus: PREVIEW_FOCUS };
+const PREVIEW_MATHS: MathsContext = { facts: [], settings: { multipleChoice: false }, focus: PICKED.focus ?? PREVIEW_FOCUS };
 
 /** The pretend pupil, and some pretend classmates for the Hall. */
 const ME = 'preview-pupil';

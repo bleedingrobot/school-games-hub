@@ -12,6 +12,7 @@ import { memoryServices, type MemoryOptions } from '../../../shared/circuit/memo
 import { newRace, replay, step, type RaceOptions } from '../../../shared/circuit/physics';
 import type { Road } from '../../../shared/circuit/road';
 import { TEST_ROAD } from '../../../shared/circuit/roads/test';
+import { literacyFocus } from '../../../shared/literacy/pack';
 import { markQuestion } from '../../../shared/maths/serverQuestions';
 import { makeHandler } from './handler';
 
@@ -168,4 +169,26 @@ it('marks a port answer once and replays its refill, gives no shortcut for a wro
   expect(plain.body.maths).toBeNull();
   expect(Object.keys(db.questions)).toHaveLength(1);
   expect((await send({ action: 'answer', road: road.def.id, seed: plain.body.seed, stamp: plain.body.stamp, slot: 0, answer: 1, ms: 1 })).status).toBe(400);
+});
+
+it('asks a literacy player words at the port and letters on the gate signs, with the answer only after a wrong one', async () => {
+  allowTestRoad(TEST_ROAD);
+  const road = roadById(TEST_ROAD.id)!;
+  const { db, send } = setup();
+  db.mathsContext = async () => ({ facts: [], focus: literacyFocus(), settings: {} });
+  const start = () => send({ action: 'start', road: road.def.id });
+  const go = (await start()).body as { seed: string; stamp: string; maths: RunMaths };
+  expect(go.maths.ports[0].literacy).toBeDefined();
+  expect(JSON.stringify(go.maths)).not.toMatch(/"end"|"answer"|lit:/);
+  for (const gate of go.maths.gates) {
+    expect(gate.question.parts[0]).toContain('__');
+    for (const label of gate.labels) if (label !== null) expect(label).toMatch(/^[a-z’-]{1,5}$/i);
+  }
+  const q = db.questions[`ana:${go.seed}`].questions[0];
+  const wrong = await send({ action: 'answer', road: road.def.id, seed: go.seed, stamp: go.stamp, slot: 0, answer: q.answer === 0 ? 1 : 0, ms: 900 });
+  expect(wrong.body).toMatchObject({ right: false, end: q.end });
+  const next = (await start()).body as { seed: string; stamp: string };
+  const answer = db.questions[`ana:${next.seed}`].questions[0].answer;
+  expect((await send({ action: 'answer', road: road.def.id, seed: next.seed, stamp: next.stamp, slot: 0, answer, ms: 900 })).body).toEqual({ right: true, answer });
+  expect(db.answers[1].answers[0]).toMatchObject({ correct: true, key: expect.stringMatching(/^lit:/) });
 });

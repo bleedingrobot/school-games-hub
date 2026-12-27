@@ -13,11 +13,13 @@
  * The timer is checked twice: by the pupil's screen (`ms`, from the question appearing to the answer, plus a moment
  * for the key tap) and by the server's own clock (from when it sent the question, plus an allowance for slow school
  * wi-fi). A right answer that's late still counts as right for the maths records; it just earns no coins.
+ * A literacy question has no time limit: a right answer always earns.
  */
-import { isFocusKey, solveParts, type MathsFocus } from '../maths/focus';
+import type { MathsFocus } from '../maths/focus';
 import type { FactStats } from '../maths/leitner';
+import { makeRunQuestions, markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
-import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
+import type { MathsQuestionSettings } from '../space/mathsQuestion';
 
 export type SetKind = 'speed' | 'chest' | 'restock' | 'supply';
 export const SET_KINDS: readonly SetKind[] = ['speed', 'chest', 'restock', 'supply'];
@@ -89,35 +91,13 @@ export interface MathsContext {
   focus?: MathsFocus | null;
 }
 
-/** A stored question's right answer and its record key (null if it can't be marked). */
-export function markQuestion(q: Question | undefined): { answer: number; key: string } | null {
-  if (q && typeof q.answer === 'number' && Number.isFinite(q.answer) && typeof q.factKey === 'string' && isFocusKey(q.factKey)) {
-    return { answer: q.answer, key: q.factKey };
-  }
-  const solved = solveParts(q?.parts);
-  return solved ? { answer: solved.answer, key: solved.keys[0] } : null;
-}
-
-export const sameAnswer = (typed: number, answer: number): boolean => Math.abs(typed - answer) < 1e-9;
+/** Marked the same way as every other game, literacy questions too. */
+export { markQuestion, sameAnswer };
 
 /**
  * A round's questions from the pupil's maths focus (or the times-table step without one), all different where the
  * pack allows. Seeded, so the same seed makes the same round.
  */
 export function makeRoundQuestions(context: MathsContext, random: () => number, count = ROUND_QUESTIONS): Question[] {
-  const pack = makeSpacePack(context.facts, context.focus ?? null, context.settings, random);
-  const out: Question[] = [];
-  const seen = new Set<string>();
-  const spare: Question[] = [];
-  for (let tries = 0; tries < count * 8 && out.length < count; tries++) {
-    const q = pickSpaceQuestion(pack, context.settings);
-    if (!q || !markQuestion(q)) continue;
-    if (seen.has(q.factKey)) spare.push(q);
-    else {
-      seen.add(q.factKey);
-      out.push({ ...q, id: out.length });
-    }
-  }
-  while (out.length < count && spare.length) out.push({ ...(spare.shift() as Question), id: out.length });
-  return out;
+  return makeRunQuestions({ ...context, focus: context.focus ?? undefined }, count, random);
 }

@@ -35,6 +35,9 @@ export interface MemoryOptions {
   seen?: TipId[];
 }
 
+/** The literacy preview swaps this `null` for a literacy focus (vite.game-preview.config.ts, PREVIEW_LITERACY). */
+const PICKED: { focus: MathsContext['focus'] | null } = { focus: null };
+
 /** Shaped like the function's `Services` (supabase/functions/circuit/handler.ts), with what was saved to look at. */
 export function memoryServices(opts: MemoryOptions = {}) {
   const now = opts.now ?? (() => Date.now());
@@ -68,7 +71,7 @@ export function memoryServices(opts: MemoryOptions = {}) {
     random,
     async mathsContext(_player: string): Promise<MathsContext | null> {
       if (opts.noContext) return null;
-      return { facts: [], focus: parseFocus(PRETEND_FOCUS), settings: { multipleChoice: opts.multipleChoice ?? false } };
+      return { facts: [], focus: PICKED.focus ?? parseFocus(PRETEND_FOCUS), settings: { multipleChoice: opts.multipleChoice ?? false } };
     },
     async storeQuestions(player: string, seed: string, list: Question[]) {
       questions[`${player}:${seed}`] ??= { questions: structuredClone(list), answered: {} };

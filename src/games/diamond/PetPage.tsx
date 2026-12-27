@@ -4,7 +4,8 @@
  * ladder, marked on the server; each right answer is a treat). Every number comes from shared/diamond/pets.ts.
  */
 import { useEffect, useRef, useState } from 'react';
-import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { endOf, factOr, shown } from '../../maths/shownQuestion';
 import {
   DAILY_GO_XP, EGG_LEVEL, MAX_PET_LEVEL, PETS, PET_LEVEL_XP, POWER_LINES, SECOND_EGG_AT, TREAT_QUESTIONS, TREAT_XP,
   activePet, eggsWaiting, petLevel, petMood, petOf, petsOf, treatOpen, xpToNext, type PetKind,
@@ -67,13 +68,13 @@ export function PetPage({ player, backend, now, still, onPlayer, onBack }: {
   };
 
   const q = treat && slot !== null ? treat.questions[slot] : undefined;
-  const shown: ShownQuestion | null = q && treat ? { id: treat.seed * 10 + q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure } : null;
+  const box = q && treat ? { ...shown(q), id: treat.seed * 10 + q.slot } : null;
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const r = await backend.answer(treat!.seed, slot!, value, ms);
     if (!r.ok) { setTrouble(r.message); return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 }; }
     if (r.value.player) onPlayer(r.value.player);
     setFed((f) => ({ right: (f?.right ?? 0) + (r.value.correct ? 1 : 0), xp: (f?.xp ?? 0) + (r.value.xp ?? 0) }));
-    return { correct: r.value.correct, fact: factText(q!, r.value.answer), boxBefore: 0, boxAfter: 0, answer: r.value.answer, reward: r.value.correct ? `A treat! +${TREAT_XP.right} pet XP` : undefined };
+    return { ...endOf(r.value), correct: r.value.correct, fact: factOr(q!, r.value.answer, factText(q!, r.value.answer)), boxBefore: 0, boxAfter: 0, answer: r.value.answer, reward: r.value.correct ? `A treat! +${TREAT_XP.right} pet XP` : undefined };
   };
   const onDone = () => {
     const marks = treat!.marks.map((m, i) => (i === slot ? true : m));
@@ -180,9 +181,9 @@ export function PetPage({ player, backend, now, still, onPlayer, onBack }: {
         </div>
       )}
 
-      {shown && (
+      {box && (
         <QuestionModal
-          question={shown}
+          question={box}
           title="Treat Time!"
           note={`Question ${slot! + 1} of ${treat!.questions.length}. A right answer is a treat for your pet.`}
           onSubmit={onSubmit}

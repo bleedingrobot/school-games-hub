@@ -4,7 +4,8 @@ import { userIdFromToken } from '../_shared/signIn';
 import { makePlaceSyncer, type PlacePorts } from '../../../shared/maths/syncPlace';
 import { recordPackAnswers } from '../_shared/recordAnswers';
 import { makeHandler, type Outcome } from './handler';
-import { admin } from '../_shared/admin';
+import { admin, serverKey } from '../_shared/admin';
+import { receipts } from '../_shared/literacyTokens';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -68,6 +69,7 @@ Deno.serve(
       const { saved, error } = await recordPackAnswers((name, args) => admin.rpc(name, args), player, pack, batchId, answers, 'monster');
       return error === null ? { ok: true, value: saved } : failure('record_fact_answers', error);
     },
+    receiptGood: receipts(serverKey()).good,
     recordSave: (player, save) => call('record_monster_save', { player, save }),
     recordRefusal: (player, reason, seq) => call('record_monster_refusal', { player, reason, seq }),
   }),

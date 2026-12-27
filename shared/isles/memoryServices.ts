@@ -4,6 +4,7 @@
  * place of the database; the preview's trial backend (stage S.3) will save it in the browser.
  */
 import type { FactAnswer } from '../maths/leitner';
+import { AUTO_FOCUS, type MathsFocus } from '../maths/focus';
 import type { MathsContext } from '../maths/serverQuestions';
 import type { Island } from './engine';
 import { GIFTS_RECEIVED_PER_DAY, GIFTS_SENT_PER_DAY, NEWS_SHOWN } from './config';
@@ -59,7 +60,12 @@ export function memoryServices(options: MemoryOptions = {}): IslesServices & { d
     random,
     randomHex: (bytes) => Array.from({ length: bytes }, () => Math.floor(random() * 256).toString(16).padStart(2, '0')).join(''),
     settings: async () => options.settings?.() ?? { enabled: true, races: true },
-    mathsContext: async (player) => options.maths?.(player) ?? null,
+    async mathsContext(player) {
+      if (options.maths) return options.maths(player);
+      // The trial's pretend pupil: on auto (the literacy preview fills in the focus), starting on the ladder's first skills.
+      const picked = { focus: null as MathsFocus | null };
+      return { facts: [], settings: { enabledTables: [2, 3, 4, 5, 10], division: false, multipleChoice: false }, focus: picked.focus ?? AUTO_FOCUS };
+    },
     async load(player) {
       const mine = data.islands[player] ?? null;
       const open = data.races.find((r) => r.player === player && r.status === 'open');

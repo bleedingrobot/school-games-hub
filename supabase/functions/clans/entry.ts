@@ -6,17 +6,18 @@ import type { RivalSketch } from '../../../shared/clans/raids';
 import type { DuelRow } from '../../../shared/clans/duelServer';
 import { FACT_PACK } from '../../../shared/clans/battleCry';
 import { FLUENT_DAYS, quickMsForSave, TOP_BOX } from '../../../shared/maths/config';
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import { openCoinPouches } from '../_shared/coinPouch';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { subjectContext } from '../_shared/subject';
 import { batchIdFor, makeHandler, type Extras, type Loaded, type LoadedTarget, type Outcome, type SaveStatus } from './handler';
-import { admin } from '../_shared/admin';
+import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
+
+const rpc = rpcCaller('clans');
 
 /** Calls a database function. Logs say which one and the error code, never who. */
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {
@@ -38,25 +39,9 @@ Deno.serve(
         player, pack: FACT_PACK, batch_id: await batchIdFor(batchKey), answers, quick_ms: quickMsForSave(FACT_PACK), fluent_days: FLUENT_DAYS, top_box: TOP_BOX,
       });
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      // As Marble Rush does: the child's records, their class's question settings and their maths focus.
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`clans: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings;
-      return {
-        facts: context.facts,
-        // Anything odd counts as no focus.
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async mathsContext(player) {
+      const context = await subjectContext(rpc, player);
+      return context === 'busy' ? null : context;
     },
     async recordLadderAnswers(player, once, answers) {
       // The shared way: per pack with each pack's quick time, and counted for the teacher's focus results.

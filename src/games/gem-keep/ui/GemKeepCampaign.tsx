@@ -14,6 +14,7 @@ import { AUTO_FOCUS, currentFocus as anyFocus, focusKey, focusNote, hasFocus, ma
 import { showingPack, type ShowingPack, type ShownAnswer } from '../../../../shared/maths/claim';
 import type { FactStats } from '../../../../shared/maths/leitner';
 import type { SkillPack } from '../../../../shared/maths/skillPack';
+import { asksOf, type LiteracyAsks } from '../../../literacy/asks';
 import { StoryBook, StoryShelf, useGameKeys, useStories, useStoryOnce } from '../../../kit';
 import type { Story } from '../../../../shared/kit/stories';
 import { TALE_GOALS, taleMet, taleWords } from '../../../../shared/gem-keep/tale';
@@ -49,6 +50,8 @@ function currentFocus(focus: MathsFocus | null | undefined): MathsFocus {
 
 /** Answers and right answers in all the records so far. */
 function totals(pack: SkillPack) {
+  const asks = asksOf(pack);
+  if (asks) return { asked: asks.asked, right: asks.right };
   let asked = 0;
   let right = 0;
   for (const s of pack.stats()) {
@@ -70,6 +73,7 @@ export function GemKeepCampaign({
   onEngine,
   focus = AUTO_FOCUS,
   loadFocus,
+  literacy,
   after,
   initialExtras = NO_EXTRAS,
   onExtra,
@@ -89,6 +93,8 @@ export function GemKeepCampaign({
    * in the next level, never halfway through one.
    */
   loadFocus?: () => Promise<MathsFocus>;
+  /** While Literacy is picked: its questions, in place of the maths ones. The server saves each answer as it marks it. */
+  literacy?: LiteracyAsks;
   /** Saved progress. Default: what this browser kept. */
   initialProgress?: CampaignProgress;
   /** Saved maths records. */
@@ -130,10 +136,11 @@ export function GemKeepCampaign({
   // Answers carry the question as shown, so the server marks them itself.
   const [pack, setPack] = useState<ShowingPack>(() => showingPack(makeFocusPack(initialFacts, packFocus, packOptions)));
   // The answer totals when this attempt at the level began, to count the answers in it.
-  const startTotals = useRef(totals(pack));
-  const begin = useCallback((from: SkillPack = pack) => {
+  const asking: SkillPack = literacy ?? pack;
+  const startTotals = useRef(totals(asking));
+  const begin = useCallback((from: SkillPack = asking) => {
     startTotals.current = totals(from);
-  }, [pack]);
+  }, [asking]);
 
   function update(change: (p: CampaignProgress) => CampaignProgress) {
     setProgress(change);
@@ -208,8 +215,8 @@ export function GemKeepCampaign({
   }
 
   async function play(index: number | null) {
-    let next = pack;
-    if (index !== null) {
+    let next = asking;
+    if (index !== null && !literacy) {
       const latest = await freshFocus();
       if (focusKey(latest) !== focusKey(packFocus)) {
         // The answers so far are reported before the pack changes; its records carry over to the new one.
@@ -217,9 +224,10 @@ export function GemKeepCampaign({
         // The old pack may hold only some of the records (times tables), so the records Gem Keep opened with fill the rest.
         const records = new Map(initialFacts.map((f) => [f.key, f]));
         for (const s of pack.stats()) records.set(s.key, s);
-        next = showingPack(makeFocusPack([...records.values()], latest, packOptions));
+        const changed = showingPack(makeFocusPack([...records.values()], latest, packOptions));
+        next = changed;
         setPackFocus(latest);
-        setPack(next);
+        setPack(changed);
       }
     }
     begin(next);
@@ -242,7 +250,7 @@ export function GemKeepCampaign({
     <div ref={root} className="gk-window" style={windowStyle}>
       {playing === null || !level ? (
         <CampaignMap
-          progress={progress} note={note} focusNote={focusNote(packFocus)} onPlay={start}
+          progress={progress} note={note} focusNote={literacy ? null : focusNote(packFocus)} onPlay={start}
           taleWon={taleWon} taleWords={(i) => taleWords(TALE_GOALS[i])}
           taleButton={<>
             <button type="button" className="button gk-tale-button" onClick={() => setShelf(true)}>📜 The Keeper's Tale {taleWon.filter(Boolean).length}/{CAMPAIGN.length}</button>
@@ -262,7 +270,7 @@ export function GemKeepCampaign({
           extras={world2}
           look={extras.look}
           settings={settings}
-          pack={pack}
+          pack={asking}
           onEngine={onEngine}
           keyDone={mode !== null || !!progress[level.id]?.keyPassed}
           keyWaits={mode === null && !progress[level.id]?.keyPassed && keyPassedToday(progress)}
@@ -280,7 +288,7 @@ export function GemKeepCampaign({
             if (taleMet(TALE_GOALS[playing], state) && stories.shouldShow(tale.id)) setBook({ story: tale });
           }}
           onEnd={({ made = [], ...end }) => {
-            const now = totals(pack);
+            const now = totals(asking);
             const fresh = made.filter((k) => !extras.book.includes(k));
             if (fresh.length) changeExtras((x) => ({ ...x, book: [...x.book, ...fresh.filter((k) => !x.book.includes(k))] }), { type: 'book', keys: fresh });
             if (mode === 'endless') {

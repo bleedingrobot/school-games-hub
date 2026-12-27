@@ -1,14 +1,13 @@
 // Connects the circuit handler to Supabase. Edit handler.ts (or shared/circuit/game.ts) for the logic, then run
 // `npm run build:functions -- circuit` to rebuild index.ts, the single file that actually gets deployed.
 import { racerById, TIPS, type RoadProgress, type TipId } from '../../../shared/circuit/game';
-import { parseFocus } from '../../../shared/maths/focus';
-import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
+import { subjectContext } from '../_shared/subject';
 import { makeHandler, type SaveStatus, type StoredGo } from './handler';
 import { admin, rpcCaller, serverKey } from '../_shared/admin';
 
@@ -38,24 +37,9 @@ Deno.serve(
       const row = data as { circuit_enabled?: boolean; unlimited_days?: unknown; double_days?: unknown; circuit_maths?: unknown };
       return { enabled: row.circuit_enabled === true, ...turnDay(row, 'circuit'), maths: parseMathsSwitch(row.circuit_maths) };
     },
-    async mathsContext(player): Promise<MathsContext | null> {
-      const { data, error } = await admin.rpc('space_maths_context', { player });
-      if (error || !data) {
-        console.error(`circuit: maths records failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const context = data as {
-        facts: MathsContext['facts'];
-        settings: { enabledTables?: number[]; division?: boolean; missingFactor?: boolean | null; multipleChoice?: boolean };
-        focus?: unknown;
-      };
-      const { enabledTables, division, missingFactor, multipleChoice } = context.settings ?? {};
-      return {
-        facts: context.facts ?? [],
-        // Anything odd counts as no focus (auto).
-        focus: parseFocus(context.focus),
-        settings: { enabledTables, division, multipleChoice, ...(typeof missingFactor === 'boolean' ? { missingFactor } : {}) },
-      };
+    async mathsContext(player) {
+      const context = await subjectContext(call, player);
+      return context === 'busy' ? null : context;
     },
     async storeQuestions(player, seed, questions) {
       const { error } = await admin.rpc('circuit_store_questions', { player, seed, questions });
