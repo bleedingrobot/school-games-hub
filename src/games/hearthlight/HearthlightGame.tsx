@@ -195,7 +195,7 @@ export function HearthlightGame({ backend, trial = false }: { backend: Hearthlig
 
   return (
     <div className="hls-window">
-      {ready && <iframe ref={frame} className="hls-game" title="Hearthlight" src={soloPage(status.data.newDays ?? null, status.data.today ?? '')} allow="autoplay; fullscreen; gamepad" />}
+      {ready && <iframe data-own-music ref={frame} className="hls-game" title="Hearthlight" src={soloPage(status.data.newDays ?? null, status.data.today ?? '')} allow="autoplay; fullscreen; gamepad" />}
       {!ready && (
         <div className="hls-cover">
           <div className="hls-card" role="status">

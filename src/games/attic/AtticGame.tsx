@@ -282,7 +282,7 @@ export function AtticGame({ backend, trial = false }: { backend: AtticBackend; t
           </span>
         </div>
       )}
-      {ready && <iframe ref={frame} className="ma-frame" title="Magic Attic rooms" src={FRAME_URL} allow="autoplay" />}
+      {ready && <iframe data-own-music ref={frame} className="ma-frame" title="Magic Attic rooms" src={FRAME_URL} allow="autoplay" />}
       {status.kind !== 'ready' && (
         <div className="ma-cover ma-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="ma-card" role="status">

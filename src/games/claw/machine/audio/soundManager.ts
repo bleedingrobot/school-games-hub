@@ -1,4 +1,5 @@
 import { sharedAudio } from '../../../../lib/audio'
+import { underVoice } from '../../../../lib/quietMusic'
 import { useGameStore } from '../store/gameStore'
 
 type SfxName = 'click' | 'coin' | 'descend' | 'close' | 'success' | 'fail' | 'drop' | 'slip'
@@ -118,7 +119,7 @@ class SoundManager {
     if (this.musicTimer != null) return
     this.musicGain = ctx.createGain()
     this.musicGain.gain.value = 0.035
-    this.musicGain.connect(ctx.destination)
+    this.musicGain.connect(underVoice(ctx)).connect(ctx.destination)
     const seq = [262, 330, 392, 330, 294, 349, 440, 349]
     const stepFn = () => {
       const c = this.ctx

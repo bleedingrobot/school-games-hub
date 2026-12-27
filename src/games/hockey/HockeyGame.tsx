@@ -279,7 +279,7 @@ export function HockeyGame({ backend, trial = false }: { backend: HockeyBackend;
           </span>
         </div>
       )}
-      {ready && <iframe ref={frame} className="ah-frame" title="Atelier Air Hockey table" src={FRAME_URL} allow="autoplay" />}
+      {ready && <iframe data-own-music ref={frame} className="ah-frame" title="Atelier Air Hockey table" src={FRAME_URL} allow="autoplay" />}
       {status.kind !== 'ready' && (
         <div className="ah-cover ah-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="ah-card" role="status">

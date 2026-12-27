@@ -310,7 +310,7 @@ export function TornadoGame({ backend, trial = false }: { backend: TornadoBacken
 
   return (
     <div className="tnd-window">
-      {ready && <iframe ref={frame} className="tnd-frame" title="Tornado Simulator" src={STORM_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="tnd-frame" title="Tornado Simulator" src={STORM_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="tnd-cover tnd-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="tnd-card" role="status">

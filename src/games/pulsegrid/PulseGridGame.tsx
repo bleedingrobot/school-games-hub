@@ -275,7 +275,7 @@ export function PulseGridGame({ backend, trial = false }: { backend: PulseGridBa
           </span>
         </div>
       )}
-      {ready && <iframe ref={frame} className="pg-frame" title="Pulse Grid" src={FRAME_URL} allow="autoplay" />}
+      {ready && <iframe data-own-music ref={frame} className="pg-frame" title="Pulse Grid" src={FRAME_URL} allow="autoplay" />}
       {status.kind !== 'ready' && (
         <div className="pg-cover pg-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="pg-card" role="status">

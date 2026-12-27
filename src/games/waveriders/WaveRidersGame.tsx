@@ -310,7 +310,7 @@ export function WaveRidersGame({ backend, trial = false }: { backend: WaveRiders
 
   return (
     <div className="wvr-window">
-      {ready && <iframe ref={frame} className="wvr-frame" title="Wave Riders" src={SEA_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="wvr-frame" title="Wave Riders" src={SEA_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="wvr-cover wvr-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="wvr-card" role="status">

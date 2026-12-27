@@ -310,7 +310,7 @@ export function StrideGame({ backend, trial = false }: { backend: StrideBackend;
 
   return (
     <div className="isd-window">
-      {ready && <iframe ref={frame} className="isd-frame" title="Iron Stride" src={MECH_URL} allow="autoplay; fullscreen" />}
+      {ready && <iframe data-own-music ref={frame} className="isd-frame" title="Iron Stride" src={MECH_URL} allow="autoplay; fullscreen" />}
       {(!ready || !gameUp) && (
         <div className="isd-cover isd-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="isd-card" role="status">

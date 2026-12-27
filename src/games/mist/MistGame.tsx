@@ -294,7 +294,7 @@ export function MistGame({ backend, trial = false }: { backend: MistBackend; tri
           </span>
         </div>
       )}
-      {ready && <iframe ref={frame} className="mst-frame" title="Marble Mist" src={FRAME_URL} allow="autoplay" />}
+      {ready && <iframe data-own-music ref={frame} className="mst-frame" title="Marble Mist" src={FRAME_URL} allow="autoplay" />}
       {status.kind !== 'ready' && (
         <div className="mst-cover mst-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="mst-card" role="status">

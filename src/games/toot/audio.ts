@@ -1,6 +1,7 @@
 /** From Toot Together by Pratik Pakhale (github.com/pratikpakhale/toottogether, MIT: shared/toot/LICENSE.txt), changed for the hub. */
 import type { PickupKind } from '../../../shared/toot/track'
 import { sharedAudio } from '../../lib/audio'
+import { underVoice } from '../../lib/quietMusic'
 import { type MusicHandle, type MusicStyle, startMusic } from './music'
 
 const SEAT_PITCH = [96, 124, 78, 146]
@@ -45,7 +46,7 @@ class AudioEngine {
     this.sfx = ctx.createGain()
     this.musicBus = ctx.createGain()
     this.sfx.connect(this.compressor)
-    this.musicBus.connect(this.compressor)
+    this.musicBus.connect(underVoice(ctx)).connect(this.compressor)
     this.compressor.connect(this.master)
     this.master.connect(ctx.destination)
     this.noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)

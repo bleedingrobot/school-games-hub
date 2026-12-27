@@ -108,6 +108,7 @@ export function createMusic(urls: readonly string[] = PIECES.map((name) => `${im
     if (element || volume <= 0 || urls.length === 0) return;
     try {
       element = new Audio();
+      element.dataset.music = ''; // drops while a voice talks (the hub's src/lib/quietMusic.ts)
       element.preload = 'auto';
       element.src = urls[track]!;
       // School Games Hub: the hub's one shared sound player (src/lib/audio.ts), never a new one.

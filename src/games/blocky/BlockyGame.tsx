@@ -353,7 +353,7 @@ export function BlockyGame({ backend, trial = false }: { backend: BlockyBackend;
   return (
     <div className="bk-window">
       {ready && !locked && (
-        <iframe ref={frame} className="bk-frame" title="Blocky Survivors" src={ENGINE_URL} allow="autoplay; fullscreen" />
+        <iframe data-own-music ref={frame} className="bk-frame" title="Blocky Survivors" src={ENGINE_URL} allow="autoplay; fullscreen" />
       )}
       {ready && locked && runs.allowed !== null && (
         <div className="bk-cover bk-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>

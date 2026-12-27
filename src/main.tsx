@@ -5,9 +5,11 @@ import { startErrorLog } from './lib/errorLog';
 import { startAwayLog } from './data/pageAway';
 import { startQuestionLog } from './data/questionLog';
 import { startFreshLoad } from './freshLoad';
+import { startQuietMusic } from './lib/quietMusic';
 import './styles.css';
 
 startErrorLog();
+startQuietMusic();
 startFreshLoad();
 startQuestionLog();
 startAwayLog();

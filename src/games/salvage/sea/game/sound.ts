@@ -1,5 +1,6 @@
 import type { AudioEngineV2 } from "@babylonjs/core/AudioV2/abstractAudio/audioEngineV2";
 import type { StaticSound } from "@babylonjs/core/AudioV2/abstractAudio/staticSound";
+import { musicLevel } from "../../../../lib/quietMusic";
 import type { Assets } from "../oryn/assets";
 
 const SHOTS = ["ping", "contact", "creak1", "creak2", "creak3", "groan", "grab", "clunk", "thud", "bubbles", "bubbles2", "call1", "call2", "click", "coin", "sold", "upgrade", "deny", "alarm", "page", "dock"] as const;
@@ -54,7 +55,7 @@ export class Sound {
     const loop = this.loops.get(name);
     if (!loop || this.audio.state !== "running") return;
     loop.level += (target - loop.level) * Math.min(1, dt * rate);
-    loop.sound.volume = loop.level;
+    loop.sound.volume = name.startsWith("music") ? loop.level * musicLevel() : loop.level;
     if (pitch !== undefined) loop.sound.playbackRate = pitch;
   }
 
