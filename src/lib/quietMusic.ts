@@ -203,7 +203,7 @@ function lowerAll(page: Page): void {
 
 /** Watches a frame's game as soon as its page is there, before its scripts run where it can. Other sites' frames are left alone. */
 function watchFrame(frame: HTMLIFrameElement): void {
-  const look = (): boolean => {
+  const pageReady = (): boolean => {
     try {
       const doc = frame.contentDocument;
       if (!doc) return true; // Another site (a lesson video).
@@ -214,8 +214,8 @@ function watchFrame(frame: HTMLIFrameElement): void {
       return true;
     }
   };
-  frame.addEventListener('load', look);
-  const wait = setInterval(() => { if (!frame.isConnected || look()) clearInterval(wait); }, 5);
+  frame.addEventListener('load', pageReady);
+  const wait = setInterval(() => { if (!frame.isConnected || pageReady()) clearInterval(wait); }, 5);
 }
 
 /** Starts it, once, as the site opens. */
