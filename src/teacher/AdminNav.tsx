@@ -33,6 +33,7 @@ export const ADMIN_GROUPS: { title: string | null; pages: AdminPage[] }[] = [
   {
     title: 'Games and events',
     pages: [
+      { to: '/teacher/admin/releases', label: 'Game releases' },
       { to: '/teacher/admin/quests', label: 'School quests' },
       { to: '/teacher/admin/classlive', label: 'Class Live times', when: classliveOn },
       { to: '/teacher/admin/defaults', label: 'New class settings' },

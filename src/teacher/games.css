@@ -439,3 +439,14 @@
     opacity: 0;
   }
 }
+
+/* A game pupils can't open yet (Admin, Game releases). */
+.games-table__waiting {
+  margin-left: 8px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-size: 0.78rem;
+  font-weight: 700;
+}

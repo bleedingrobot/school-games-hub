@@ -154,6 +154,8 @@ $$, array[
   'assessment_class_marking', 'assessment_review', 'assessment_record_auto', 'assessment_set_mark',
   'assessment_report', 'assessment_school_sittings', 'teacher_assessment_results',
   'school_terms', 'admin_school_terms', 'admin_set_school_terms', 'admin_pulse_edges',
+  -- Games that come out a few at a time (20261228073824): the plan, for admins, and what a signed-in person's settings read adds.
+  'admin_game_releases', 'admin_set_game_releases', 'releases',
   'facts_check_open', 'facts_check_class_sittings', 'facts_check_teacher_view', 'facts_check_end', 'facts_check_pupil_state', 'facts_check_join',
   'set_my_subject', 'my_literacy', 'my_literacy_ladder', 'my_literacy_open', 'set_my_literacy_focus', 'literacy_open_class', 'teacher_class_literacy', 'my_word_game', 'save_word_game',
   -- Weekly spelling tests (docs/plans/spelling-tests/PLAN.md).

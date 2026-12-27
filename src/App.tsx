@@ -74,6 +74,7 @@ const AdminClasses = lazy(() => import('./teacher/Admin').then((m) => ({ default
 const AdminXmas = lazy(() => import('./xmas/AdminXmas').then((m) => ({ default: m.AdminXmas })));
 const AdminHolidays = lazy(() => import('./holidays/AdminHolidays').then((m) => ({ default: m.AdminHolidays })));
 const AdminClassLive = lazy(() => import('./teacher/AdminClassLive').then((m) => ({ default: m.AdminClassLive })));
+const AdminReleases = lazy(() => import('./releases/AdminReleases').then((m) => ({ default: m.AdminReleases })));
 const AdminDefaults = lazy(() => import('./teacher/Admin').then((m) => ({ default: m.AdminDefaults })));
 const AdminOverview = lazy(() => import('./teacher/Admin').then((m) => ({ default: m.AdminOverview })));
 const AdminStudents = lazy(() => import('./teacher/Admin').then((m) => ({ default: m.AdminStudents })));
@@ -124,6 +125,7 @@ export function teacherRoutes() {
           <Route path="defaults" element={<AdminDefaults />} />
           {classliveOn() && <Route path="classlive" element={<AdminClassLive />} />}
           <Route path="quests" element={<><AdminXmas /><AdminHolidays /></>} />
+          <Route path="releases" element={<AdminReleases />} />
           <Route path="terms" element={<AdminTerms />} />
           <Route path="year" element={<AdminYear />} />
           <Route path="leavers" element={<AdminLeavers />} />

@@ -17,6 +17,8 @@ import { GAMES } from '../games/registry';
 import type { DashboardGroup, GameDefinition } from '../games/types';
 import type { MathsSwitch } from '../../shared/space/mathsSwitch';
 import { UNLIMITED_GAMES, type UnlimitedGame } from '../../shared/unlimitedGames';
+import { shortDay } from '../releases/advert';
+import { useReleases } from '../releases/useReleases';
 import { PUPILS_SEE_IT, SettingChoice, SettingToggle, settingErrorText, type Choice } from './Settings';
 import { useTeacherClass } from './TeacherClass';
 import { useSetting } from './useSetting';
@@ -172,6 +174,7 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
   const classId = target.kind === 'class' ? target.classId : '';
   const className = school ? 'new classes' : (current?.name ?? 'this class');
   const loaded = useSetting(() => (school ? fetchSchoolSwitches() : fetchGameSwitches(classId)), [classId, school]);
+  const releases = useReleases();
   const unlimited = useSetting(() => fetchUnlimitedToday(classId), [classId], !school);
   const century = useSetting(() => fetchCenturyEnabled(classId), [classId], !school);
   const [centuryChanged, setCenturyChanged] = useState<boolean | null>(null);
@@ -373,6 +376,7 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
                   nonMaths={nonMaths}
                   onSwitched={(column, on) => setChanged((c) => ({ ...c, [column]: on }))}
                   unlimited={unlimited}
+                  waiting={releases?.waiting[game.id]}
                   linkRef={(el) => (el ? links.set(game.id, el) : links.delete(game.id))}
                 />
               ))}
@@ -452,6 +456,7 @@ function GameRow({
   nonMaths,
   onSwitched,
   unlimited,
+  waiting,
   linkRef,
 }: {
   game: GameDefinition;
@@ -459,6 +464,8 @@ function GameRow({
   nonMaths: NonMaths;
   onSwitched: (column: string, on: boolean) => void;
   unlimited: { value: Record<UnlimitedGame, boolean> | null; failed: boolean };
+  /** The day it comes out, or null with no day yet, while pupils can't open it (Admin, Game releases). */
+  waiting?: string | null;
   linkRef: (el: HTMLAnchorElement | null) => void;
 }) {
   const t = game.teacher;
@@ -472,6 +479,9 @@ function GameRow({
           <game.Icon size={28} />
         </span>
         {game.name}
+        {waiting !== undefined && (
+          <span className="games-table__waiting">{waiting ? `Pupils get it ${shortDay(waiting)}` : 'Hidden from pupils for now'}</span>
+        )}
       </th>
       <td role="cell" className="games-table__on" data-label="On">
         {t?.switch ? (

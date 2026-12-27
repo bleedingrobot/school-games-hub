@@ -27,3 +27,9 @@ James has pre-approved merging and going live: carry finished, tested work right
 - **The code switch** set to `false` and published: the card disappears.
 - **Delete the function** in the Supabase dashboard: everything that needs the server stops.
 - **Database:** don't drop tables. Write a new migration if something must change. Never roll back with SQL on `app_settings` (one row per class): use the Teacher page.
+
+## Games that come out one a week
+
+From 1 February 2027 December 2026's games are hidden from pupils and come out one a week (Admin, Game releases;
+[docs/plans/game-releases/PLAN.md](../plans/game-releases/PLAN.md)). A new game is not in that list by itself: it is on for
+everyone when it goes live, unless James adds it there. "Pupils can't see this game" may only mean its week hasn't come.
