@@ -38,16 +38,13 @@ function open(role: 'student' | 'teacher', path = '/') {
 
 beforeEach(() => sessionStorage.clear());
 
-it('gives pupils the maths home page as before, from every address, while literacy is off', async () => {
+it('gives pupils the maths home page as before, from every address, until their class has literacy, and again once it closes', async () => {
   for (const path of ['/', '/literacy', '/literacy/word-wizards', '/word-battle']) {
     open('student', path);
     expect(await screen.findByRole('heading', { name: 'Home for maths' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     cleanup();
   }
-});
-
-it('opens to a student once their class has it, and closes again', () => {
   open('student');
   act(() => noteLiteracyOpen('made-up-student', true));
   fireEvent.click(screen.getByRole('button', { name: /Literacy/ }));
