@@ -28,7 +28,7 @@ import { FRESH_HOME_MS, forgetSettingsOlderThan } from '../data/settingsMemory';
 import { useNonMathsGamesOpen } from '../data/nonMathsGames';
 import { useHomeLayout } from '../data/homeLayout';
 import { useNextParts } from '../data/nextParts';
-import { NEW_GAMES, isNewGame } from '../data/newGames';
+import { isNewGame, newFromDay } from '../data/newGames';
 import { asksForTwoPlayer, isTwoPlayer } from '../data/twoPlayer';
 import { readRememberedCards, rememberCards, useClassSwitches } from '../data/classSwitches';
 import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition, type GameKind } from '../games/types';
@@ -38,6 +38,8 @@ import { SeasonNote } from '../trophies/SeasonNote';
 import { QuestBar } from '../quests/QuestBar';
 import { XmasSpirit } from '../xmas/XmasSpirit';
 import { HolidayQuest } from '../holidays/HolidayQuest';
+import { ReleaseBanner } from '../releases/ReleaseBanner';
+import { useReleases } from '../releases/useReleases';
 import { hasNews, WhatsNew } from '../news/WhatsNew';
 import { SpellingCard } from '../spelling/SpellingCard';
 import { ClassLiveCard } from '../teacher/ClassLiveCard';
@@ -482,7 +484,7 @@ function DashboardPage() {
   const menuItems = [
     { id: 'mine', emoji: '⭐', title: !MY_GAMES_ON ? 'Pinned' : popular ? 'Popular in your class' : 'My games', tiles: topTiles },
     // New: the brand-new games (src/data/newGames.ts), newest first; gone by itself once their tags run out (James, 22 Dec 2026).
-    { id: 'new', emoji: '✨', title: 'New', tiles: tiles.filter((t) => isNewGame(t.id)).sort((a, b) => (NEW_GAMES[b.id] ?? '').localeCompare(NEW_GAMES[a.id] ?? '') || a.name.localeCompare(b.name)) },
+    { id: 'new', emoji: '✨', title: 'New', tiles: tiles.filter((t) => isNewGame(t.id)).sort((a, b) => (newFromDay(b.id) ?? '').localeCompare(newFromDay(a.id) ?? '') || a.name.localeCompare(b.name)) },
     { id: 'words', emoji: '📚', title: 'Word games', tiles: tiles.filter((t) => t.kind === 'words') },
     ...GAME_KINDS.map((k) => ({ id: k.kind, emoji: k.emoji, title: k.title, tiles: tiles.filter((t) => t.kind === k.kind) })),
     { id: 'training', emoji: '🎯', title: 'Training', tiles: tiles.filter((t) => t.kind === 'training') },
@@ -502,6 +504,7 @@ function DashboardPage() {
     : null;
   // What sits above the games on a wide screen and under them on a phone.
   const today = nzDay(Date.now());
+  const releases = useReleases();
   const canSee = (game: string) => tiles.some((t) => t.id === game);
   const newsWaiting = !!meId && !bare && !newsClosed && hasNews(meId, today, canSee);
   const extras = (
@@ -594,6 +597,9 @@ function DashboardPage() {
 
         {/* Teachers start Class Live from the main page too (James, 25 Nov 2026 NZ); 'mine' opens their first class. */}
         {!pupil && <ClassLiveCard classId={rememberedClass() ?? 'mine'} />}
+
+        {/* The game that has just come out, and next week's (James, 28 Dec 2026). */}
+        {releases && <ReleaseBanner now={releases.now} next={releases.next} today={today} suits={(id) => !literacy || asksLiteracy(id)} />}
 
         {carryOn.length > 0 && (
           <section className="carry-on" aria-labelledby="carry-on-title">

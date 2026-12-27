@@ -14,6 +14,7 @@ import { useTouchScreen } from '../components/PhoneKit';
 import { asksLiteracy } from '../literacy/games';
 import { MathsOnlyNote, SubjectGate } from '../literacy/SubjectGate';
 import { SubjectWords } from '../literacy/SubjectWords';
+import { useReleases } from '../releases/useReleases';
 import '../literacy/literacy.css';
 
 const EMOJI: Record<string, string> = { chess: '♟️', checkers: '🔴', space: '🚀', '101': '🃏' };
@@ -28,6 +29,15 @@ export function GamePage({ game }: { game: GameDefinition }) {
   useAutoFullScreen();
   useTouchScreen();
   const both = asksLiteracy(game.id);
+  // Not out yet for this school (Admin, Game releases): a bookmark or an old link gets the "coming soon" page.
+  if (useReleases()?.heldGames.includes(game.id)) {
+    return (
+      <ComingSoon emoji="🎁" title={game.name}>
+        <p>This game isn’t out yet. A new game comes out every week, so watch the top of your home page!</p>
+        <p>Anything you did in it before is kept safe.</p>
+      </ComingSoon>
+    );
+  }
   return (
     <NonMathsGate on={game.group === 'no-maths'}>
       <GameGate bothSubjects={both}>

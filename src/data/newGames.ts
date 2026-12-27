@@ -1,5 +1,6 @@
 import { HUB_GAMES } from '../../shared/hubGames';
 import { nzDay } from '../factscheck/terms';
+import { onReleaseDays, releaseDays } from './gameReleases';
 
 /**
  * Brand-new games that wear a "New" tag on the home page, and that searching "new" finds (James, 21 Dec 2026). Each game
@@ -64,9 +65,14 @@ export const NEW_AT_ONCE = 12;
 
 /** The NEW_AT_ONCE newest games live by `today`, worked out once a day. */
 let newest: { today: string; ids: ReadonlySet<string> } = { today: '', ids: new Set() };
+onReleaseDays(() => (newest = { today: '', ids: new Set() }));
+
+/** The day a game became new: the day the school's rollout let it out (gameReleases.ts), else the day it went live. */
+export const newFromDay = (id: string): string | undefined => releaseDays()[id] ?? NEW_GAMES[id];
+
 function newestIds(today: string): ReadonlySet<string> {
   if (newest.today !== today) {
-    const live = Object.entries(NEW_GAMES)
+    const live = Object.entries({ ...NEW_GAMES, ...releaseDays() })
       .filter(([, day]) => day <= today)
       .sort(([a, dayA], [b, dayB]) => dayB.localeCompare(dayA) || a.localeCompare(b));
     newest = { today, ids: new Set(live.slice(0, NEW_AT_ONCE).map(([id]) => id)) };
@@ -76,7 +82,7 @@ function newestIds(today: string): ReadonlySet<string> {
 
 /** Whether a game still wears its "New" tag on the NZ day of `now`. */
 export function isNewGame(id: string, now: Date = new Date()): boolean {
-  const from = NEW_GAMES[id];
+  const from = newFromDay(id);
   if (!from) return false;
   const today = nzDay(now);
   const until = new Date(Date.parse(`${from}T00:00:00Z`) + NEW_FOR_DAYS * 86_400_000).toISOString().slice(0, 10);

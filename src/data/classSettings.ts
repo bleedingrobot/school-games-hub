@@ -12,18 +12,22 @@
  * failed read is not kept, and every saved setting (forgetSettings) drops it at once.
  */
 import { supabase } from '../lib/supabase';
+import { applyReleases } from './gameReleases';
 import { forgetSettings, onSettingsForgotten, rememberedSettings, replaceSettingsIfChanged, type SettingsRow } from './settingsMemory';
 
 export type { SettingsRow };
+
+/** The whole row, and with it which games haven't come out yet (gameReleases.ts; the database works `releases` out for the reader). */
+const OWN_ROW = '*,releases';
 
 /** `maxAgeMs` (pupils' row only) is how old a remembered row may be before it is read again; the default is 5 minutes.
  * `columns` are the ones the caller uses; with no class picked the whole row comes back (it is shared by every caller). */
 export async function readSettings(_columns: string[], classId?: string | null, maxAgeMs?: number): Promise<SettingsRow | null> {
   if (classId) return classRow(classId);
   return rememberedSettings(async () => {
-    const { data, error } = await supabase.from('app_settings').select('*').maybeSingle();
+    const { data, error } = await supabase.from('app_settings').select(OWN_ROW).maybeSingle();
     if (error || !data) return null;
-    return data as unknown as SettingsRow;
+    return applyReleases(data as unknown as SettingsRow);
   }, maxAgeMs);
 }
 
@@ -52,8 +56,8 @@ function classRow(classId: string): Promise<SettingsRow | null> {
 
 /** Reads the person's own row afresh (one request) and says whether it differs from the remembered one; if so it is replaced. */
 export async function refreshSettings(): Promise<boolean> {
-  const { data, error } = await supabase.from('app_settings').select('*').maybeSingle();
-  return !error && !!data && replaceSettingsIfChanged(data as unknown as SettingsRow);
+  const { data, error } = await supabase.from('app_settings').select(OWN_ROW).maybeSingle();
+  return !error && !!data && replaceSettingsIfChanged(applyReleases(data as unknown as SettingsRow));
 }
 
 /** Whether students in this class may pick their own maths focus (the switch is on unless it was turned off). */
