@@ -31,22 +31,27 @@ export interface Stash {
   open: number;
   /** The New Zealand date ('YYYY-MM-DD') the last level opened, '' for never. */
   openedOn: string;
+  /**
+   * Which diamond rate the save was made at: 2 = one diamond a piece of loot (30 Dec 2026 NZ on). A save without it was
+   * made at ten a piece, so its diamonds are divided by ten once when read (hats already bought are kept).
+   */
+  rate: 2;
 }
 
-export const freshStash = (): Stash => ({ v: 1, diamonds: 0, best: {}, nights: 0, looks: [], wear: null, escapes: 0, open: 1, openedOn: '' });
+export const freshStash = (): Stash => ({ v: 1, diamonds: 0, best: {}, nights: 0, looks: [], wear: null, escapes: 0, open: 1, openedOn: '', rate: 2 });
 
-/** The Wardrobe: a painted hat each (src/games/klepto/art/looks/<id>.webp), price in diamonds. */
+/** The Wardrobe: a painted hat each (src/games/klepto/art/looks/<id>.webp), price in diamonds (1,600 for all ten). */
 export const LOOKS: readonly { id: string; name: string; price: number; emoji: string }[] = [
-  { id: 'beanie', name: 'Red beanie', price: 50, emoji: '🧶' },
-  { id: 'party', name: 'Party hat', price: 80, emoji: '🥳' },
-  { id: 'beret', name: 'Painter’s beret', price: 120, emoji: '🎨' },
-  { id: 'flowers', name: 'Flower crown', price: 160, emoji: '🌼' },
-  { id: 'pirate', name: 'Pirate hat', price: 200, emoji: '🏴‍☠️' },
-  { id: 'tophat', name: 'Top hat', price: 260, emoji: '🎩' },
-  { id: 'wizard', name: 'Wizard hat', price: 320, emoji: '🧙' },
-  { id: 'viking', name: 'Viking helmet', price: 400, emoji: '⚔️' },
-  { id: 'crown', name: 'Gold crown', price: 500, emoji: '👑' },
-  { id: 'santa', name: 'Santa hat', price: 600, emoji: '🎅' },
+  { id: 'beanie', name: 'Red beanie', price: 20, emoji: '🧶' },
+  { id: 'party', name: 'Party hat', price: 40, emoji: '🥳' },
+  { id: 'beret', name: 'Painter’s beret', price: 60, emoji: '🎨' },
+  { id: 'flowers', name: 'Flower crown', price: 90, emoji: '🌼' },
+  { id: 'pirate', name: 'Pirate hat', price: 120, emoji: '🏴‍☠️' },
+  { id: 'tophat', name: 'Top hat', price: 160, emoji: '🎩' },
+  { id: 'wizard', name: 'Wizard hat', price: 200, emoji: '🧙' },
+  { id: 'viking', name: 'Viking helmet', price: 250, emoji: '⚔️' },
+  { id: 'crown', name: 'Gold crown', price: 300, emoji: '👑' },
+  { id: 'santa', name: 'Santa hat', price: 360, emoji: '🎅' },
 ];
 
 const int = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
@@ -65,7 +70,7 @@ export function readStash(text: string | null | undefined): Stash {
     const looks = Array.isArray(raw.looks) ? [...new Set(raw.looks.filter((l): l is string => typeof l === 'string' && ids.has(l)))] : [];
     return {
       v: 1,
-      diamonds: int(raw.diamonds, 10_000_000),
+      diamonds: raw.rate === 2 ? int(raw.diamonds, 10_000_000) : Math.ceil(int(raw.diamonds, 10_000_000) / 10),
       best,
       nights: int(raw.nights, 100_000),
       looks,
@@ -74,6 +79,7 @@ export function readStash(text: string | null | undefined): Stash {
       // Saves from before the daily rule keep what they had opened: every mansion escaped, and any night heists.
       open: typeof raw.open === 'number' ? Math.max(1, int(raw.open, 100_000)) : Math.max(1, Math.min(MANSIONS.length, 1 + Object.values(best).filter((b) => b.stars > 0).length), int(raw.nights, 100_000) > 0 ? MANSIONS.length + int(raw.nights, 100_000) + 1 : 0),
       openedOn: typeof raw.openedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.openedOn) ? raw.openedOn : '',
+      rate: 2,
     };
   } catch {
     return freshStash();
