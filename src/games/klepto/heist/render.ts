@@ -1,6 +1,6 @@
 /**
- * Draws a mansion on a canvas, looking like the original KleptoKitty (walls in the mansion's palette with a brick face
- * underneath, a speckled floor, the cat's slide trail, torch beams, red lasers), with painted pictures in place of the
+ * Draws a mansion on a canvas, looking like the original KleptoKitty (flat walls in the mansion's palette (no brick face
+ * underneath since 30 Dec 2026), a speckled floor, the cat's slide trail, torch beams, red lasers), with painted pictures in place of the
  * original's 8-pixel sprites where they are painted (docs/KLEPTO-ART-PLAN.md). Until a picture is painted, the original
  * sprite sheet (sheet.gif, from the original game, MIT) stands in.
  */
@@ -122,7 +122,7 @@ export class Backdrop {
 
   get(tile: number): HTMLCanvasElement | null {
     const t = Math.max(4, Math.round(tile));
-    const ready = [`floor-${this.palette}`, `wall-${this.palette}`, `face-${this.palette}`].map((n) => (picture(n) ? '1' : '0')).join('') + (picture('sheet') ? 's' : '');
+    const ready = [`floor-${this.palette}`, `wall-${this.palette}`].map((n) => (picture(n) ? '1' : '0')).join('') + (picture('sheet') ? 's' : '');
     const key = `${t}:${ready}`;
     if (this.canvas && key === this.key) return this.canvas;
     const c = document.createElement('canvas');
@@ -131,7 +131,7 @@ export class Backdrop {
     const g = c.getContext('2d');
     if (!g) return null;
     g.imageSmoothingEnabled = true;
-    const [light, mid, dark] = PALETTES[this.palette];
+    const [light, , dark] = PALETTES[this.palette];
     const H = this.m.height;
     const yOf = (row: number) => (H - 1 - row) * t;
     // Floor: painted, or the original's 2 by 2 speckled squares.
@@ -153,9 +153,9 @@ export class Backdrop {
         }
       }
     }
-    // Walls: a top, and a brick face on the floor tile under a wall (the original's 3/4 look).
+    // Walls: a flat top only. The original's brick face on the floor tile under each wall (a 3/4 look) was taken out
+    // 30 Dec 2026 NZ (James: "the parts that make the walls look 3d are confusing"): it looked like more wall or floor.
     const wall = picture(`wall-${this.palette}`);
-    const face = picture(`face-${this.palette}`);
     const wallPat = wall ? g.createPattern(wall, 'repeat') : null;
     wallPat?.setTransform(new DOMMatrix().scale((t * 4) / (wall as HTMLImageElement).naturalWidth));
     for (let y = 0; y < H; y++) {
@@ -163,17 +163,6 @@ export class Backdrop {
         if (!this.m.walls[y][x]) continue;
         g.fillStyle = wallPat ?? css(light);
         g.fillRect(x * t, yOf(y), t, t);
-        if (y > 0 && !this.m.walls[y - 1][x]) {
-          if (face) g.drawImage(face, x * t, yOf(y - 1), t, t);
-          else {
-            const brick = tintedTile(this.palette === 'R' || this.palette === 'B' ? 9 : 8, css(mid));
-            if (brick) g.drawImage(brick, x * t, yOf(y - 1), t, t);
-            else {
-              g.fillStyle = css(mid);
-              g.fillRect(x * t, yOf(y - 1), t, t);
-            }
-          }
-        }
       }
     }
     this.canvas = c;
