@@ -5,7 +5,7 @@
  * the same rules (shared/potion/engine.ts) animate it from the server's clock. Buys go with the next answer, or on their
  * own a moment later.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, CRAZY_MAX, CRAZY_TIMES, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
@@ -1160,6 +1160,12 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   );
 }
 
+/** How far the coins are towards a price, as the `--fill` a greyed-out Recipe/Crystal button fills to from the left (James 30 Dec 2026 NZ). */
+function fillStyle(coins: number, cost: number): CSSProperties {
+  const share = cost > 0 ? Math.max(0, Math.min(1, coins / cost)) : 1;
+  return { '--fill': `${(share * 100).toFixed(1)}%` } as CSSProperties;
+}
+
 /**
  * A maker row's Crystal part (from shop CRYSTAL_SHOPS, James 6 Dec 2026 NZ): a bar to the next Crystal's count, then its
  * Buy button. Crystals stay through new shops.
@@ -1181,7 +1187,7 @@ function CrystalRow({ shop, kind, onBuy }: { shop: Shop; kind: number; onBuy: ()
         </>
       ) : (
         <>
-          <button type="button" className="ps-btn ps-btn--buy ps-btn--recipe ps-btn--crystal" disabled={!ready} onClick={onBuy}>
+          <button type="button" className="ps-btn ps-btn--buy ps-btn--recipe ps-btn--crystal ps-btn--fill" disabled={!ready} onClick={onBuy} style={fillStyle(shop.coins, cry.cost)}>
             💎 {cry.name} · {cry.times}× · {coinWords(cry.cost)}
           </button>
           {!ready && <small className="ps-need">Need {coinWords(Math.ceil(cry.cost - shop.coins))} more</small>}
@@ -1208,7 +1214,7 @@ function RecipeRow({ shop, kind, onBuy }: { shop: Shop; kind: number; onBuy: () 
         </>
       ) : (
         <>
-          <button type="button" className="ps-btn ps-btn--buy ps-btn--recipe" disabled={!ready} onClick={onBuy}>
+          <button type="button" className="ps-btn ps-btn--buy ps-btn--recipe ps-btn--fill" disabled={!ready} onClick={onBuy} style={fillStyle(shop.coins, rec.cost)}>
             📜 Recipe {rec.j + 1} · {rec.times}× · {coinWords(rec.cost)}
           </button>
           {!ready && <small className="ps-need">Need {coinWords(Math.ceil(rec.cost - shop.coins))} more</small>}

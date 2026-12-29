@@ -395,6 +395,9 @@
 .ps-bar--crystal span { background: linear-gradient(90deg, #4aa8e0, #d6f5ff); }
 .ps-btn--crystal { background: linear-gradient(180deg, #bff0ff, #4aa8e0); color: #06253b; }
 .ps-crystal[data-ready] .ps-btn--crystal { animation: ps-recipe-sparkle 1.4s ease-in-out infinite; }
+/* Not affordable yet: the button fills from the left with its colour as coins come in (grey is what's still needed). */
+.ps-btn--fill:disabled { opacity: 1; filter: none; color: #2a1a06; background: linear-gradient(90deg, #f0b93e var(--fill, 0%), #9a96a8 var(--fill, 0%)); }
+.ps-btn--crystal.ps-btn--fill:disabled { color: #06253b; background: linear-gradient(90deg, #6cc4f0 var(--fill, 0%), #9a96a8 var(--fill, 0%)); }
 .ps-spot[data-recipe] .ps-spot__art { filter: drop-shadow(0 0 0.8cqw rgba(255, 214, 102, 0.9)); }
 @media (prefers-reduced-motion: reduce) { .ps-recipe[data-ready] .ps-btn--recipe, .ps-shelf__up { animation: none; } }
 
