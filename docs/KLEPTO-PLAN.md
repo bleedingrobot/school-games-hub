@@ -17,7 +17,7 @@ Older-pupil route, **way A**: the `klepto` function makes every question from th
 | **Nine lives!** (`life`) | caught, zapped or spiked (original: tap to restart the mansion) | back to the last stop, dogs back on patrol, 2 s safe; the clock keeps running | the card stays: try again (a new question) or Start again |
 | **Extra time!** (`clock`) | the 30 s clock hits 0 | +10 s | as above |
 | **Crack the safe!** (`safe`) | the results card after escaping with loot (once) | that mansion's diamonds doubled | Next mansion as normal |
-| **Buy it!** (`shop`) | every Wardrobe hat (10 hats, 50 to 600 diamonds) | bought and worn | diamonds kept |
+| **Buy it!** (`shop`) | every Wardrobe hat (10 hats, 20 to 360 diamonds, 1,600 for all; loot is 1 diamond a piece since 30 Dec 2026 NZ, was 10, old saves divided by ten once) | bought and worn | diamonds kept |
 
 A **heist** (a "visit" in the code, `VISIT_QUESTIONS` = 5) is five maths moments in order; finishing one gives 2 points + 1 per right answer (inside 40 a day). Answers go to `recordMathsAnswers(…, 'klepto')`.
 

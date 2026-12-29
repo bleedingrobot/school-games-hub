@@ -25,8 +25,12 @@ export const LEVEL_SECONDS = 30;
 export const CLOCK_SECONDS = 10;
 /** A right "crack the safe" answer multiplies the loot taken from that mansion into the stash by this. */
 export const SAFE_MULTIPLIER = 2;
-/** Diamonds each piece of loot adds to the stash (the original game scores 10 a piece). */
-export const LOOT_VALUE = 10;
+/**
+ * Diamonds each piece of loot adds to the stash. Was 10 (the original game's score) until 30 Dec 2026 NZ: a mansion then
+ * paid 130 to 440 diamonds with the safe, so every hat was bought in about ten escapes (James: "the economy needs fixing").
+ * Now a mansion pays about 13 to 44, and all ten hats take about 45 escapes (src/games/klepto/heist/stash.ts LOOKS).
+ */
+export const LOOT_VALUE = 1;
 
 /** The four maths moments, as the game names them. */
 export const ACTIVITIES = ['life', 'clock', 'safe', 'shop'] as const;

@@ -69,6 +69,10 @@ describe('KleptoKitty mansions', () => {
     expect(s.diamonds).toBe(120);
     expect(s.looks).toEqual(['beanie']);
     expect(s.wear).toBe('beanie');
+    // A save from the old ten-a-piece rate has its diamonds divided by ten once, and keeps its hats.
+    const before = readStash(JSON.stringify({ ...freshStash(), rate: undefined, diamonds: 3760, looks: ['wizard'], wear: 'wizard' }));
+    expect([before.diamonds, before.looks, before.rate]).toEqual([376, ['wizard'], 2]);
+    expect(readStash(writeStash(before)).diamonds).toBe(376);
     expect(starsFor({ loot: 13, levelLoot: 13, seconds: 20 })).toBe(3);
     // A save from before the daily rule keeps what it had opened (every mansion escaped, any night heists).
     const old = (extra: object) => JSON.stringify({ v: 1, diamonds: 0, best: { 1: { stars: 1 }, 2: { stars: 3 } }, nights: 0, looks: [], wear: null, escapes: 2, ...extra });
