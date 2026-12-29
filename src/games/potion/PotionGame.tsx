@@ -1014,7 +1014,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             <div className="ps-brew">
               <b>Quick brew {shop.brew + 1}</b>
               <small>Every right answer brings more coins.</small>
-              <button type="button" className="ps-btn ps-btn--buy" disabled={nextBrew(shop)!.cost > shop.coins} onClick={() => buy({ brew: true })}>
+              <button type="button" className="ps-btn ps-btn--buy ps-btn--fill ps-btn--fillgreen" disabled={nextBrew(shop)!.cost > shop.coins} onClick={() => buy({ brew: true })} style={fillStyle(shop.coins, nextBrew(shop)!.cost)}>
                 Buy · {coinWords(nextBrew(shop)!.cost)}
               </button>
             </div>
@@ -1160,7 +1160,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   );
 }
 
-/** How far the coins are towards a price, as the `--fill` a greyed-out Recipe/Crystal button fills to from the left (James 30 Dec 2026 NZ). */
+/** How far the coins are towards a price, as the `--fill` a greyed-out Recipe/Crystal/Quick brew button fills to from the left (James 30 Dec 2026 NZ). */
 function fillStyle(coins: number, cost: number): CSSProperties {
   const share = cost > 0 ? Math.max(0, Math.min(1, coins / cost)) : 1;
   return { '--fill': `${(share * 100).toFixed(1)}%` } as CSSProperties;
